@@ -13,8 +13,8 @@ copied from them.
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `36ff479` (HEAD; `git status --porcelain` = `?? .scratch/` only) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo / commit | `.` @ `36ff479` (HEAD; `git status --porcelain` = `?? .scratch/` only) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52286**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/r20v` (removed first), `OMLX_API_KEY`/`DSH_ROUTER_OMLX_API_KEY`/`OMLX_BASE_URL`/`DSH_ROUTER_OMLX_URL` unset (verified before boot: no `OMLX_*` variable in the environment) |
 | boot command | `dsh --profile router-test --no-open --port 52286` (the CLI shim at `…/runtime/cli/bin/dsh`) |
 | served client | fetched from the running page: `@dsh-local-router/plugin/client.js` 2,315,189 chars / 68,049 lines incl. the loader wrapper (built file: 2,315,108 chars) and contains `router:editor-state` and `overview:ready:` → the live evidence is the current build |

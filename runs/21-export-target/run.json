@@ -146,7 +146,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "rev21 APPROVE; Erik approved 2026-11-29",
+          "text": "rev21 APPROVE; Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -289,7 +289,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "96b7c5c",
@@ -299,7 +299,7 @@
       "7bb1574",
       "65b6a4d"
     ],
-    "receipt": "T-026 closed Done 2026-11-29 by Erik approval. The Activity export link rendered 34px against a declared 24px minimum because an <a> defaults to content-box while its chip sibling is a button (border-box); one property (box-sizing: border-box) makes the two peers, verified at 1440 and 390 with the diagnosis proved by forcing content-box on the same node to reproduce 34. Verifier measured it and reviewed the captures with image input; reviewer approved after correcting the record's citations. 315/315 tests, bundle reproducible, Paper mirrors run.json at 24 nodes.",
+    "receipt": "T-026 closed Done 2026-11-29 by Owner approval. The Activity export link rendered 34px against a declared 24px minimum because an <a> defaults to content-box while its chip sibling is a button (border-box); one property (box-sizing: border-box) makes the two peers, verified at 1440 and 390 with the diagnosis proved by forcing content-box on the same node to reproduce 34. Verifier measured it and reviewed the captures with image input; reviewer approved after correcting the record's citations. 315/315 tests, bundle reproducible, Paper mirrors run.json at 24 nodes.",
     "evidence": [
       "runs/21-export-target/verification.md",
       "runs/21-export-target/review.md",
@@ -321,7 +321,7 @@
     "reviewer": "rev21",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   }
 }

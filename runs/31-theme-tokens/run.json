@@ -10,7 +10,7 @@
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
   "updated": "2026-11-29T23:59:47.428Z",
-  "goal": "The Router UI follows DSH's theme setting (dark, light or system) instead of hardcoding a light palette, and its tokens are rebuilt on the Graphite reference (main) with Indigo used sparingly for accents. At least three complete proposals, each in both modes, are on this run's page for Erik to approve before any token ships.",
+  "goal": "The Router UI follows DSH's theme setting (dark, light or system) instead of hardcoding a light palette, and its tokens are rebuilt on the Graphite reference (main) with Indigo used sparingly for accents. At least three complete proposals, each in both modes, are on this run's page for Owner to approve before any token ships.",
   "sourceFollowUps": [
     "T-036 (direct request)"
   ],
@@ -94,7 +94,7 @@
         "pending — nothing to test until a direction is approved"
       ],
       "reviews": [
-        "pending Erik's pick"
+        "pending Owner's pick"
       ]
     }
   ],
@@ -104,7 +104,7 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Erik's request: dark/light/system following DSH, Graphite main + Indigo accents, three proposals with both modes",
+          "text": "Owner's request: dark/light/system following DSH, Graphite main + Indigo accents, three proposals with both modes",
           "status": "done"
         }
       ]
@@ -128,7 +128,7 @@
       "todos": [
         {
           "id": "S3-1",
-          "text": "Three proposals x two modes on p-16-0; awaiting Erik's direction before any token implementation",
+          "text": "Three proposals x two modes on p-16-0; awaiting Owner's direction before any token implementation",
           "status": "in_progress"
         }
       ]
@@ -158,22 +158,22 @@
     {
       "id": "DEC-31-01",
       "decision": "A theme proposal is a RECOLOUR of the real page, not a redesign: the same layout, components, type scale and spacing, with only token values changed. Proposals are captured from a live instance by overriding our tokens in the DOM, and the DSH shell must be in the same mode as the proposal so the capture is coherent.",
-      "rationale": "Erik rejected the first six boards: they rebuilt the Overview instead of restyling it, so approving a palette would have approved a page we do not have. Captures of the real page cannot drift from the product."
+      "rationale": "Owner rejected the first six boards: they rebuilt the Overview instead of restyling it, so approving a palette would have approved a page we do not have. Captures of the real page cannot drift from the product."
     },
     {
       "id": "DEC-31-02",
       "decision": "The page background in every proposal is DSH's own per-mode background, not a Graphite step: #FFFFFF in light and #151517 in dark, read from --dsw-alias-bg-base on a live instance. Graphite supplies surfaces, text, muted text and hairlines; the page itself matches the shell so the plugin never sits on a different canvas than DSH.",
-      "rationale": "Erik: the background must follow the main background DSH uses per mode, for consistency. A plugin area tinted differently from the shell is the same class of inconsistency as Run 27's two gutters. C 'Warm editorial' therefore differentiates by surface warmth and typographic hierarchy, not by tinting the page."
+      "rationale": "Owner: the background must follow the main background DSH uses per mode, for consistency. A plugin area tinted differently from the shell is the same class of inconsistency as Run 27's two gutters. C 'Warm editorial' therefore differentiates by surface warmth and typographic hierarchy, not by tinting the page."
     }
   ],
   "analysis": [
-    "Palette from the reference screenshots Erik attached: Graphite 50 #F8F7F4, 100 #ECEBE8, 200 #D9D7D4, 300 #BFBDBB, 400 #A3A19F, 500 #878683, 600 #6D6C69, 700 #535250, 800 #3B3A38, 900 #1F1E1C. Indigo 50 #F4F7FF, 100 #E4EBFE, 200 #C9D6FE, 300 #A5BBFF, 400 #7E9AFF, 500 #5B78FA, 600 #3A4FD1, 700 #3245AC, 800 #202E84, 900 #10175F.",
+    "Palette from the reference screenshots Owner attached: Graphite 50 #F8F7F4, 100 #ECEBE8, 200 #D9D7D4, 300 #BFBDBB, 400 #A3A19F, 500 #878683, 600 #6D6C69, 700 #535250, 800 #3B3A38, 900 #1F1E1C. Indigo 50 #F4F7FF, 100 #E4EBFE, 200 #C9D6FE, 300 #A5BBFF, 400 #7E9AFF, 500 #5B78FA, 600 #3A4FD1, 700 #3245AC, 800 #202E84, 900 #10175F.",
     "THEME MECHANISM (research, framework-relative to /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/): DSH exposes a Cordis client service ctx.theme (@deepseek-ai/dsh-client-ui-theme/src/client/index.ts:181 ThemeRuntime, provided at :609, injected type at :133-136) with getTheme() -> ThemeSnapshot (:229-231) and a 'theme/change' event (:144, published :435-439). ThemeSnapshot carries preference:'light'|'dark'|'system' (:102) and active.colorScheme:'light'|'dark' (:112).",
     "SYSTEM IS RESOLVED BY DSH, NOT BY US: index.ts:400-402 computes resolvedId = preference==='system' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : preference, so active.colorScheme is always light or dark. The plugin must read the resolved value and never resolve system itself, or we would create the second source of truth this project already fought (Run 23).",
     "DOM PROJECTION: @deepseek-ai/dsh-client-ui-layout/src/client/theme-presenter.ts:69-93 sets html.style.colorScheme, html[data-ds-theme-source] and body[data-ds-dark-theme], and applies the active --dsw-* aliases as inline CSS vars on body. The palettes live in design-platform.css (light body :176-326, dark body[data-ds-dark-theme] :328-475). Boot applies the attributes pre-plugin (src/boot-theme.ts:41-42), so a CSS-only fallback is reliable even if ctx.theme is absent.",
     "HARDCODED LIGHT ASSUMPTIONS FOUND (the work): packages/ui/src/tokens.ts:8-25 is a light-only :root with no dark override; packages/plugin/client/index.ts:144/153/232/259/390/406 use raw rgba borders and a thumb shadow; packages/ui/src/Overview.ts:84/575 uses 0 18px 44px rgba(0,0,0,.12) which assumes a light page. Everything else already resolves through var(--token).",
     "BUG FOUND WHILE READING: packages/plugin/client/index.ts:390 uses var(--dsw-alias-bg-elevated, var(--bg)) but DSH has no --dsw-alias-bg-elevated (its layers are --dsw-alias-bg-layer-1/2/3), so it silently falls back to our light --bg. That is a latent dark-mode bug to fix under R-31-01.",
-    "CORRECTION 2026-11-30: Erik rejected the designer's six boards (redesign, not recolour) and then required the page background to follow DSH's own light/dark background. Both are now fixed: proposals are live-page captures with only tokens swapped, and --bg is read from--dsw-alias-bg-base (#FFFFFF light, #151517 dark). The first capture pass also exposed a coherence bug - capturing a dark plugin on a light shell - so the shell attribute is toggled with the proposal mode.",
+    "CORRECTION 2026-11-30: Owner rejected the designer's six boards (redesign, not recolour) and then required the page background to follow DSH's own light/dark background. Both are now fixed: proposals are live-page captures with only tokens swapped, and --bg is read from--dsw-alias-bg-base (#FFFFFF light, #151517 dark). The first capture pass also exposed a coherence bug - capturing a dark plugin on a light shell - so the shell attribute is toggled with the proposal mode.",
     "WHY THE FIRST THREE LOOKED IDENTICAL: on the Overview the only surfaces are the sentence, two chips and a list, so token deltas of one Graphite step and a hairline weight are invisible. The differences live in tables, the rail and KPI numerals, which is why the proposals are now captured across Models, Routing and Activity as well. A (focus-only) is deliberately the quietest; B changes the resting chrome on tables/rails; C changes data emphasis."
   ],
   "evidence": [
@@ -213,9 +213,9 @@
   "stageAudits": [],
   "followUps": [],
   "notes": [
-    "Design proposals live on this page only; canonical p-2-0/p-4-0 stay untouched until Erik approves one."
+    "Design proposals live on this page only; canonical p-2-0/p-4-0 stay untouched until Owner approves one."
   ],
-  "nextAction": "Awaiting Erik's pick: A Quiet, B Marked or C Warm editorial",
+  "nextAction": "Awaiting Owner's pick: A Quiet, B Marked or C Warm editorial",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-16-0",
     "card": "WN3-0"

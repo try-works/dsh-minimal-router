@@ -90,7 +90,7 @@ test("the frame carries no viewport subtraction and no hardcoded tab-bar height"
   assert.ok(!/\b44px\b/.test(PageFrameCss), "the frame must not carry the retired 44px tab-bar height")
   const frame = /\.page-frame \{([^}]*)\}/.exec(PageFrameCss.replace(/\s+/g, " "))
   assert.ok(frame !== null, "the frame rule exists")
-  // Erik, 2026-12-04: the card hugs its content. A growing frame paints the card
+  // Owner, 2026-12-04: the card hugs its content. A growing frame paints the card
   // to the fold (or past it), which the boards never draw.
   assert.match(frame[0], /flex: 0 0 auto/, "the frame hugs its content instead of growing to the fold")
   assert.ok(!/flex: 1 0 auto/.test(frame[0]), "the frame must not grow into the shell's content column")

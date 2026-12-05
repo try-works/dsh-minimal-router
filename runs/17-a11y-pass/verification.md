@@ -15,8 +15,8 @@ I re-ran every gate and reproduced every requirement myself. The lead's evidence
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `a98e833` (HEAD, tree clean) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo / commit | `.` @ `a98e833` (HEAD, tree clean) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52269**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify` (removed first), `OMLX_API_KEY/OMLX_BASE_URL/DSH_ROUTER_OMLX_API_KEY/DSH_ROUTER_OMLX_URL` unset (the only `OMLX` string in the environment was `.omlx/bin` inside PATH) |
 | devtools server | started by me on **4774 with `--dispatch`** (nothing was listening before), `@effect/ui-devtools` bin |
 | browser | headless Chrome 158.0.8127.89, CDP on **9341**, fresh profile `/tmp/r17-chrome` |
@@ -265,8 +265,8 @@ round-1 report is part of this commit).
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `413f49e` (HEAD, tree clean) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo / commit | `.` @ `413f49e` (HEAD, tree clean) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52273** (52272 was already taken by another process), profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify2`, `OMLX_*` unset |
 | devtools server | started by me on 4774 with `--dispatch` for the F-17-01 confirmation |
 | browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome2` |
@@ -430,8 +430,8 @@ attribution). Both are covered by this round.
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `fdbfa72` (HEAD, tree clean) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo / commit | `.` @ `fdbfa72` (HEAD, tree clean) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52273**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify3`, `OMLX_*` unset |
 | browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome3` |
 | activity data | 7 rows seeded into `/tmp/router-r17-verify3/ledger/ledger.jsonl` (`r17v3-0`…`r17v3-6`) via the documented startup load; with them Routing renders a current decision and the five escape bars |
@@ -569,8 +569,8 @@ and the chip refs are gone.
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `ddcc50d` (HEAD, tree clean) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo / commit | `.` @ `ddcc50d` (HEAD, tree clean) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52311** (52273/52275 were taken), profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify4`, `OMLX_*` unset |
 | browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome4` |
 | activity data | 7 rows seeded into `/tmp/router-r17-verify4/ledger/ledger.jsonl` (`r17v4-0`…`r17v4-6`) via the documented startup load |
@@ -641,7 +641,7 @@ follow-up.
 ## Record note
 
 `run.json`'s `nextAction` still reads "reviewer APPROVE at fdbfa72, verifier round 3
-PASS; Erik approval pending" and its `verification.note` still says the F-R2-01 fix
+PASS; Owner approval pending" and its `verification.note` still says the F-R2-01 fix
 needs a verifier round; both are stale after this round (F-17-01 is now verified
 delivered). F-17-01's follow-up entry (and the F-R2-01 refusal) can be closed, with
 F-R4-01 added as the remaining interaction follow-up.
@@ -671,7 +671,7 @@ new `ClosedEditorWithEscape`, which closes the editor and runs
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `d5585ed` (HEAD, tree clean) |
+| repo / commit | `.` @ `d5585ed` (HEAD, tree clean) |
 | node | v24.21.0 (same runtime) |
 | DSH instance | **port 52317**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r17-verify5`, `OMLX_*` unset |
 | browser | headless Chrome 158.0.8127.89, CDP 9341, fresh profile `/tmp/r17-chrome5` |

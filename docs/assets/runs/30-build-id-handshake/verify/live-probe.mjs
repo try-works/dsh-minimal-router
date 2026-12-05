@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync, existsSync, readFileSync, openSync } from "no
 import { join } from "node:path"
 import { tmpdir } from "node:os"
 
-const ROOT = "/Users/erik/DEV/dsh-local-router"
+const ROOT = "."
 const OUT = join(ROOT, "docs/assets/runs/30-build-id-handshake/verify")
 mkdirSync(OUT, { recursive: true })
 const DSH = "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh"

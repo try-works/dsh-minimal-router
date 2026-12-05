@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 const clone = (value) => JSON.parse(JSON.stringify(value))
 
 // ---------------------------------------------------------------------------
-// A. Erik's real shape: nine valid ids + code_run + list_tools, rev 15.
+// A. Owner's real shape: nine valid ids + code_run + list_tools, rev 15.
 // ---------------------------------------------------------------------------
 const dirA = freshDir("real")
 putCopy(dirA, clone(realDoc))
@@ -53,7 +53,7 @@ check("A9", "prune + roles survive the migration verbatim", eq(diskA.context.pru
 check("A10", "served effective.subset.applied is true (selection in force)", settingsA.payload?.effective?.subset?.applied === true, settingsA.payload?.effective?.subset)
 const expectedDiskA = clone(realDoc)
 expectedDiskA.context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS] }
-check("A12", "the persisted document differs from Erik's only in the widened toolSubset", eq(diskA, expectedDiskA), { onlySubsetChanged: eq({ ...diskA, context: { ...diskA.context, toolSubset: null } }, { ...expectedDiskA, context: { ...expectedDiskA.context, toolSubset: null } }) })
+check("A12", "the persisted document differs from Owner's only in the widened toolSubset", eq(diskA, expectedDiskA), { onlySubsetChanged: eq({ ...diskA, context: { ...diskA.context, toolSubset: null } }, { ...expectedDiskA, context: { ...expectedDiskA.context, toolSubset: null } }) })
 // idempotency: a second boot is silent and does not rewrite an already-widened file
 const bytesA = fs.readFileSync(fileA, "utf8")
 const bootedA2 = boot(dirA)
@@ -122,7 +122,7 @@ check("D1", "RESIDUAL: any unknown non-page id also triggers the widening (inten
 
 // ---------------------------------------------------------------------------
 const realAfter = sha256(REAL)
-check("S1", "Erik's real settings-pages.json sha256 unchanged", realBefore === realAfter, { before: realBefore, after: realAfter })
+check("S1", "Owner's real settings-pages.json sha256 unchanged", realBefore === realAfter, { before: realBefore, after: realAfter })
 check("S2", "source file bytes unchanged too", fs.readFileSync(REAL, "utf8") === realText, "bytes")
 
 const result = {

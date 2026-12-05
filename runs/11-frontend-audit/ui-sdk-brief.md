@@ -1,6 +1,6 @@
 # Run 11 — UI SDK + tokens audit brief
 
-Repo: /Users/erik/DEV/dsh-local-router. Independent auditor; do NOT change code.
+Repo: .. Independent auditor; do NOT change code.
 
 Part A — UI SDK usage:
 - Inventory @ui-sdk/web primitives available in node_modules/@ui-sdk/web/dist (list component modules).

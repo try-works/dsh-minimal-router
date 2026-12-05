@@ -10,7 +10,7 @@
   "started": "2026-11-29",
   "updatedLabel": "2026-11-29",
   "updated": "2026-11-29T07:11:24.800Z",
-  "goal": "Audit the running Router UI for the inconsistencies Erik reports — pages not reusing the same components, layout and styling — and deliver a measured, prioritised list of what differs and what to consolidate, with no code changes.",
+  "goal": "Audit the running Router UI for the inconsistencies Owner reports — pages not reusing the same components, layout and styling — and deliver a measured, prioritised list of what differs and what to consolidate, with no code changes.",
   "sourceFollowUps": [],
   "paper": {
     "pageId": "p-X-0",
@@ -265,7 +265,7 @@
     {
       "id": "E-22-07",
       "kind": "review",
-      "value": "Visual review at b21bad8: Erik's complaint confirmed as five page skeletons; Overview verdict broken, the other five drift visible; 13 new visible defects; nine comparison montages under docs/assets/runs/22-ui-consistency-audit/ui-review/."
+      "value": "Visual review at b21bad8: Owner's complaint confirmed as five page skeletons; Overview verdict broken, the other five drift visible; 13 new visible defects; nine comparison montages under docs/assets/runs/22-ui-consistency-audit/ui-review/."
     }
   ],
   "reviews": [
@@ -314,7 +314,7 @@
   ],
   "followUps": [],
   "notes": [
-    "Scaffolded 2026-11-29 on Erik's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list.",
+    "Scaffolded 2026-11-29 on Owner's report that the tabs do not reuse the same components, layout and styling. Audit-only run: fixes become separate runs from the prioritised list.",
     "Visual inspection is still required by a ui-reviewer: this auditor's computed-style + source measurements do not substitute for it (assigned run22-ui-reviewer, verdict REVISE at b21bad8)."
   ],
   "nextAction": "S6 — the visual review returned REVISE; the two high defects (rail overflow, Overview 390 gutter) plus the audit's F-22-01/02/11 become fix runs; this audit run stays in Review until those are carded",

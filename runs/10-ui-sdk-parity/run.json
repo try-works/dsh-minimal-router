@@ -99,7 +99,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Review APPROVE + Erik approval recorded",
+          "text": "Review APPROVE + Owner approval recorded",
           "status": "done"
         }
       ]
@@ -307,7 +307,7 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-28 after Erik flagged the unapproved UI SDK replacement.",
+    "Scaffolded 2026-11-28 after Owner flagged the unapproved UI SDK replacement.",
     "Implementation landed; verification/review pending. Policy values were changed during a live pick (subagentScope localOnly, mainScope remoteOnly) \u2014 reset later if needed.",
     "Independent verifier PARTIAL (could not render Router in its instance); reviewer REVISE addressed with inventory test + lead keyboard evidence + harness limitation note."
   ],
@@ -319,7 +319,7 @@
     "reviewer": "run10-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28"
   },
   "verification": {
@@ -330,7 +330,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "commits": [
       "7c06326",
@@ -340,6 +340,6 @@
       "037a55c",
       "b67eaf4"
     ],
-    "receipt": "T-015 closed Done 2026-11-28 by Erik approval after run10-verifier PASS and run10-reviewer APPROVE (REV-10-01); 255/255 tests, both typechecks clean, scripts/verify-ui-sdk-select.mjs PASS, captures under docs/assets/runs/10-ui-sdk-parity."
+    "receipt": "T-015 closed Done 2026-11-28 by Owner approval after run10-verifier PASS and run10-reviewer APPROVE (REV-10-01); 255/255 tests, both typechecks clean, scripts/verify-ui-sdk-select.mjs PASS, captures under docs/assets/runs/10-ui-sdk-parity."
   }
 }

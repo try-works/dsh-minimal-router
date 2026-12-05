@@ -373,7 +373,7 @@ test("speed samples: an engine average never overwrites a fresh probe sample", (
   assert.equal(afterExpiry.source, "measured")
 })
 
-// DEC-37-06 (Erik): the engine's own measure gates the floor; a probe is the
+// DEC-37-06 (Owner): the engine's own measure gates the floor; a probe is the
 // recovery signal for a below-floor model. Both are evidence the model is at
 // least that fast, so a fresh reading is never lowered by a weaker one.
 test("speed samples: a fresh reading is never lowered by a weaker or failed one", () => {
@@ -427,12 +427,12 @@ test("speed prober: the default probe targets the configured baseUrl with the ap
     }
   }
   try {
-    const prober = telemetryProbe.createSpeedProber({ baseUrl: "http://127.0.0.1:11238", apiKey: "sk-erik" })
+    const prober = telemetryProbe.createSpeedProber({ baseUrl: "http://127.0.0.1:11238", apiKey: "sk-redacted" })
     const result = await prober.sweep(["local-a"])
     assert.deepEqual(result.probed, ["local-a"], "the boot sweep probes the local model")
     assert.equal(calls.length, 1)
     assert.equal(calls[0], "http://127.0.0.1:11238/v1/chat/completions", "the probe targets the configured endpoint, not the 8000 default")
-    assert.equal(headers[0].Authorization, "Bearer sk-erik", "the probe carries the configured api key")
+    assert.equal(headers[0].Authorization, "Bearer sk-redacted", "the probe carries the configured api key")
   } finally {
     globalThis.fetch = originalFetch
   }

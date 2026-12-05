@@ -7,7 +7,7 @@ gates I blocked on, plus fresh gates.
 
 ---
 
-## Verdict: **APPROVE** — reviewer approval only; the run stays at Review awaiting Erik, not Done
+## Verdict: **APPROVE** — reviewer approval only; the run stays at Review awaiting Owner, not Done
 
 ### Gates (re-run by me at `2cac99b`)
 
@@ -45,14 +45,14 @@ tokens/column, and the L1/Advisor read-only truthfulness — all covered by the
 645-test suite and the verifier's live PASS (fresh instance, oMLX up, profile
 restored).
 
-### Outstanding — Erik-approval items (the run stays at Review; not Done)
+### Outstanding — Owner-approval items (the run stays at Review; not Done)
 
 - **DEC-25-08** fluid column vs the spec's 620 px at x 278 (acceptance #1 wording).
 - **DEC-25-10** corrected binding to the real DSH surface (no `dsh.agents.*`).
 - **DEC-25-13** L1/Advisor read-only, L3 maxDepth, truthful controls.
 - **DEC-25-14** catalogue-derived defaults, board model names illustrative
   (acceptance #2 wording).
-- **DEC-25-09** (Erik, accepted) still names the literal profile write that
+- **DEC-25-09** (Owner, accepted) still names the literal profile write that
   DEC-25-10/13 replace on evidence — he must approve the replacement explicitly.
 
 ### Follow-ups (non-blocking)

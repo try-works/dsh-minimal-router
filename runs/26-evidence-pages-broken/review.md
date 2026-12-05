@@ -125,7 +125,7 @@ Is it a codebase defect? It is a **deployment/operational gap, not a source
 bug**: the repo has no host↔client version agreement and no restart prompt after
 a schema-affecting change, so a stale-host/fresh-bundle skew surfaces only as an
 opaque "Evidence payload did not match the shared schema". Should a gate have
-caught it before Erik? **Arguably yes** — every current gate (tsc, build-client,
+caught it before Owner? **Arguably yes** — every current gate (tsc, build-client,
 unit suite, run-state, paper-sync) is source-level and cannot see the deployed
 skew. This run documents the gap but does not close it (appropriate for a P0);
 it is a genuine non-blocking follow-up.
@@ -192,7 +192,7 @@ None.
 2. **Add a host↔client contract handshake** (a build/rev id the host exposes and
    the client asserts, or a restart-on-schema-change release step) plus a live
    post-deploy smoke that boots host+bundle and loads the Router page, so the
-   stale-host/fresh-client class is caught by a gate, not by Erik.
+   stale-host/fresh-client class is caught by a gate, not by Owner.
 3. **Record the P0 waiver and fix the evidence ids/counts** in run.json
    (E-26-07 dedupe, E-26-04 count, paperSync note, R1c architecture/UI/stack =
    none), then fold this verdict into `reviews[]`/`reviewRegister` (R6b) so

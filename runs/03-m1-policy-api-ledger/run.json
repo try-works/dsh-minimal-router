@@ -359,10 +359,10 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done",
           "evidence": [
-            "Erik approved 2026-11-27"
+            "Owner approved 2026-11-27"
           ]
         },
         {
@@ -436,13 +436,13 @@
     ],
     "userApproval": "approved",
     "approvedAt": "2026-11-27",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "closeout": {
     "status": "done",
     "commit": "2c36bee",
     "frozenAt": "2026-11-27",
-    "receipt": "Erik approved 2026-11-27; Run 03 and T-004 Done; verifier PASS; host tools router_policy/router_ledger frozen at 2c36bee."
+    "receipt": "Owner approved 2026-11-27; Run 03 and T-004 Done; verifier PASS; host tools router_policy/router_ledger frozen at 2c36bee."
   },
   "evidence": [
     "packages/domain/src/ledger.ts",
@@ -459,7 +459,7 @@
     "Goal goal-dbfcecf3-9f02-436d-bc60-4e8db819b945 created for Run 03.",
     "T5 intent Policy API + ledger promoted; T1 T-004 created.",
     "Verification FAIL at separate DSH 51294: API/ledger not mounted; run returned to in_progress.",
-    "Erik approved 2026-11-27; closeout complete; 35/35 tests; host tools verified PASS."
+    "Owner approved 2026-11-27; closeout complete; 35/35 tests; host tools verified PASS."
   ],
   "verification": {
     "subagent": "verify-plugin",

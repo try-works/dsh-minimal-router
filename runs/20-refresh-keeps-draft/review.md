@@ -486,7 +486,7 @@ round-3 artefact). I read `verification.md` (re-verification section),
 `run.json` (`verification.reVerification`), the five new captures, and spot-ran
 the gates rather than repeating the live work.
 
-## VERDICT: APPROVE — Run 20 goes to Erik for approval
+## VERDICT: APPROVE — Run 20 goes to Owner for approval
 
 Both round-3 blockers are closed with evidence I can check:
 
@@ -526,11 +526,11 @@ verified on the same code in round 3 and re-verified by ver20 at `a9e80e9`.
    `c695be6` as outstanding. I accept the live DOM-event + capture evidence in
    its place for this run's wiring; keep the note as a residual rather than a
    blocker.
-3. Before Erik approves / the run goes Done: add this APPROVE as a lowercase
+3. Before Owner approves / the run goes Done: add this APPROVE as a lowercase
    `verdict:"approve"` row in `reviews[]` and `reviewRegister` (REV-20-04),
    update `reviewer` and the Paper reviewer/next-action rows to the final
-   verdict, and keep `S7` in progress until Erik's explicit approval — my
-   APPROVE is not Erik's approval.
+   verdict, and keep `S7` in progress until Owner's explicit approval — my
+   APPROVE is not Owner's approval.
 
 ## Limitations (round 4)
 

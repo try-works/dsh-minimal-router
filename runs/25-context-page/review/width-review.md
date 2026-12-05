@@ -8,7 +8,7 @@
 
 ## Verdict
 
-**FAIL** — the centring fix itself passes cleanly at both desktop widths (a and b hold exactly), but (c) does not hold: the capture labelled `settings-context-390.png` is byte-identical to `settings-roles-390.png` (no unique Context mobile capture), and the 390 capture shows the enabled L2 selects running to the viewport right edge, clipped ~20px past the gutter. If the two mobile items are fixed or explicitly waived by Erik, the width fix is sound.
+**FAIL** — the centring fix itself passes cleanly at both desktop widths (a and b hold exactly), but (c) does not hold: the capture labelled `settings-context-390.png` is byte-identical to `settings-roles-390.png` (no unique Context mobile capture), and the 390 capture shows the enabled L2 selects running to the viewport right edge, clipped ~20px past the gutter. If the two mobile items are fixed or explicitly waived by Owner, the width fix is sound.
 
 ## (a) Centred and same width as Routing — PASS
 

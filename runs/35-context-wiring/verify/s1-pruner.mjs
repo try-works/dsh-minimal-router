@@ -5,7 +5,7 @@ import {
   bootHost, hookOf, settingsRoute, invokeRoute, tempDir, writeDocument, readOnDisk,
   subagentExec, mainExec, textResult, acceptingNext, bodyText, settle, defaultSettings
 } from "./boot.mjs"
-import { resolvePrunePlan } from "file:///Users/erik/DEV/dsh-local-router/packages/plugin/lib/settings-store.js"
+import { resolvePrunePlan } from "file://./packages/plugin/lib/settings-store.js"
 
 const out = {}
 const bigBody = "ID-9999 " + "x".repeat(30000)

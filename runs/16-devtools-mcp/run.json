@@ -113,7 +113,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "run16-reviewer APPROVE at c971732; Erik approved 2026-11-29",
+          "text": "run16-reviewer APPROVE at c971732; Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -404,14 +404,14 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-29 at Erik's request. Vendor patch applied then reverted after a probe disproved the theory; no upstream report filed because the reported bug does not exist."
+    "Scaffolded 2026-11-29 at Owner's request. Vendor patch applied then reverted after a probe disproved the theory; no upstream report filed because the reported bug does not exist."
   ],
   "updated": "2026-11-29T02:54:32.771Z",
   "review": {
     "reviewer": "run16-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   },
   "owner": "lead — implementation by run16-implementer",
@@ -430,14 +430,14 @@
   "agentsReconciled": true,
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "bd9331c",
       "c971732",
       "427c864"
     ],
-    "receipt": "T-021 closed Done 2026-11-29 by Erik approval. The Router client publishes its Effect UI message log to @effect/ui-devtools on 4774 and an agent drives it over MCP: list_sessions/get_state/dispatch/diff_state verified end to end, with the WebSocketConstructor and single-instance defects fixed. Reviewer APPROVE at c971732; docs/DEVTOOLS.md records the workflow and the two traps."
+    "receipt": "T-021 closed Done 2026-11-29 by Owner approval. The Router client publishes its Effect UI message log to @effect/ui-devtools on 4774 and an agent drives it over MCP: list_sessions/get_state/dispatch/diff_state verified end to end, with the WebSocketConstructor and single-instance defects fixed. Reviewer APPROVE at c971732; docs/DEVTOOLS.md records the workflow and the two traps."
   },
   "paperSync": {
     "map": "paper-map.json",

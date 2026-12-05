@@ -5,7 +5,7 @@ import { RoleChainSchema, type RoleChain } from "../../domain/src/roles.ts"
 /**
  * Run 34 (DEC-34-13): the ONE settings write both pages use.
  *
- * Erik, 2026-12-03: "roles page and overview page needs to be changing the same
+ * Owner, 2026-12-03: "roles page and overview page needs to be changing the same
  * settings". The Roles page and the Overview's role sentences therefore build
  * the same request from the same document: one URL, one If-Match rev, one body
  * (the whole document, exactly as the host's closed writer accepts it). The

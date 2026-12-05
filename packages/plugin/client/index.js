@@ -65155,7 +65155,7 @@ var PageFrameCss = `
   display: flex;
   flex-direction: column;
   gap: var(--spacing-7);
-  /* Erik (2026-12-04): the page card hugs its content - it must never stretch to
+  /* Owner (2026-12-04): the page card hugs its content - it must never stretch to
      the fold. flex-grow would fill the shell column and paint the card to the
      bottom of the window; the boards show a content-height card on the page
      ground. Keep flex-shrink 0 so a tall page scrolls its content, not squeezes.
@@ -66427,7 +66427,7 @@ var ShellCss = `
    second inset: it starts at the shell edge and the frame's own 32px padding is
    the page gutter. The tab box is the board's 28px (15V2-0) with the 13/16
    label (15V3-0/15V5-0), and its 2px underline sits on the list rule. */
-/* Erik (2026-12-04): the tab row sat on the shell edge, so "Overview" touched the
+/* Owner (2026-12-04): the tab row sat on the shell edge, so "Overview" touched the
    sidebar while the page card was centred. The row now takes the frame's own box -
    the same max width, the same gutter - so the first tab starts exactly where the
    card starts at every window width. */
@@ -66505,7 +66505,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "daa65ca5ee59521a1697e8bc28d4ad0a88a6196c086428ce523f3f1ff6dc0146" : "";
+var clientBuildId = true ? "6a887da8bca27c824da9667ccc532d49f3509c0935d3928128876c18932c22a4" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -66640,7 +66640,7 @@ var EvidenceContentCss = `
 .router-kpis-stats .router-kpi-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 .router-kpis-stats .router-kpi-sub { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); }
 
-/* Erik (2026-12-04): the stacked cards in a routing column touched each other.
+/* Owner (2026-12-04): the stacked cards in a routing column touched each other.
    The column is a flex stack with the board's 12px card gap, so every card in it
    - Decision order, Escapes, Pinned - is separated. */
 .router-main { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-3); }
@@ -66727,7 +66727,7 @@ var EvidenceContentCss = `
 .router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); }
 .router-step[data-current="true"] { color: ${INK}; font-weight: 500; }
 .router-step-check { font-size: var(--text-caps); color: ${INK}; }
-/* Erik (2026-12-04): Decision order and Escapes are cards on the board (17V5-0
+/* Owner (2026-12-04): Decision order and Escapes are cards on the board (17V5-0
    and 17YV-0 draw the panel border and radius); they rendered borderless here. */
 .router-gates { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); background: var(--color-bg); padding: var(--spacing-4); }
 /* P8 (major 10): 163P-0/16M7-0 the decision-order head is a 44px row, pad 16. */

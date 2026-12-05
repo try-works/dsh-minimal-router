@@ -1,7 +1,7 @@
 # Wiremap — the plugin's architecture, in the repo
 
 The architecture model lives here, written from the code and checked by CI, so it cannot drift
-silently. Paper p-3-0 stays the **canonical blueprint** (Erik-owned); this model is the
+silently. Paper p-3-0 stays the **canonical blueprint** (Owner-owned); this model is the
 machine-checkable mirror of its A rows.
 
 | File | What it is |

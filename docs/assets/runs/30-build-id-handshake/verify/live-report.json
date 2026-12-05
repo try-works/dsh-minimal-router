@@ -205,11 +205,11 @@
   },
   "failures": [],
   "artifacts": [
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/30-build-id-handshake/verify/live-normal-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/30-build-id-handshake/verify/live-fail-open-no-buildid-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/30-build-id-handshake/verify/live-fail-open-fetch-failed-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/30-build-id-handshake/verify/live-forced-1440.png",
-    "/Users/erik/DEV/dsh-local-router/docs/assets/runs/30-build-id-handshake/verify/live-forced-routing-1440.png"
+    "./docs/assets/runs/30-build-id-handshake/verify/live-normal-1440.png",
+    "./docs/assets/runs/30-build-id-handshake/verify/live-fail-open-no-buildid-1440.png",
+    "./docs/assets/runs/30-build-id-handshake/verify/live-fail-open-fetch-failed-1440.png",
+    "./docs/assets/runs/30-build-id-handshake/verify/live-forced-1440.png",
+    "./docs/assets/runs/30-build-id-handshake/verify/live-forced-routing-1440.png"
   ],
   "devtoolsPreexisting": 10,
   "devtools": {

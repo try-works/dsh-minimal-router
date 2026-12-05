@@ -12,7 +12,7 @@
   "updated": "2026-11-30T15:46:36.735Z",
   "goal": "Add the Qwen 3.8 Flash model served by the local TensorFold endpoint to the DSH model configuration, prove the configuration is correct with tests, and make that model available to the Run 24 pruning experiments.",
   "sourceFollowUps": [
-    "Erik 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
+    "Owner 2026-11-30: 'qwen 3.8 flash is running on tensorfol locally, add it to the model config in dsh and make sure its configured correctly via some tests'",
     "R-24-04 (prefill/context measurement still uncovered)"
   ],
   "paper": {
@@ -109,7 +109,7 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Erik: add Qwen 3.8 Flash (TensorFold, local) and prove the config with tests",
+          "text": "Owner: add Qwen 3.8 Flash (TensorFold, local) and prove the config with tests",
           "status": "done"
         }
       ]
@@ -190,7 +190,7 @@
     {
       "id": "DEC-33-04",
       "decision": "The TensorFold endpoint is 127.0.0.1:8090, not 8080, and its served model id is flash-next (Qwen 3.8 Flash Next, 6-bit, 32768 context). The profile's provider block was wrong on both counts for this server.",
-      "rationale": "launchd agent dev.local.tfserve runs tensorfold-native serve /Users/erik/models/flash-next-6bit --name flash-next --port 8090 --context 32768 --no-thinking. With 8080 the provider pointed at nothing, which is why the earlier arm runs had to build their own overlay."
+      "rationale": "launchd agent dev.local.tfserve runs tensorfold-native serve ~/models/flash-next-6bit --name flash-next --port 8090 --context 32768 --no-thinking. With 8080 the provider pointed at nothing, which is why the earlier arm runs had to build their own overlay."
     },
     {
       "id": "DEC-33-06",
@@ -210,7 +210,7 @@
     {
       "id": "DEC-33-09",
       "decision": "flash-next now declares input: [text, image] because the serving build advertises it: launched with --context 8192 --vision --parallel 16 --prompt-cache-gib 1, GET /v1/models reports context_length 8192, input_types ['text','image'] and capabilities.vision true. A test ties the declaration to the endpoint in both directions.",
-      "rationale": "Superseded the earlier text-only decision: the first build Erik ran had no --vision and answered image parts with HTTP 400. The new build accepts them. The window also changed 32768 -> 8192, so contextWindow is now asserted against the server's context_length rather than a literal."
+      "rationale": "Superseded the earlier text-only decision: the first build Owner ran had no --vision and answered image parts with HTTP 400. The new build accepts them. The window also changed 32768 -> 8192, so contextWindow is now asserted against the server's context_length rather than a literal."
     },
     {
       "id": "DEC-33-10",
@@ -315,7 +315,7 @@
       "severity": "high",
       "status": "closed",
       "text": "The desktop app must be restarted to pick up the compaction policy and the flash-next entry; the model switch has not been retried live yet.",
-      "note": "DSH restarted by Erik; the model is in the app."
+      "note": "DSH restarted by Owner; the model is in the app."
     },
     {
       "id": "F-33-07",

@@ -132,7 +132,7 @@
     },
     {
       "node": "VM1-0",
-      "text": "Awaiting Erik's approval (rev29 APPROVE; the label repair is with the reviewer for a one-item re-check)"
+      "text": "Awaiting Owner's approval (rev29 APPROVE; the label repair is with the reviewer for a one-item re-check)"
     },
     {
       "node": "VLZ-0",
@@ -592,7 +592,7 @@
     },
     {
       "node": "VHM-0",
-      "text": "APPROVE @ bda07e6 · Erik approval pending"
+      "text": "APPROVE @ bda07e6 · Owner approval pending"
     },
     {
       "node": "VHK-0",

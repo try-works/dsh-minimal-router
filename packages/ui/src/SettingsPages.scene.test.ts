@@ -235,7 +235,7 @@ test("scene: the Advisor shows a strong model and a Controller spawn", async () 
     s.expect(Locator.text("spawned on demand")).toExist()
   })))
 })
-// Erik (2026-12-03): the L1 and Advisor floors are user configurable; nothing
+// Owner (2026-12-03): the L1 and Advisor floors are user configurable; nothing
 // points them at the Overview any more.
 test("scene: the L1 and Advisor floors are editable", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
@@ -284,7 +284,7 @@ test("scene: Save is disabled while a save is in flight", async () => {
     s.expect(Locator.attr("data-rev", "2")).toExist()
   })))
 })
-// Erik (2026-12-03): L1's model and fallbacks are user configurable too; only
+// Owner (2026-12-03): L1's model and fallbacks are user configurable too; only
 // its on/off is fixed, so no lock and no "edited on Overview" remains.
 test("scene: L1 model and fallbacks are editable while L2 stays editable", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
@@ -304,7 +304,7 @@ test("scene: L1 model and fallbacks are editable while L2 stays editable", async
   })))
 })
 
-// Erik (2026-12-03): the Advisor block is user configurable; it simply has no
+// Owner (2026-12-03): the Advisor block is user configurable; it simply has no
 // spawn path yet and no on/off control.
 test("scene: the Advisor block is editable and has no on/off control", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {

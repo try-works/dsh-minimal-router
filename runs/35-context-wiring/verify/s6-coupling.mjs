@@ -11,7 +11,7 @@ const llmStream = (request) => {
   return (async function* () { yield { type: "text-delta", text: "SUMMARISED-V35" } })()
 }
 
-// Erik's saved shape: reference mode + lazySummary enabled (his real document).
+// Owner's saved shape: reference mode + lazySummary enabled (his real document).
 const document = defaultSettings()
 document.context.prune = { enabled: true, mode: "reference", trigger: "auto", trimAbove: 100, keepHead: 20, keepTail: 10, spill: true }
 document.context.lazySummary = { enabled: true, model: "agent", reserve: 4, perResult: 1, identifiers: "index" }

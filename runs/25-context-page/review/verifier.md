@@ -7,13 +7,13 @@
 - Date: 2026-12-02 (Asia/Shanghai), seventh pass
 - Method: every command, DOM assertion and capture below is mine.
 
-**VERDICT: PASS — the run is verifiable at commit b48a26d.** The check that failed three times now passes on my own fresh instance: the served default document PUT back unchanged is **200 with the rev unchanged**, and every default role model and fallback is a member of the served catalogue. All seven requirements are met in code; the remaining gates are Erik's approvals on DEC-25-08/10/13/14, not implementation.
+**VERDICT: PASS — the run is verifiable at commit b48a26d.** The check that failed three times now passes on my own fresh instance: the served default document PUT back unchanged is **200 with the rev unchanged**, and every default role model and fallback is a member of the served catalogue. All seven requirements are met in code; the remaining gates are Owner's approvals on DEC-25-08/10/13/14, not implementation.
 
 ---
 
 ## 1. Gates (my run)
 
-    $ NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+    $ NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
     $ $NODE node_modules/typescript/bin/tsc -p tsconfig.json            exit=0
     $ $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json       exit=0
     $ FILES=$(find packages scripts -type f -name '*.test.*' | sort)    # 51 files
@@ -88,9 +88,9 @@ So the off-by-one is correct (on -> 2, off -> 1), unrelated saves do not touch m
 
     VERDICT: PASS
 
-The run is **verifiable at commit b48a26d**. The three-time blocker is closed at the root: first-boot roles derive from the live catalogue, the served document is saveable as served, and the tests now assert exactly that on the live shape. All seven requirements are met; the remaining step is Erik's approval of the decisions, not code.
+The run is **verifiable at commit b48a26d**. The three-time blocker is closed at the root: first-boot roles derive from the live catalogue, the served document is saveable as served, and the tests now assert exactly that on the live shape. All seven requirements are met; the remaining step is Owner's approval of the decisions, not code.
 
-## 8. Requirements that depend on Erik's pending approvals (not code)
+## 8. Requirements that depend on Owner's pending approvals (not code)
 
 - **DEC-25-08** — fluid 620 max column instead of fixed 620 at x278: **R-25-06**.
 - **DEC-25-10** — corrected binding (role from delegationDepth, router-applied models/floors, no dsh.agents.*): **R-25-04, R-25-05**.

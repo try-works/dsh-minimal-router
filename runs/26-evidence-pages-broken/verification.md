@@ -269,7 +269,7 @@ three limits above bound what this verification actually shows.
 
 This does not approve the run. After my first record the lead advanced it to
 `status: review` with S6 done and S7 in progress; S7 review by someone other
-than the author and the Paper mirror of p-11-0 are still open, and Erik's
+than the author and the Paper mirror of p-11-0 are still open, and Owner's
 approval remains the gate.
 
 ## 9. Artifacts (all under `runs/26-evidence-pages-broken/evidence/verification/`)

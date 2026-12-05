@@ -12,7 +12,7 @@ import { injectRouterSheet } from "./tokens.ts"
  * Run 34 (DEC-34-08 / DEC-34-09 / DEC-34-10 / DEC-34-13): the Overview sentence
  * names the local engine and the same four role seats the Roles page configures.
  *
- * Erik, 2026-12-03: "the sentences and selects here should mirror the roles on
+ * Owner, 2026-12-03: "the sentences and selects here should mirror the roles on
  * Roles page" and "roles page and overview page needs to be changing the same
  * settings". The chips therefore read and write the settings document
  * (roles.l1/l2/l3/advisor.model and roles.l3.enabled) through the ONE shared

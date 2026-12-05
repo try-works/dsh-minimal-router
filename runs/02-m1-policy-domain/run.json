@@ -147,10 +147,10 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done",
           "evidence": [
-            "Erik approved 2026-11-27"
+            "Owner approved 2026-11-27"
           ]
         },
         {
@@ -175,13 +175,13 @@
     ],
     "userApproval": "approved",
     "approvedAt": "2026-11-27",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "closeout": {
     "status": "done",
     "commit": "700422f",
     "frozenAt": "2026-11-27",
-    "receipt": "Erik approved 2026-11-27; Run 02 and T-003 Done; R0 traceability and R6b review register frozen."
+    "receipt": "Owner approved 2026-11-27; Run 02 and T-003 Done; R0 traceability and R6b review register frozen."
   },
   "evidence": [
     "packages/domain/src/Policy.aggregate.ts",
@@ -195,13 +195,13 @@
   "notes": [
     "Run 02 Paper page p-C-0; R1 EZ0-0; T1 card EYR-0; T5 intent promoted.",
     "Domain aggregate, commands, events, rejections, view and rules implemented.",
-    "Review and Erik approval are separate; do not mark done without them.",
+    "Review and Owner approval are separate; do not mark done without them.",
     "Architecture blueprint p-3-0 has no Policy/PolicyView row yet; record an A5/A7 delta or explicit no-delta on R5 before Done.",
     "Observability baseline waived for M1 pure domain aggregate; revisit at host integration (M2).",
-    "Independent reviewer APPROVE at f6be2bf; Erik approval pending.",
+    "Independent reviewer APPROVE at f6be2bf; Owner approval pending.",
     "R7c F1N-0 explicitly records no UI in Run 02; no fake screenshots.",
     "R0 F1X-0 maps R-02-01..09 to code/tests/reviews; R6b F55-0 lists REV-01 REVISE and REV-02 APPROVE.",
-    "Erik approved Run 02 on 2026-11-27; closeout recorded."
+    "Owner approved Run 02 on 2026-11-27; closeout recorded."
   ],
   "requirements": [
     {
@@ -391,7 +391,7 @@
       "findings": [
         "16/16 tests, typechecks, clean tree, run-state valid",
         "All prior findings closed or explicitly waived",
-        "Erik approval remains separate"
+        "Owner approval remains separate"
       ],
       "repairs": []
     }

@@ -481,7 +481,7 @@ export const createSpeedSamples = (options = {}) => {
     }
     if (!unknown && Number.isFinite(input.tokens)) sample.tokens = Math.max(0, Math.trunc(input.tokens))
     if (Number.isFinite(input.elapsedMs)) sample.elapsedMs = Math.max(0, Math.trunc(input.elapsedMs))
-    // R-37-02 / DEC-37-06 (Erik): the engine's own speed measure gates the floor
+    // R-37-02 / DEC-37-06 (Owner): the engine's own speed measure gates the floor
     // at routing time, but the engine average is slow to move, so a model that fell
     // below the floor needs a PROBE to show its recovery. Both are evidence that
     // the model is AT LEAST that fast, so a fresh reading is never lowered or

@@ -68,7 +68,7 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Erik reported the three tabs failing with the schema message",
+          "text": "Owner reported the three tabs failing with the schema message",
           "status": "done"
         },
         {
@@ -193,7 +193,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "rev26 APPROVE; Erik approved 2026-11-29",
+          "text": "rev26 APPROVE; Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -320,7 +320,7 @@
     }
   ],
   "notes": [
-    "Opened from Erik's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout.",
+    "Opened from Owner's report 2026-11-29; three tabs are broken, so this takes priority over the other runs' closeout.",
     "The reported cause is not a HEAD source mismatch: packages/plugin/lib/evidence.js has emitted the mainModel struct since c1a4fec. The string comes from the DSH desktop host process that started at 10:57, before Run 23, while the browser had already picked up a rebuilt client.",
     "The client fix makes the tabs render on the running host after a page reload; a DSH restart is still what applies Run 23's model ownership to the live process. Recorded so nobody mistakes the upgrade for a substitute for the restart.",
     "Paper p-11-0 is not mirrored yet (paperSync pending); run.json and Paper must be reconciled at S7.",
@@ -342,7 +342,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "22d3503",
@@ -354,7 +354,7 @@
       "337c7ac",
       "4c43b72"
     ],
-    "receipt": "T-031 closed Done 2026-11-29 by Erik approval. Three tabs (Routing, Activity, Engine) rendered 'Evidence payload did not match the shared schema'. The cause was NOT the payload builder: a DSH host process started before Run 23 (c035335) served a pre-Run-23 evidence payload while the client bundle is served from disk on every load, so the browser ran the new client against the old host, and exactly one field diverged - evidence.policy.mainModel as a label string. Fixed at the client decode boundary (upgradeLegacyEvidencePayload): the host contract stays strict, the client tolerates the older shape, '' reads as no model selected, an unknown shape still fails. Proven live on a fresh instance with four seeded ledger rows at 1440 (three tabs with content, no error), and by replaying the legacy frame at the HTTP boundary with CDP Fetch. Two gates were added because nothing caught this class: verify-ui.mjs (fresh instance + DevTools + 1440 captures + served-bundle identity) and a UI-evidence gate at Review/Done. Engine-save upgrade is dormant (DEC-26-02, scope note). 338/338 tests.",
+    "receipt": "T-031 closed Done 2026-11-29 by Owner approval. Three tabs (Routing, Activity, Engine) rendered 'Evidence payload did not match the shared schema'. The cause was NOT the payload builder: a DSH host process started before Run 23 (c035335) served a pre-Run-23 evidence payload while the client bundle is served from disk on every load, so the browser ran the new client against the old host, and exactly one field diverged - evidence.policy.mainModel as a label string. Fixed at the client decode boundary (upgradeLegacyEvidencePayload): the host contract stays strict, the client tolerates the older shape, '' reads as no model selected, an unknown shape still fails. Proven live on a fresh instance with four seeded ledger rows at 1440 (three tabs with content, no error), and by replaying the legacy frame at the HTTP boundary with CDP Fetch. Two gates were added because nothing caught this class: verify-ui.mjs (fresh instance + DevTools + 1440 captures + served-bundle identity) and a UI-evidence gate at Review/Done. Engine-save upgrade is dormant (DEC-26-02, scope note). 338/338 tests.",
     "evidence": [
       "runs/26-evidence-pages-broken/verification.md",
       "runs/26-evidence-pages-broken/review.md",
@@ -396,7 +396,7 @@
     "reviewer": "rev26",
     "verdict": "approve",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   }
 }

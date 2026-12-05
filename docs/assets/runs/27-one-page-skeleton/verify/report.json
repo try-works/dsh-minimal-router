@@ -8,7 +8,7 @@
   "tabs": {
     "Overview": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/overview-1440.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/overview-1440.png",
       "visibleFrames": 1,
       "totalFrames": 1,
       "variant": "railless",
@@ -53,7 +53,7 @@
     },
     "Models": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/models-1440.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/models-1440.png",
       "visibleFrames": 1,
       "totalFrames": 2,
       "variant": "split",
@@ -117,7 +117,7 @@
     },
     "Routing": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-1440.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/routing-1440.png",
       "visibleFrames": 1,
       "totalFrames": 3,
       "variant": "split",
@@ -181,7 +181,7 @@
     },
     "Activity": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/activity-1440.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/activity-1440.png",
       "visibleFrames": 1,
       "totalFrames": 4,
       "variant": "split",
@@ -245,7 +245,7 @@
     },
     "Engine": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/engine-1440.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/engine-1440.png",
       "visibleFrames": 1,
       "totalFrames": 5,
       "variant": "railless",
@@ -297,7 +297,7 @@
   "mobile": {
     "Overview": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/overview-390.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/overview-390.png",
       "visibleFrames": 1,
       "totalFrames": 5,
       "variant": "railless",
@@ -342,7 +342,7 @@
     },
     "Models": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/models-390.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/models-390.png",
       "visibleFrames": 1,
       "totalFrames": 5,
       "variant": "split",
@@ -406,7 +406,7 @@
     },
     "Routing": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-390.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/routing-390.png",
       "visibleFrames": 1,
       "totalFrames": 5,
       "variant": "split",
@@ -470,7 +470,7 @@
     },
     "Activity": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/activity-390.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/activity-390.png",
       "visibleFrames": 1,
       "totalFrames": 5,
       "variant": "split",
@@ -534,7 +534,7 @@
     },
     "Engine": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/engine-390.png",
+      "file": "./docs/assets/runs/27-one-page-skeleton/verify/engine-390.png",
       "visibleFrames": 1,
       "totalFrames": 5,
       "variant": "railless",

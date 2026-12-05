@@ -79,7 +79,7 @@ Not in scope now: external CLI, worktrees, a second memory plane, a Paper lock.
   fields “not captured”.
 - The DSH shared task board is session-scoped. Paper R8 is the durable record.
 - Paper has no write guard. A resolved comment is not a review receipt; R6 and
-  Erik’s approval are.
+  Owner’s approval are.
 
 ## 8. Done check
 

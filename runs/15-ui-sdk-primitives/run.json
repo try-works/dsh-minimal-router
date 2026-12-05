@@ -110,7 +110,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval recorded",
+          "text": "Owner approval recorded",
           "status": "done"
         }
       ]
@@ -601,12 +601,12 @@
     "reviewer": "run15-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "bd9331c",
@@ -616,6 +616,6 @@
       "0498bcc",
       "7333a2f"
     ],
-    "receipt": "T-020 closed Done 2026-11-29 by Erik approval after the post-Done visual repairs (vendor css layered, sr-only select label, chip parity 26px/1px/r5/content width, responsive adapter chips). 264/264 tests, both typechecks clean, live 1440+390 verified."
+    "receipt": "T-020 closed Done 2026-11-29 by Owner approval after the post-Done visual repairs (vendor css layered, sr-only select label, chip parity 26px/1px/r5/content width, responsive adapter chips). 264/264 tests, both typechecks clean, live 1440+390 verified."
   }
 }

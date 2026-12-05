@@ -13,7 +13,7 @@ import {
   type SettingsDoc
 } from "./settings-save.ts"
 
-// DEC-34-13 (Erik, 2026-12-03): "roles page and overview page needs to be
+// DEC-34-13 (Owner, 2026-12-03): "roles page and overview page needs to be
 // changing the same settings". The Roles page and the Overview build ONE
 // settings write: same URL, same If-Match rev, same body bytes.
 

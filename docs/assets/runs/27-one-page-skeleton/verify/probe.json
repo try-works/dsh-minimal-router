@@ -58,7 +58,7 @@
     ]
   },
   "routingFooter1440": {
-    "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-footer-1440.png",
+    "file": "./docs/assets/runs/27-one-page-skeleton/verify/routing-footer-1440.png",
     "w": 1440,
     "h": 900
   },
@@ -70,7 +70,7 @@
     "footerVisible": true
   },
   "routingFooter390": {
-    "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/27-one-page-skeleton/verify/routing-footer-390.png",
+    "file": "./docs/assets/runs/27-one-page-skeleton/verify/routing-footer-390.png",
     "w": 390,
     "h": 844
   }

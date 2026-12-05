@@ -247,7 +247,7 @@
         },
         {
           "id": "S5-2",
-          "text": "SCOPE CUT with reason (approver: Erik at approval): R-29-01's 'all five tabs captured' is unmet for Models-empty (unreachable while the remote catalog lists models - classifyEvidence returns partial) and Engine states (not captured). The shared component covers both; that is an argument, not evidence. Carried as F-29-05.",
+          "text": "SCOPE CUT with reason (approver: Owner at approval): R-29-01's 'all five tabs captured' is unmet for Models-empty (unreachable while the remote catalog lists models - classifyEvidence returns partial) and Engine states (not captured). The shared component covers both; that is an argument, not evidence. Carried as F-29-05.",
           "status": "done"
         }
       ]
@@ -267,7 +267,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "independent reviewer, then Paper mirror and Erik approval",
+          "text": "independent reviewer, then Paper mirror and Owner approval",
           "status": "in_progress"
         }
       ]
@@ -596,7 +596,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "Awaiting Erik's approval (rev29 APPROVE; the label repair is with the reviewer for a one-item re-check)",
+  "nextAction": "Awaiting Owner's approval (rev29 APPROVE; the label repair is with the reviewer for a one-item re-check)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-14-0",
     "card": "VUW-0"
@@ -667,7 +667,7 @@
       "Overview: CDP reject on /api/router/overview → 'Overview evidence is unavailable' + Retry; Retry re-reads and recovers."
     ],
     "flags": [
-      "DEC-29-03 literal 'state replaces content, not page' cannot keep ONE persistent frame DOM element without lifting the frame out of each page, which would regress Run 27's per-page frame ownership (each page returns its own PageFrame). Realize it as frame-INVARIANCE (EvidenceStatus renders a PageFrame with the SAME variant + footer the page uses); record this interpretation in S5 if Erik wants the literal single-frame version.",
+      "DEC-29-03 literal 'state replaces content, not page' cannot keep ONE persistent frame DOM element without lifting the frame out of each page, which would regress Run 27's per-page frame ownership (each page returns its own PageFrame). Realize it as frame-INVARIANCE (EvidenceStatus renders a PageFrame with the SAME variant + footer the page uses); record this interpretation in S5 if Owner wants the literal single-frame version.",
       "DEC-29-02 shared-empty adoption drops Routing/Activity's richer inline copy (the 'policy rN · N gates · ledger 0 rows' hint) unless ported into EMPTY_COPY — must-do to avoid a fidelity regression.",
       "DEC-29-05 forced-failure pass depends on CDP Fetch interception working in the harness's headless Chrome (Run 26 proved it, E-26-07); if --headless=new blocks it, fall back to a patch.json/fixture override and record it as a verification limitation.",
       "No regression to Run 28 tokens (DEC-29-01 adds no spacing tokens; only state-card literals touched) and Run 27 frame ownership is preserved by the frame-invariance realization."

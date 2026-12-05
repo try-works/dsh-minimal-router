@@ -402,7 +402,7 @@ ports 52296/9416 free, **0** processes left with the session data dir.
    missing token as `--tracking-caption: 0.01em` — the value is the board's, not invented — so the
    canonical table is **68 = 65 + 2 elevation + 1 tracking** and the Paper census needs one
    correction (either the footer/run.json becomes 66, or D3's tracking becomes 0). **Decision
-   needed from Erik; the test pins the current state and fails if either side drifts.**
+   needed from Owner; the test pins the current state and fails if either side drifts.**
 2. **Context/Roles row rules are temporarily the field grey.** `SettingsPages.ts` ROWBAR
    (`borderTop: "1px solid var(--line)"`, 15 and 17 rules measured) now resolves through
    `--line` → `--color-line-field` = #DFDFDD, while the board's row role is

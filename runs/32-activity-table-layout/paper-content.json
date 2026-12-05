@@ -85,7 +85,7 @@
         },
         {
           "node": "X9S-0",
-          "text": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Erik reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
+          "text": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Owner reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
         }
       ]
     },
@@ -95,7 +95,7 @@
       "nodes": [
         {
           "node": "X9G-0",
-          "text": "Summary — Activity railless with a column budget; Models budget 1360/1180/1100/900; one 2px tolerance; 20 widths bracketing all seven breakpoints; red path and width coverage unit-tested; F-27-01 closed, F-32-02 and F-32-03 open for Erik"
+          "text": "Summary — Activity railless with a column budget; Models budget 1360/1180/1100/900; one 2px tolerance; 20 widths bracketing all seven breakpoints; red path and width coverage unit-tested; F-27-01 closed, F-32-02 and F-32-03 open for Owner"
         },
         {
           "node": "X9D-0",
@@ -143,7 +143,7 @@
         },
         {
           "node": "X88-0",
-          "text": "APPROVE @ be8c3e7 · Erik approval pending (the run stays at Review until Erik gives it)"
+          "text": "APPROVE @ be8c3e7 · Owner approval pending (the run stays at Review until Owner gives it)"
         },
         {
           "node": "X85-0",

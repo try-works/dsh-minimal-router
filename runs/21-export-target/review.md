@@ -183,7 +183,7 @@ re-mirror before the Review/Done gate.
 ## 5. Gates (run by me, 2026-11-29)
 
 `node` is not on PATH in this shell, so I used the DSH runtime node
-(`/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`,
+(`~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`,
 v24.21.0).
 
 | gate | command | result |

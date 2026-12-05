@@ -567,7 +567,7 @@ test("settings store: a stored document is never replaced by derived defaults", 
   assert.equal(store.get().roles.l1.model, "deepseek-flash")
 })
 
-// Erik (2026-12-03) live bug: a document stored before the Advisor became
+// Owner (2026-12-03) live bug: a document stored before the Advisor became
 // always-on kept enabled:false, the page had no switch to fix it, and Save was
 // blocked forever. The store repairs it on load, on read and on write.
 test("settings store: an older document with the Advisor off is repaired, not refused", () => {
@@ -833,8 +833,8 @@ test("DEC-35-11: the effective block reports a subset in force when it allows a 
 // that name no DSH tool (code_run/list_tools, a typo) and KEEPS the rest exactly;
 // it NEVER widens and NEVER adds skill/ask_user_question.
 
-test("DEC-35-11: Erik's rev-15 file (9 core + code_run + list_tools) migrates to exactly the 9 core", () => {
-  // Erik's real shape: the 9 core ids plus the retired code_run/list_tools.
+test("DEC-35-11: Owner's rev-15 file (9 core + code_run + list_tools) migrates to exactly the 9 core", () => {
+  // Owner's real shape: the 9 core ids plus the retired code_run/list_tools.
   // Dropping the retired ids leaves exactly the 9 core - NOT all 11, and
   // skill/ask_user_question are never added.
   const document = defaultSettings()

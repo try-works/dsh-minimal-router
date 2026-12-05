@@ -1,7 +1,7 @@
 {
   "run": {
     "commit": "554f37f",
-    "docSource": "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json",
+    "docSource": "~/.dsh/storages/dsh-local-router/settings-pages.json",
     "sourceHashBefore": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
     "sourceHashAfter": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199"
   },

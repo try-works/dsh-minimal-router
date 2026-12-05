@@ -6,7 +6,7 @@ import { test } from "node:test"
 import { apply } from "./index.js"
 import { defaultSettings } from "./settings-store.js"
 
-// DEC-25-18 (Erik, 2026-12-03): the Overview's main-model selector and the
+// DEC-25-18 (Owner, 2026-12-03): the Overview's main-model selector and the
 // Roles page's L1 model row are the SAME slot. policy.mainModel is the single
 // source: the settings document's roles.l1.model mirrors it on every read, and a
 // save on Roles writes it through to the policy.

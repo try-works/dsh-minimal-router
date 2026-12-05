@@ -35,7 +35,7 @@ if (run.specVersion === 3) {
   }
 }
 
-// A run is only visible to Erik through its T1 card: a run page without a card
+// A run is only visible to Owner through its T1 card: a run page without a card
 // is invisible work, and the workflow forbids a card without a run page.
 if (run.status !== undefined && ["review", "done"].includes(run.status)) {
   if (typeof run.paper?.t1Card !== "string" || !/^[A-Z0-9-]+$/.test(run.paper.t1Card)) {

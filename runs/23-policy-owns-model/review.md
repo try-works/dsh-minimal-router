@@ -205,7 +205,7 @@ delivered by R-23-02, and the run no longer claims migration it cannot exercise.
 One remaining record-completeness note (non-blocking): retiring R-23-05 is a scope
 cut from the original option-A plan (whose ISSUE analysis included migration).
 Per the workflow ("every scope cut is written into S5 with reason and approver"),
-it should also be recorded as an S5/R5 scope cut with Erik as approver (ideally a
+it should also be recorded as an S5/R5 scope cut with Owner as approver (ideally a
 DEC-23-03), not only in the R-23-05 fields and F-23-02. The reviewer register entry
 REV-23-01 already cites finding 1 and the repair, so traceability back to this
 review is intact.
@@ -225,7 +225,7 @@ node scripts/run-state.mjs runs/23-policy-owns-model/run.json
 
 ### Remaining non-blocking items for S7/Done
 
-1. Record the R-23-05 retirement as an S5/R5 scope cut with Erik as approver
+1. Record the R-23-05 retirement as an S5/R5 scope cut with Owner as approver
    (DEC-23-03), not just in the requirement fields + F-23-02.
 2. `agentsReconciled` is still false; the reviewer row should be added to R8 and
    reconciled before Done.

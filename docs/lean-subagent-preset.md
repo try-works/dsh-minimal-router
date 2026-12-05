@@ -1,7 +1,7 @@
 # Lean subagent spawn — PTC preset analysis
 
 Goal: reduce the context size a subagent is spawned with. Findings are source-verified
-against /Users/erik/DEV/dsh-local-router/.dsh35-src/node_modules/@deepseek-ai (DSH checkout).
+against ./.dsh35-src/node_modules/@deepseek-ai (DSH checkout).
 
 ## 1. What the current PTC preset is
 

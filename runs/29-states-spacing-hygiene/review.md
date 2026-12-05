@@ -159,7 +159,7 @@ All five findings from the first pass are closed; APPROVE stands.
   F-29-04 the two deleted Scene tests + source guard). Note: the array order is
   01,02,05,06,03,04,07 (IDs present, not numerically sorted) — cosmetic only.
 - **N3 (F-29-V6)** — moved to closedFindings (fixed at 1940df4); verification.findings is [].
-- **N5 (S5 waiver)** — S5-2 records the scope cut with reason and approver ("Erik at
+- **N5 (S5 waiver)** — S5-2 records the scope cut with reason and approver ("Owner at
   approval"), carrying F-29-05; R-29-01 stays honestly "partial".
 - The reload-label finding is recorded as **F-29-07** (status closed, closedBy ffa2c16)
   and the repair as **E-29-08**; reviewRegister REV-29-03 records this review's findings.
@@ -170,4 +170,4 @@ git clean) · suite 389/389 · run-state valid (S5 2/2) · paper-sync 8 nodes.
 Trivial residual (not a finding): run.json `verification.gates.test` still reads
 "387/387" while the actual suite is 389 (F-29-04/E-29-08 record 389). Optional tidy-up.
 
-**Re-verdict: APPROVE.** Ready for Erik.
+**Re-verdict: APPROVE.** Ready for Owner.

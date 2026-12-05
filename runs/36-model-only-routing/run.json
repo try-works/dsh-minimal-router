@@ -55,7 +55,7 @@
     {
       "id": "R-36-01",
       "text": "Drop the scope gate from the routing decision.",
-      "rationale": "Erik, 2026-12-04: 'we no longer need to use local / remote distinction. we can just do by model.'",
+      "rationale": "Owner, 2026-12-04: 'we no longer need to use local / remote distinction. we can just do by model.'",
       "acceptance": [
         "GATES loses 'scope'",
         "no reason string mentions remoteOnly/localOnly"
@@ -77,7 +77,7 @@
     {
       "id": "R-36-02",
       "text": "A candidate that cannot serve is skipped to the next model in THAT ROLE's configured chain, for every role (L1, L2, L3, Advisor), ending at the role's last fallback.",
-      "rationale": "Erik, 2026-12-04: fall back or choose another model. The floor is the trigger; the role chain is the mechanism.",
+      "rationale": "Owner, 2026-12-04: fall back or choose another model. The floor is the trigger; the role chain is the mechanism.",
       "acceptance": [
         "each role walks its own chain: L1 (policy main model then roles.l1.fallbacks), L2, L3 (only when enabled), Advisor",
         "the order is the configured order - never a target-based reordering and never another role's model",
@@ -176,7 +176,7 @@
     {
       "id": "R-36-06",
       "text": "No deferred state and no inert decision: every route resolves to a model, falling back through the role chain, and non-application by the host is an integration fact that never replaces the decision.",
-      "rationale": "Erik, 2026-12-04: the router must make a decision.",
+      "rationale": "Owner, 2026-12-04: the router must make a decision.",
       "acceptance": [
         "no ledger row, page, CSV column or tool description uses 'deferred'",
         "an unservable candidate is skipped to the next one, recorded with its skip reason",
@@ -351,8 +351,8 @@
     {
       "id": "DEC-36-01",
       "decision": "Remove the scope gate (the intent gate) from routing. The role chain picks the model; the gates decide which target (local or remote) serves it. decision: local|remote and the Activity 'Ran locally / Remote' KPIs stay — the DSH host mapping is two-target by construction.",
-      "rationale": "Erik, 2026-12-04; advisor review A-36-01 §1.2 shows removing the target enum would break the provider mapping.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04; advisor review A-36-01 §1.2 shows removing the target enum would break the provider mapping.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
       "revisedFrom": "the original text claimed local/remote disappears from routing and the ledger"
@@ -360,8 +360,8 @@
     {
       "id": "DEC-36-02",
       "decision": "The 5-gate order becomes residency -> headroom -> floor -> fallback. Scope is gone; residency, headroom and the no-sample floor branch are local evidence rules that stay. Below-floor local falls back to the role's remote fallback, recorded with gate 'floor' and a reason naming the measured tps and the floor.",
-      "rationale": "Erik's floor instruction; advisor A-36-01 §1.3 corrected the original 'only surviving local rule' claim.",
-      "decidedBy": "Erik",
+      "rationale": "Owner's floor instruction; advisor A-36-01 §1.3 corrected the original 'only surviving local rule' claim.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
       "revisedFrom": "the original text said the floor was the only local-specific rule"
@@ -369,8 +369,8 @@
     {
       "id": "DEC-36-03",
       "decision": "There is no deferred state and no inert decision. When the chosen model cannot serve a step (not resident, below its floor, no headroom, unavailable), the router falls back to the next model in the role chain and then to the remote fallback, recording which candidates it skipped and why. Exhausting the chain is an explicit 'no usable model' decision with the reason, surfaced to the user — never a deferral, never a decision that simply did not apply.",
-      "rationale": "Erik, 2026-12-04: 'deferred doesnt make sense, the router must make a decision' and 'if deferred then it should be falling back or choosing another model'. Host-side application failures (agent not ready, model.select unavailable, step fixed) are integration facts: they are logged and shown, but they are not a routing outcome and never replace the decision.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'deferred doesnt make sense, the router must make a decision' and 'if deferred then it should be falling back or choosing another model'. Host-side application failures (agent not ready, model.select unavailable, step fixed) are integration facts: they are logged and shown, but they are not a routing outcome and never replace the decision.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
       "supersedes": "advisor recommendation in A-36-01 §2 Q1 (keep deferred unchanged) and the earlier revision that allowed 'not applied' rows to stand without a fallback attempt"
@@ -382,7 +382,7 @@
       "decidedBy": "advisor (accepted by lead)",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
-      "approvedBy": "Erik",
+      "approvedBy": "Owner",
       "approvedAt": "2026-12-04"
     },
     {
@@ -396,88 +396,88 @@
     {
       "id": "DEC-36-06",
       "decision": "Every model has a measured speed. The catalogue is probed at boot (one tiny timed generation per model without a sample) and again whenever the catalogue changes, so a model that appears or is swapped in has a number before it is routed to. There is no probe inside the request path: a route never waits on a measurement. Each decision records the tps and its source: measured | probe | unknown. Remote models are never probed - the floor is a local-engine fact.",
-      "rationale": "Erik, 2026-12-04: 'lets add a probe for any model that doesnt have data so we always know their speed', 'the catalogue only needs to probe once at boot' and 'yes probe on catalogue change' - the sweep runs at boot and on catalogue change, not per request.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'lets add a probe for any model that doesnt have data so we always know their speed', 'the catalogue only needs to probe once at boot' and 'yes probe on catalogue change' - the sweep runs at boot and on catalogue change, not per request.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-07",
       "decision": "Samples expire, and a model that is below its floor is re-probed every 10 minutes so it can come back. Under load a model can be slow for minutes and then recover, so a below-floor reading is temporary: the floor gate reads the newest sample only inside its TTL, an expired sample no longer skips a model (it is treated as unknown until traffic or the next 10-minute re-probe refreshes it), and a model that recovers is preferred again on the next decision - no sticky penalty, no cooldown. The 10-minute re-probe applies only to models currently below floor; nothing else is probed again after boot.",
-      "rationale": "Erik, 2026-12-04: 'models can get slower temporarily when under load but recover'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'models can get slower temporarily when under load but recover'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-08",
       "decision": "The fallback order is the role's configured chain, in order: primary, then each fallback as configured. A candidate that cannot serve (below floor, not resident, no headroom, unavailable) is skipped to the NEXT model in that hierarchy, whatever its target. Only when the whole configured chain is exhausted is there no usable model, and that is one explicit decision with the reason and the skip list.",
-      "rationale": "Erik, 2026-12-04: 'fallback to the configured next model in the fallback hierarchy for that role'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'fallback to the configured next model in the fallback hierarchy for that role'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-09",
       "decision": "The sentence is rewritten to model and role only: Controller, Workers, Assistants and Advisor each name a model (or are enabled/disabled), plus the engine line. No scope chip, no 'local and remote' wording, no statement that the user must choose a target. docs/STORY-UX.md is rewritten with it and the five-statement test follows the new shape.",
-      "rationale": "Erik, 2026-12-04: 'yes rewrite it to model and role only, not local/remote based'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'yes rewrite it to model and role only, not local/remote based'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-10",
       "decision": "Samples expire: a healthy sample TTL of 15 minutes, refreshed by real traffic. Below-floor models are re-probed every 10 minutes with no time limit - the router keeps checking rather than parking a model indefinitely - and an expired sample is unknown (it cannot skip a model) until traffic or the next re-probe refreshes it.",
-      "rationale": "Erik, 2026-12-04: 'do not keep indefinitely keep probing'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'do not keep indefinitely keep probing'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-11",
       "decision": "Local and remote models both remain supported; what changes is that the user configures roles and models freely, with no scope restriction on which model may sit where. The router routes between roles and falls back on speed floors; the floor applies only where a local speed can be measured. The Engine tab stays because local models still need their own data (adapter, connection, health, speed).",
-      "rationale": "Erik, 2026-12-04: 'the router still supports local and remote models and mainly routes between roles and falls back on speed floors. we just let the user configure roles and models freely regardless if remote or local'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'the router still supports local and remote models and mainly routes between roles and falls back on speed floors. we just let the user configure roles and models freely regardless if remote or local'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-12",
       "decision": "Role attribution is part of this run. A session's role is its delegation depth read from the session header; when the depth cannot be read the router does NOT silently treat the session as L1 - it records role 'unknown' and routes by the policy default, with that fact visible on the row. Role, model and floor must agree: an L3 session routes with the L3 chain and records role l3.",
-      "rationale": "Erik, 2026-12-04: 'assistants are enabled but not being used'. Evidence A-36-03: 671 of 725 rows carry no role, so assistants are routed as the Controller.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'assistants are enabled but not being used'. Evidence A-36-03: 671 of 725 rows carry no role, so assistants are routed as the Controller.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-13",
       "decision": "The Assistants switch on the Roles page and DSH's subagent.maxDepth are ONE setting. maxDepth is the source of truth: the page reads it on load (2 or more = enabled, 1 = disabled) and writes it when toggled (enabled -> 2, disabled -> 1). roles.l3.enabled in the routing document is a mirror kept in step on read and on write, so routing and DSH can never disagree. An external change to maxDepth shows on the next load; if the settings service cannot be read or written the page reports it instead of showing a switch it cannot honour.",
-      "rationale": "Erik, 2026-12-04: 'the assistant enabled/disabled status syncs with the dsh subagents maxdepth its the same setting exposed differently'. Run 25 DEC-25-13 wired the one-way write; this makes it a two-way mirror with maxDepth authoritative.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'the assistant enabled/disabled status syncs with the dsh subagents maxdepth its the same setting exposed differently'. Run 25 DEC-25-13 wired the one-way write; this makes it a two-way mirror with maxDepth authoritative.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-14",
       "decision": "Fallback is per role, not global. Each role walks its own configured chain in order: L1 = the policy main model then roles.l1.fallbacks; L2 = roles.l2.model then its fallbacks; L3 = roles.l3.model then its fallbacks (only when assistants are enabled); Advisor = roles.advisor.model then its fallbacks. The Advisor is a spawn role, so its chain is used when the Controller spawns an advisory subagent. A role with an empty chain and no remote fallback is one explicit 'no usable model' decision for THAT role, never another role's model silently standing in.",
-      "rationale": "Erik, 2026-12-04: 'make sure the fallback logic is implemented for each role as well'. The Roles page already stores a model plus fallbacks per role; today routing only reads the model, so the fallbacks are configuration the runtime ignores.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'make sure the fallback logic is implemented for each role as well'. The Roles page already stores a model plus fallbacks per role; today routing only reads the model, so the fallbacks are configuration the runtime ignores.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-15",
       "decision": "The per-role chain lives inside the routing decision, not beside it. decide() takes the role's chain as an input and returns the whole decision: the chosen model, its target, the gate that selected it, every skipped candidate with its reason, and the residual floor/headroom facts. route-application only applies what decide() returned; it never chooses a model. The Routing page renders that decision - the model line, the gate order (residency, headroom, floor, fallback) and the Fallback row's meaning become 'the next model in this role's chain'.",
-      "rationale": "Erik, 2026-12-04: 'and that needs to be part of routing'. A chain resolved outside decide() would be a second decision path and could disagree with the ledger.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'and that needs to be part of routing'. A chain resolved outside decide() would be a second decision path and could disagree with the ledger.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-16",
       "decision": "Children write scratch; the lead writes the run page. A delegated child records its work on its OWN scratch block, never on a run page or a canonical page; the lead reviews the child's diff, runs the gates, and only then promotes the findings into the run page's stage cards. A child that cannot reach the Paper tools says so and the lead transcribes from its report.",
-      "rationale": "Erik, 2026-12-04: 'subagents should be updating their scratch pad etc, while you the main agent need to be responsible for updating paper after reviewing their changes'. This restores the AGENTS.md scratch rule (scratch is the child's, the run page is the lead's) and corrects my earlier instruction that had children writing the run page.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'subagents should be updating their scratch pad etc, while you the main agent need to be responsible for updating paper after reviewing their changes'. This restores the AGENTS.md scratch rule (scratch is the child's, the run page is the lead's) and corrects my earlier instruction that had children writing the run page.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
       "revisedAt": "2026-12-04"
@@ -486,15 +486,15 @@
       "id": "DEC-36-17",
       "decision": "Run 36's RT2 board is the children's scratch board ('scratch - children write here, not evidence'). The lead updates RT1 (identity, requirements, decisions, stage cards) after reviewing the integrated backend; RT2 content is never cited as evidence and is never reviewed.",
       "rationale": "Same instruction: children get scratch, the lead owns the run page. Scratch stays freeform and is archived with the run.",
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
     {
       "id": "DEC-36-22",
       "decision": "The floor gate reads pool-contended throughput, not an idle measurement, and the concurrency ceiling is enforced before the floor: when the local engine's active sessions reach the ceiling (or the per-session tps implied by pool_tps / active falls below the floor), a new request queues or goes to the next model in the role's chain instead of joining the contention. A session that is already running is never pre-empted; the decision applies to new steps.",
-      "rationale": "Erik, 2026-12-04: five concurrent subagents on one local model collapse to ~5 tps each. A model that looks fast when measured alone can be unusable when shared, so the measured tps must be divided by the sessions sharing it.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: five concurrent subagents on one local model collapse to ~5 tps each. A model that looks fast when measured alone can be unusable when shared, so the measured tps must be divided by the sessions sharing it.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false,
       "renamedFrom": "DEC-36-16",
@@ -521,8 +521,8 @@
     {
       "id": "DEC-36-19",
       "decision": "Concurrency is handled by falling back, never by queueing or pre-empting: when the local pool is at its ceiling the local candidate is skipped (gate headroom) and the role's chain continues; when the pool is shared the floor compares the effective per-session throughput (poolTps / activeLocalSessions) rather than the idle measurement. A missing or invalid ceiling means no ceiling.",
-      "rationale": "Erik, 2026-12-04: five subagents at 5 tps. The decision point must see contention, and a synchronous selector cannot wait, so the honest action is to route elsewhere.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: five subagents at 5 tps. The decision point must see contention, and a synchronous selector cannot wait, so the honest action is to route elsewhere.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     },
@@ -545,8 +545,8 @@
     {
       "id": "DEC-36-24",
       "decision": "Main model = a router DEFAULT applied at session start, plus a session-local override from the DSH native picker. The Roles/Overview main model is the default for a new session's L1; a native-picker change applies only to that session (routing that session's main agent on the picked model) and never mutates the router default. Subagent roles (L2/L3/Advisor) always keep their own models. The one-way mirror (withPolicyMainModel overwriting roles.l1.model from the native picker on every read) is removed.",
-      "rationale": "Erik, 2026-12-05: 'can main model be a default that is used at start of session, but if user changes main model with model picker, it changes in that session and still routes correctly to subagent models, but doesnt change the router main model default setting?' - yes; this replaces F-36-12.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'can main model be a default that is used at start of session, but if user changes main model with model picker, it changes in that session and still routes correctly to subagent models, but doesnt change the router main model default setting?' - yes; this replaces F-36-12.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "resolves": "F-36-12"
@@ -571,8 +571,8 @@
         "Scope appears in scripts too: verify-ui.mjs:51-60, layout-check.mjs:43-54, devtools-session.mjs:31-33 and -390.mjs:26-28 seed gate 'scope' rows; verify-ui-sdk-select.mjs:41-55 is dead code and should be deleted.",
         "build-id.mjs covers 19 files and every scope-bearing one is touched: host and client must be rebuilt in the same commit (Run 30 handshake).",
         "Housekeeping: two runs numbered 36 existed; runs/36-shell-parity renumbered to runs/37-shell-tabbar.",
-        "Erik rejected the advisor's Q1 answer: deferred is not a decision. The router must always decide; non-application becomes a recorded reason (DEC-36-03).",
-        "Erik's second correction: a candidate that cannot serve must be skipped to the next model (role chain, then remote fallback); the ledger explains each skip. 'not applied' alone is not acceptable."
+        "Owner rejected the advisor's Q1 answer: deferred is not a decision. The router must always decide; non-application becomes a recorded reason (DEC-36-03).",
+        "Owner's second correction: a candidate that cannot serve must be skipped to the next model (role chain, then remote fallback); the ledger explains each skip. 'not applied' alone is not acceptable."
       ]
     },
     {
@@ -605,7 +605,7 @@
       "at": "2026-12-04T20:55+08:00",
       "what": "Five concurrent subagents on the local oMLX engine ran at ~5 tps each.",
       "key": [
-        "Erik: 'the problem is that theres 5 subagents running on omlx at 5 tps'.",
+        "Owner: 'the problem is that theres 5 subagents running on omlx at 5 tps'.",
         "Cause: the lead told i36-backend to fan out to four children; all five routed to the local model, so the pool time-sliced one model across five sessions and each dropped to ~5 tps.",
         "The floor gate compares a model's throughput to the floor but has no notion of the POOL: N concurrent sessions on one resident model, nor of a concurrency ceiling that would queue or go remote.",
         "Also exposed: the local-vs-remote decision must account for how many sessions already share the engine. A single measured tps is a lie when the pool is contended.",
@@ -717,7 +717,7 @@
       "key": [
         "Live ledger check: the desktop profile SYMLINKS ~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> packages/plugin, and the installed build id (3361427f...) equals the repo's, so a restart loads this code.",
         "BUT the running DSH process still executes the pre-change build: the newest row (2026-12-04T14:14:30Z) still carries scope:'localAndRemote' and lacks observedTps, tpsSource, skips, notAppliedReason, poolTps and activeLocalSessions - all fields the new row builder writes. Node loaded lib/*.js at boot, so the commit is not live until DSH restarts.",
-        "Consequence: live-ledger verification of R-36-01..10 CANNOT pass until Erik restarts DSH. It is an external action, not a code gap. The verifier is told to verify everything else and to mark the live row as blocked-on-restart.",
+        "Consequence: live-ledger verification of R-36-01..10 CANNOT pass until Owner restarts DSH. It is an external action, not a code gap. The verifier is told to verify everything else and to mark the live row as blocked-on-restart.",
         "This also explains why the app still shows 'Remote · 52 tps pool' and the DEFERRED badge: the running build predates the change."
       ]
     },
@@ -742,7 +742,7 @@
       "key": [
         "LIVE VERIFICATION ACHIEVED on a separate DSH instance (scripts/verify-ui.mjs --run runs/36-model-only-routing/run.json): instance on port 52287, served client contains the committed bundle, host build id d41c4782... === served client build id. A fresh instance also renders Routing with 'policy r1 - 4 gates - ledger 0 rows', proving the four-gate build runs.",
         "It FAILED the layout gate on the known Activity defects (F-36-09): 1181px table needs 3px of horizontal scroll; request column 96px at 1181 and 125px at 1101. This is a real defect that now blocks Review, exactly what live verification is for.",
-        "The uiWaiver's premise (live verification impossible) is now false: a separate instance can verify without touching Erik's app. The waiver must be replaced by these captures once the layout fix lands.",
+        "The uiWaiver's premise (live verification impossible) is now false: a separate instance can verify without touching Owner's app. The waiver must be replaced by these captures once the layout fix lands.",
         "r36-layout dispatched to fix the responsive bands, bar: the three failures gone and verify-ui PASS failures []."
       ]
     },
@@ -765,7 +765,7 @@
       "key": [
         "Attempted the live-ledger half on a separate instance (port 52590, data dir /tmp/dsh-live36b): opened a New Session, typed a real prompt via CDP and sent it. The request COMPLETED (1s, 15.5K tokens, reply 'pong') against the remote provider, proving the instance and model wiring work.",
         "But the instance's ledger directory stayed EMPTY: the Routing page's own empty state says 'Enable Auto routing for this session, then send a message', and auto-routing is off by default for a new session. Attempting to open the Router page through sidebar automation did not navigate, so the toggle could not be flipped from the harness.",
-        "Conclusion: live-ledger verification requires a session with routing already enabled - i.e. Erik's app (his sessions have 488 agent/status rows and routing on) after a restart. A fresh instance cannot produce a routing row without a UI interaction the harness does not have.",
+        "Conclusion: live-ledger verification requires a session with routing already enabled - i.e. Owner's app (his sessions have 488 agent/status rows and routing on) after a restart. A fresh instance cannot produce a routing row without a UI interaction the harness does not have.",
         "This is the last open item in the objective; everything else (code, gates, verifier, pages, live UI evidence) is done."
       ]
     },
@@ -776,7 +776,7 @@
       "key": [
         "Second live-ledger attempt found the mechanism but not the handle: auto-routing is per session (POST /api/router/session-routing {sessionId, enabled} persisted to dataDir/session-routing.json, hook at index.js:401/1161/1229).",
         "The route needs the sessionId, and the instance's UI does not expose it to a CDP probe (location.pathname is '/', no data-session-id, no uuid in the body). Sessions are stored outside the instance data dir, so a fresh instance cannot be pre-seeded either.",
-        "Conclusion: the live-ledger check needs an app where routing is already on for a session - Erik's desktop app (488 agent/status rows already in the real ledger). Both the API route and the UI toggle are closed to a headless harness.",
+        "Conclusion: the live-ledger check needs an app where routing is already on for a session - Owner's desktop app (488 agent/status rows already in the real ledger). Both the API route and the UI toggle are closed to a headless harness.",
         "Everything else in the objective is done; this single evidence item is the blocker."
       ]
     },
@@ -785,10 +785,10 @@
       "kind": "live",
       "at": "2026-12-05T04:55+08:00",
       "key": [
-        "LIVE-LEDGER VERIFIED after Erik restarted DSH. The real ledger (816 rows) gained exactly one new-format row at 2026-12-04T20:55:08Z (= 04:55 +08, immediately post-restart): gate 'fallback', role 'l1', model 'deepseek-v4-pro', applied true, observedTps 13.8, tpsSource 'measured', concurrencyCeiling 16, no skips, and NO scope field - while all 815 prior rows still carry scope (history preserved by design).",
+        "LIVE-LEDGER VERIFIED after Owner restarted DSH. The real ledger (816 rows) gained exactly one new-format row at 2026-12-04T20:55:08Z (= 04:55 +08, immediately post-restart): gate 'fallback', role 'l1', model 'deepseek-v4-pro', applied true, observedTps 13.8, tpsSource 'measured', concurrencyCeiling 16, no skips, and NO scope field - while all 815 prior rows still carry scope (history preserved by design).",
         "This confirms the whole change live: the four-gate vocabulary (fallback), role attribution naming the model (no more empty model), no deferred state (applied true), tps provenance (measured), the ceiling (16), and the scope field gone.",
         "Run 35's migration is also confirmed live: settings-pages.json is still rev 15 and its subset is now exactly the 11 real page tools (skill and ask_user_question added, code_run/list_tools dropped) - DEC-35-09/10 behaving as specified.",
-        "The blocker is resolved. Both runs are at Review with live evidence; what remains is Erik's approval and the DEC-35-02/03 confirmation."
+        "The blocker is resolved. Both runs are at Review with live evidence; what remains is Owner's approval and the DEC-35-02/03 confirmation."
       ]
     },
     {
@@ -918,8 +918,8 @@
       "note": "Root cause: routing inheritance was one level deep. A depth-2 assistant's parent (the depth-1 worker) only inherited routing itself and had no direct session entry, so the parent check found nothing. Fix: isRouted materializes the child's own entry on the inheritance branch, so inheritance is transitive. Test: 'a depth-2 session inherits routing transitively and records l3' (54/54 index tests)."
     }
   ],
-  "notes": "Opened from Erik's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Erik approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Erik instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
-  "nextAction": "Live verification complete: 9-core allowlist confirmed (10 tools incl. cua), main model default preserved (roles.l1.model=flash), F-36-10/11 fixed. Awaiting Erik's approval.",
+  "notes": "Opened from Owner's 2026-12-04 instruction. Scope removal touches routing.js, the policy/ledger domain types, the settings store, the policy API and three pages, so it is one run with a backend slice first. Owner approved the design and the decisions on 2026-12-04: implementation may start (slices 1+2 as one backend commit). 2026-12-04: Owner instructed the backend implementer to spawn its own subagents on disjoint file sets to speed the backend up; the roster is recorded on agents[] and must appear on the run's R8 at Review. 2026-12-04: fan-out paused after the oMLX saturation incident (A-36-04); the backend continues alone. 2026-12-04: parallel work restarted on deepseek-flash (remote) after the local-pool incident; four children pinned by provider/model, disjoint files, scratch-only Paper writes. r2-host owns host.js/index.js/settings-store.js/evidence.js; c36-host (from the stopped fan-out) is dead and its RT2 block is stale scratch. r2-consumers fixes policy-api.ts + client/mount.ts, which no slice covered (A-36-05). i36-backend's backend.md is historical; the verified state is recorded in A-36-09.",
+  "nextAction": "Live verification complete: 9-core allowlist confirmed (10 tools incl. cua), main model default preserved (roles.l1.model=flash), F-36-10/11 fixed. Awaiting Owner's approval.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
@@ -991,14 +991,14 @@
   ],
   "reviewer": null,
   "reviewLines": [],
-  "approvedBy": "Erik",
+  "approvedBy": "Owner",
   "approvedAt": "2026-12-04",
   "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4",
   "closeout": {
     "status": "pending",
     "pending": [
-      "Erik's DSH restart to verify live behaviour",
-      "Erik approval before Done"
+      "Owner's DSH restart to verify live behaviour",
+      "Owner approval before Done"
     ]
   },
   "statusLine": "Status: REVIEW. Two commits: 52121fd (backend + UI + bundle) and b452024 (fixes from independent verification). Four gates residency -> headroom -> floor -> fallback; decide() walks each role chain and returns the whole decision; no deferred state; role attribution records l2/l3 and unknown; the probe gates the floor with measured|probe|unknown; the ceiling falls back instead of queueing (5 sessions on a 40-tps pool = 8 tps effective).",
@@ -1011,7 +1011,7 @@
         "runs/36-model-only-routing/evidence/layout/layout.json"
       ],
       "layout": "100 probes at 1440/1361/1360/1280/1181/1180/1101/1100/1024/1000/929/901/900/761/760/621/620/561/560/390",
-      "note": "Server-rendered verified on a separate instance: host build id === served client build id; the same committed bundle Erik's profile serves."
+      "note": "Server-rendered verified on a separate instance: host build id === served client build id; the same committed bundle Owner's profile serves."
     }
   }
 }

@@ -33,8 +33,8 @@ finish the review; nothing here approves the run.
 
 | item | value |
 | --- | --- |
-| repo | `/Users/erik/DEV/dsh-local-router` @ `36ff479` (commit under test `96b7c5c`) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo | `.` @ `36ff479` (commit under test `96b7c5c`) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52287**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/r21v` (removed first), `OMLX_API_KEY/OMLX_BASE_URL/DSH_ROUTER_OMLX_API_KEY/DSH_ROUTER_OMLX_URL` unset with `env -u` |
 | token | printed by the CLI: `http://127.0.0.1:52287/?token=E36s…2K0` |
 | browser | headless Chrome **158.0.8127.89**, CDP **9361**, fresh profile `/tmp/r21v-chrome` |
@@ -158,7 +158,7 @@ E-21-03 claim.
    `reviews`/`reviewRegister`, and `paperSync.status: "pending"` (0 nodes).
    That state is accurate before this file; it is now stale. The lead must
    record this verification, move R-21-01 to covered only after review, and
-   keep the run in Review until an independent reviewer and Erik approve.
+   keep the run in Review until an independent reviewer and Owner approve.
    There is no `paper-map.json`/`paper-snapshot.json` in the run directory,
    so `scripts/paper-sync.mjs check` cannot mirror this run yet (it was not in
    the gate list; paper sync is still pending by the run's own record).
@@ -202,4 +202,4 @@ focus ring applies, and the committed captures are visually consistent with the
 chips at both widths. Gates are green (tsc ×2, bundle build reproducible, suite
 308/308, run state valid). The run stays in Review: the lead still has to record
 S6 (this file), update R-21-01/S6/S7, mirror the Paper nodes, and obtain the
-independent review and Erik's approval.
+independent review and Owner's approval.

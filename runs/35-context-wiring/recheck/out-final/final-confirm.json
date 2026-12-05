@@ -328,7 +328,7 @@
     },
     {
       "id": "A12",
-      "item": "the persisted document differs from Erik's only in the widened toolSubset",
+      "item": "the persisted document differs from Owner's only in the widened toolSubset",
       "pass": true,
       "detail": {
         "onlySubsetChanged": true
@@ -599,7 +599,7 @@
     },
     {
       "id": "S1",
-      "item": "Erik's real settings-pages.json sha256 unchanged",
+      "item": "Owner's real settings-pages.json sha256 unchanged",
       "pass": true,
       "detail": {
         "before": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",

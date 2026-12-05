@@ -39,7 +39,7 @@ Rules:
 - Numbers are tabular mono, tps as integers, GB with one decimal, times 24h.
 - Silent states stay silent: no "all good" banner; a problem appears where the number is.
 - The engine statement renders only when the engine is known; the other four always
-  render (the Advisor is always available, Erik 2026-12-03).
+  render (the Advisor is always available, Owner 2026-12-03).
 
 ## Editing
 
@@ -127,7 +127,7 @@ dispatched message and a user click produce the same `update` transition.
 
 - Do statements ever disappear? Current answer: only the engine line, and only while the
   engine is unknown; the four role statements always render, and the Advisor is always
-  available (Erik, 2026-12-03) rather than switched on per page.
+  available (Owner, 2026-12-03) rather than switched on per page.
 - The floor has no statement of its own: is the Overview's engine meter enough, or should
   the sentence name the floor again?
 - D2 (Routing ceiling bands vs continuous) does not affect the story.

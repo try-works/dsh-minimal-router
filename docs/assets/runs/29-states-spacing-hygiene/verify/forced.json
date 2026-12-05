@@ -91,7 +91,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-network-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/forced-network-1440.png"
     },
     "http401": {
       "clicked": 1,
@@ -213,7 +213,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-http401-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/forced-http401-1440.png"
     },
     "decode": {
       "clicked": 1,
@@ -339,7 +339,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-1440.png"
     },
     "decode-390": {
       "snap": {
@@ -454,7 +454,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-390.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/forced-decode-390.png"
     }
   },
   "overview": {
@@ -550,7 +550,7 @@
         "clipped": []
       },
       "paused": 1,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-loading-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/overview-loading-1440.png"
     },
     "error": {
       "snap": {
@@ -665,7 +665,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/overview-error-1440.png"
     },
     "retried": 1,
     "recovered": {
@@ -731,7 +731,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/overview-recovered-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/overview-recovered-1440.png"
     }
   },
   "at": "2026-11-29T21:29:43.806Z",

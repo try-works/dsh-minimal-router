@@ -38,7 +38,7 @@
     },
     {
       "node": "1AR0-0",
-      "text": "R-36-01, R-36-02, R-36-03, R-36-04, R-36-05, R-36-06, R-36-07, R-36-08, R-36-09, R-36-10 and acceptance 1–5 in run.json; DEC-36-01…21 approved by Erik 2026-12-04 before implementation."
+      "text": "R-36-01, R-36-02, R-36-03, R-36-04, R-36-05, R-36-06, R-36-07, R-36-08, R-36-09, R-36-10 and acceptance 1–5 in run.json; DEC-36-01…21 approved by Owner 2026-12-04 before implementation."
     },
     {
       "node": "1AR2-0",
@@ -118,7 +118,7 @@
     },
     {
       "node": "1ARU-0",
-      "text": "The R2c summary is written, but run.json stages.S5 is still pending: open closeout items are the p-3-0 blueprint, the p-G-0 mirror for Erik, and F-36-06 (per-model tpsSource is a proxy)."
+      "text": "The R2c summary is written, but run.json stages.S5 is still pending: open closeout items are the p-3-0 blueprint, the p-G-0 mirror for Owner, and F-36-06 (per-model tpsSource is a proxy)."
     },
     {
       "node": "1ARW-0",
@@ -150,7 +150,7 @@
     },
     {
       "node": "1AS6-0",
-      "text": "R6b records REVISE and run.json reviewer is null: a second independent review of b452024 and Erik's explicit approval are still open, so the run stays at Review."
+      "text": "R6b records REVISE and run.json reviewer is null: a second independent review of b452024 and Owner's explicit approval are still open, so the run stays at Review."
     },
     {
       "node": "1AGM-0",
@@ -174,7 +174,7 @@
     },
     {
       "node": "1AGT-0",
-      "text": "Approved by Erik 2026-12-04 for the design and DEC-36-01…21; implementation started after that approval."
+      "text": "Approved by Owner 2026-12-04 for the design and DEC-36-01…21; implementation started after that approval."
     },
     {
       "node": "1AGU-0",
@@ -202,7 +202,7 @@
     },
     {
       "node": "1AH4-0",
-      "text": "State machines: CHANGES — SM1 loses the scope gate and the deferred terminal state; SM2's deferred becomes not-applied-with-reason; SM4 loses the scope fields. Canonical boards stay Erik's."
+      "text": "State machines: CHANGES — SM1 loses the scope gate and the deferred terminal state; SM2's deferred becomes not-applied-with-reason; SM4 loses the scope fields. Canonical boards stay Owner's."
     },
     {
       "node": "1AH5-0",
@@ -282,19 +282,19 @@
     },
     {
       "node": "1AHU-0",
-      "text": "DEC-36-01 Scope gate removed; the decision still records local|remote because the DSH mapping is two-target by construction. (Erik)"
+      "text": "DEC-36-01 Scope gate removed; the decision still records local|remote because the DSH mapping is two-target by construction. (Owner)"
     },
     {
       "node": "1AHV-0",
-      "text": "DEC-36-02 Gate order residency → headroom → floor → fallback; a below-floor local falls back and the reason names tps against floor. (Erik)"
+      "text": "DEC-36-02 Gate order residency → headroom → floor → fallback; a below-floor local falls back and the reason names tps against floor. (Owner)"
     },
     {
       "node": "1AHW-0",
-      "text": "DEC-36-03 No deferred state: a candidate that cannot serve is skipped to the next model; exhausting the chain is one 'no usable model' decision. (Erik)"
+      "text": "DEC-36-03 No deferred state: a candidate that cannot serve is skipped to the next model; exhausting the chain is one 'no usable model' decision. (Owner)"
     },
     {
       "node": "1AHX-0",
-      "text": "DEC-36-04 The Engine tab stays the only surface with backend field names; Models keeps a resident-vs-remote state marker once the provider column goes. (advisor, accepted by lead; approved by Erik)"
+      "text": "DEC-36-04 The Engine tab stays the only surface with backend field names; Models keeps a resident-vs-remote state marker once the provider column goes. (advisor, accepted by lead; approved by Owner)"
     },
     {
       "node": "1AHY-0",
@@ -302,55 +302,55 @@
     },
     {
       "node": "1AHZ-0",
-      "text": "DEC-36-06 Probe every model without a sample at boot and on catalogue change, never inside a request; remote models are never probed. (Erik)"
+      "text": "DEC-36-06 Probe every model without a sample at boot and on catalogue change, never inside a request; remote models are never probed. (Owner)"
     },
     {
       "node": "1AI0-0",
-      "text": "DEC-36-07 Samples expire; a below-floor model is re-probed every 10 minutes and a recovered model is preferred again — no sticky penalty, no cooldown. (Erik)"
+      "text": "DEC-36-07 Samples expire; a below-floor model is re-probed every 10 minutes and a recovered model is preferred again — no sticky penalty, no cooldown. (Owner)"
     },
     {
       "node": "1AI1-0",
-      "text": "DEC-36-08 Fallback order is the role's configured chain, never reordered; exhaustion is one decision with the skip list. (Erik)"
+      "text": "DEC-36-08 Fallback order is the role's configured chain, never reordered; exhaustion is one decision with the skip list. (Owner)"
     },
     {
       "node": "1AI2-0",
-      "text": "DEC-36-09 The sentence is model and role only: Controller, Workers, Assistants, Advisor each name a model (or enabled/disabled). (Erik)"
+      "text": "DEC-36-09 The sentence is model and role only: Controller, Workers, Assistants, Advisor each name a model (or enabled/disabled). (Owner)"
     },
     {
       "node": "1AI3-0",
-      "text": "DEC-36-10 15-minute healthy-sample TTL refreshed by traffic; below-floor models keep being re-probed, never parked. (Erik)"
+      "text": "DEC-36-10 15-minute healthy-sample TTL refreshed by traffic; below-floor models keep being re-probed, never parked. (Owner)"
     },
     {
       "node": "1AI4-0",
-      "text": "DEC-36-11 Local and remote both stay supported: the user configures roles and models freely, and the floor applies where a local speed can be measured. (Erik)"
+      "text": "DEC-36-11 Local and remote both stay supported: the user configures roles and models freely, and the floor applies where a local speed can be measured. (Owner)"
     },
     {
       "node": "1AI5-0",
-      "text": "DEC-36-12 Role attribution is part of this run: role from the session's delegation depth, 'unknown' when unreadable, never a silent L1. (Erik)"
+      "text": "DEC-36-12 Role attribution is part of this run: role from the session's delegation depth, 'unknown' when unreadable, never a silent L1. (Owner)"
     },
     {
       "node": "1AI6-0",
-      "text": "DEC-36-13 The Assistants switch and subagent.maxDepth are ONE setting — maxDepth authoritative, roles.l3.enabled a mirror on read and write. (Erik)"
+      "text": "DEC-36-13 The Assistants switch and subagent.maxDepth are ONE setting — maxDepth authoritative, roles.l3.enabled a mirror on read and write. (Owner)"
     },
     {
       "node": "1AI7-0",
-      "text": "DEC-36-14 Fallback is per role: L1 = main model then roles.l1.fallbacks; L2; L3 only when enabled; Advisor. (Erik)"
+      "text": "DEC-36-14 Fallback is per role: L1 = main model then roles.l1.fallbacks; L2; L3 only when enabled; Advisor. (Owner)"
     },
     {
       "node": "1AI8-0",
-      "text": "DEC-36-15 The chain walk lives inside decide(), which returns the whole decision; route-application only applies it. (Erik)"
+      "text": "DEC-36-15 The chain walk lives inside decide(), which returns the whole decision; route-application only applies it. (Owner)"
     },
     {
       "node": "1AI9-0",
-      "text": "DEC-36-16 Children write their own scratch; the lead reviews the diff, runs the gates and writes the run page. (Erik)"
+      "text": "DEC-36-16 Children write their own scratch; the lead reviews the diff, runs the gates and writes the run page. (Owner)"
     },
     {
       "node": "1AIA-0",
-      "text": "DEC-36-17 RT2 is the children's scratch board, never cited as evidence; the lead updates RT1. (Erik)"
+      "text": "DEC-36-17 RT2 is the children's scratch board, never cited as evidence; the lead updates RT1. (Owner)"
     },
     {
       "node": "1AIB-0",
-      "text": "DEC-36-16 (2nd) Second entry under the same id: the floor gate reads pool-contended throughput and the ceiling is enforced before the floor. (Erik)"
+      "text": "DEC-36-16 (2nd) Second entry under the same id: the floor gate reads pool-contended throughput and the ceiling is enforced before the floor. (Owner)"
     },
     {
       "node": "1AIC-0",
@@ -362,7 +362,7 @@
     },
     {
       "node": "1AIE-0",
-      "text": "DEC-36-19 Concurrency falls back, never queues or pre-empts; an invalid or missing ceiling means no ceiling at the decision layer. (Erik)"
+      "text": "DEC-36-19 Concurrency falls back, never queues or pre-empts; an invalid or missing ceiling means no ceiling at the decision layer. (Owner)"
     },
     {
       "node": "1AIF-0",
@@ -766,7 +766,7 @@
     },
     {
       "node": "1AMB-0",
-      "text": "p-G-0 update is NOT DONE: the canonical board is Erik-owned and this run may not edit it; the run page mirrors the change until he acts (plan.md slice 4)."
+      "text": "p-G-0 update is NOT DONE: the canonical board is Owner-owned and this run may not edit it; the run page mirrors the change until he acts (plan.md slice 4)."
     },
     {
       "node": "1AMC-0",
@@ -914,7 +914,7 @@
     },
     {
       "node": "1ANT-0",
-      "text": "This board is not an approval: Erik's explicit approval is required before Done, and the run stays at Review until then."
+      "text": "This board is not an approval: Owner's explicit approval is required before Done, and the run stays at Review until then."
     },
     {
       "node": "1ANX-0",
@@ -946,7 +946,7 @@
     },
     {
       "node": "1AO8-0",
-      "text": "After Erik restarts DSH, check"
+      "text": "After Owner restarts DSH, check"
     },
     {
       "node": "1AO9-0",
@@ -1170,7 +1170,7 @@
     },
     {
       "node": "1AD5-0",
-      "text": "Route by model, not by local/remote: drop the scope gate, fall back through the role chain, fall back on the speed floor. Lead: lead · Task T-041 · Started 2026-12-04 · Status: REVIEW · Approved by Erik 2026-12-04"
+      "text": "Route by model, not by local/remote: drop the scope gate, fall back through the role chain, fall back on the speed floor. Lead: lead · Task T-041 · Started 2026-12-04 · Status: REVIEW · Approved by Owner 2026-12-04"
     },
     {
       "node": "1AD7-0",

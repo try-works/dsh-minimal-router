@@ -1,6 +1,6 @@
 # Workflow — Paper-core runs
 
-Status: **approved 2026-11-27** by Erik. This is the operating contract for
+Status: **approved 2026-11-27** by Owner. This is the operating contract for
 dsh-local-router. Paper is the record; DSH is the execution surface.
 
 Source pages:
@@ -21,7 +21,7 @@ page. Ideas without a run page live on **T5 Intent backlog** and are not tasks.
 No code, design edit, architecture/design-system edit, tracked-file command or
 review starts without a card and its run page.
 
-- Erik may create the card, or the agent creates it when Erik asks for work in DSH.
+- Owner may create the card, or the agent creates it when Owner asks for work in DSH.
 - **Tracked artifacts:** `packages/`, p-2-0 screens, p-3-0 architecture, p-4-0
   design system, `docs/` and `AGENTS.md`.
 - Reads, research, exploration and typo fixes are exempt.
@@ -70,7 +70,7 @@ SM4 policy write, SM5 engine capability states. Whenever a run adds or changes a
 state, transition, guard, retry or persistence path:
 
 1. Update the matching SM board on `p-G-0` in the same run. Canonical edits need
-   Erik's approval; without it, record the pending change on the run page and
+   Owner's approval; without it, record the pending change on the run page and
    `run.json` and keep the run out of Done.
 2. Record `stateMachines[]` in `run.json`:
    `{ id, boardId, status: "updated" | "none" | "not-updated", evidence }`.
@@ -184,9 +184,9 @@ independent of the author still approves the lead's own work.
    paths start a child at ~7.4k tokens, but fork's documented inheritance is not
    what this build does, so its behaviour must not be assumed.
 2. **Named self-audit** — only when no independent child can be obtained
-   (depth/capacity/failure). Record `self-audit`; Erik must approve. It is not
+   (depth/capacity/failure). Record `self-audit`; Owner must approve. It is not
    independence.
-3. **Erik** — human gate and final approval, not a review tier.
+3. **Owner** — human gate and final approval, not a review tier.
 
 **There is no external CLI tier.** DSH has native subagents and agent teams.
 
@@ -196,7 +196,7 @@ Loop:
 brief → reviewer child → settlement → APPROVE / REVISE / parked
 REVISE → same child (max 2 rounds) → repair → re-check
 no settlement = parked, never approval
-after 2 rounds → fresh reviewer or Erik
+after 2 rounds → fresh reviewer or Owner
 ```
 
 The brief is a Paper node: delegation, artifact/page IDs, anti-patterns, and the
@@ -247,7 +247,7 @@ Each change is `U-NN-nn`:
 
 ### Canonical source protection and recovery
 
-- **p-2-0, p-4-0 and p-G-0 are Erik-owned source-of-truth pages.** No agent or
+- **p-2-0, p-4-0 and p-G-0 are Owner-owned source-of-truth pages.** No agent or
   subagent may create, edit, move or delete nodes there during a run. Canonical
   changes happen only in a separately approved design-change task.
 - Run UI work lives exclusively on the run page. Reviewers compare it to canonical
@@ -257,8 +257,8 @@ Each change is `U-NN-nn`:
   the exact node manifest (created/modified/deleted) to the lead.
 - **Do not reconstruct deleted canonical nodes by guessing.** Restore from Paper
   history/backup or the last approved capture; if neither exists, record the
-  incident and ask Erik.
-- If restore is impossible, Erik may **freeze the contaminated canonical page** and
+  incident and ask Owner.
+- If restore is impossible, Owner may **freeze the contaminated canonical page** and
   authorize the run-page boards as the temporary implementation source. Record that
   decision in the incident; replace the canonical page from the approved run boards
   in a later reviewed step.
@@ -271,7 +271,7 @@ No agent may implement UI code until the Paper design is approved.
 
 1. **Build the UI on the run page first.** Create/update screen boards on the
    current run page (p-F-0), not on canonical p-2-0/p-4-0. The canonical design
-   pages are the source of truth and are **read-only during a run** unless Erik
+   pages are the source of truth and are **read-only during a run** unless Owner
    explicitly approves a canonical change. Use D5/D6a/D6b/D7 as references.
 2. **Verify the design.** The author checks it against R1c requirements, the
    canonical artboards, the design system and accessibility states; records
@@ -284,7 +284,7 @@ No agent may implement UI code until the Paper design is approved.
 5. **Live review after implementation.** Capture the running DSH UI at 1440/390
    and compare against the approved run board; code-only review is invalid.
 6. **Promote to canonical only after approval.** Promote the chosen boards to
-   p-2-0/p-4-0 in a separate reviewed step after Erik approves. Canonical edits are
+   p-2-0/p-4-0 in a separate reviewed step after Owner approves. Canonical edits are
    never part of implementation work.
 
 A UI code change without an approved run-page design is out of process and must be
@@ -377,7 +377,7 @@ Freeze accepted artifacts. No silent edits after Done.
 ## 13. Approval gate
 
 An independent reviewer's **APPROVE** is not the user's approval. A run stays in
-**Review** until Erik explicitly approves it. Never mark a run Done, never mark a
+**Review** until Owner explicitly approves it. Never mark a run Done, never mark a
 T1 card Done, and never write “approved” as a final state before that approval.
 Reviewer verdicts must be labelled “reviewer approve — user pending”.
 
@@ -427,7 +427,7 @@ working state.
 - Validate with `node scripts/run-state.mjs runs/<NN-slug>/run.json`.
 - Name the run's **T1 card**: `paper.t1Card` holds the card node id and
   `paper.t1Column` the column (`ready | in_progress | review | done`). A run is
-  only visible to Erik through that card, so the three artefacts ship together —
+  only visible to Owner through that card, so the three artefacts ship together —
   run page, `run.json`, T1 card. The validator rejects Review/Done without a
   `paper.t1Card`, and a card without a run page is invalid per §2.
 - T1 columns and their card containers: Ready `E3R-0`, In progress `E3Y-0`,
@@ -480,7 +480,7 @@ reviewed it. A high-level “implemented” line is not traceability.
 
 `node scripts/run-state.mjs runs/<NN-slug>/run.json` validates that every
 requirement is mapped and that Review/Done has a registered verdict. The latest
-verdict and Erik approval are separate gates.
+verdict and Owner approval are separate gates.
 
 ## 18. Requirement plans, implementation summaries and verification
 
@@ -647,7 +647,7 @@ These are mandatory. Each came from a real failure or gap:
    REV-05 APPROVE for the host mount. Never replace a verdict.
 7. **Verification and review are different jobs.** A verifier exercises the surface;
    a reviewer judges code/records/verdict. Neither is the author, and neither is
-   Erik's approval.
+   Owner's approval.
 8. **Model-routed agent team.** Use named continuable agents with explicit provider/
    model routes: planner, implementer, verifier, reviewer, ui-reviewer,
    fast-implementer. Record them on R8 and `agents[]`; reuse the same verifier and
@@ -657,8 +657,8 @@ These are mandatory. Each came from a real failure or gap:
    review findings.
 10. **No-UI is explicit.** A domain-only run gets an R7c “no UI” record; never fake
     screenshots.
-11. **Approval is explicit and separate.** Reviewer APPROVE ≠ Erik approval. A run
-    stays in Review until Erik says yes; then closeout, not before.
+11. **Approval is explicit and separate.** Reviewer APPROVE ≠ Owner approval. A run
+    stays in Review until Owner'says yes; then closeout, not before.
 12. **Agent teams are the workflow.** Do not use anonymous one-off work for
     implement/verify/review. Each stage has a named owner, model route and evidence.
 
@@ -747,7 +747,7 @@ Rules:
 
 ## 23. Closeout checklist
 
-Run this after Erik explicitly approves, before saying "closed":
+Run this after Owner explicitly approves, before saying "closed":
 
 1. Record `review.userApproval: "approved"`, `approvedAt`, `approvedBy` in run.json.
 2. Set run page and T1 card to **DONE**; move the T1 card to Done; review count 0.
@@ -756,7 +756,7 @@ Run this after Erik explicitly approves, before saying "closed":
    the run R1s link, p-4-0 if the design system changed, and the affected UI page.
    Record architecture/state board links and a capture in closeout/R5. A stale
    canonical or run state machine is a closeout blocker.
-4. Update R0/R0b coverage, R6b final verdict and Erik approval, R8 agent statuses,
+4. Update R0/R0b coverage, R6b final verdict and Owner approval, R8 agent statuses,
    R2c summary, verification result and the implementation commit.
 5. Replace every stale "pending"/old test count; cite real commit IDs.
 6. Set `status: "done"`, S1–S7 done, `closeout.status: "done"` with commit,
@@ -784,7 +784,7 @@ No stage closes on the author's claim.
 S1 specs authored by the lead must be audited by a planner subagent. S3
 implementation is authored by the implementer and audited by the lead. S6
 verification is authored by the verifier and audited by the lead. S7 review is
-authored by the reviewer and audited by the lead; Erik approval is still separate.
+authored by the reviewer and audited by the lead; Owner approval is still separate.
 A stage without a closed audit is not complete; a run without the audit log is not
 Reviewable.
 
@@ -829,7 +829,7 @@ say so explicitly and attach the board artifact instead.
 - P0: gate 3 is **Definition of Reviewable**; an intent without a run page stays on
   T5; a T1 card needs its run page.
 - P1: this document plus R0/R1b/R2c/R6b/R8.
-- P2: independent verifier + reviewer on every run; Erik approval remains separate.
+- P2: independent verifier + reviewer on every run; Owner approval remains separate.
 - P3: UI style check with Paper-vs-live side-by-side when the run has UI.
 - P4: automate only after the manual gates are stable across runs.
 
@@ -838,7 +838,7 @@ claim a host-level lock that Paper cannot provide.
 
 ## Paper sync is continuous and content-verified
 
-A run page is not synced when the stage checklist matches. Erik caught three times that
+A run page is not synced when the stage checklist matches. Owner caught three times that
 run.json was complete while the page still showed template placeholders, and the old
 8-node map let that pass: the gate compared the checklist rows and nothing else.
 
@@ -861,12 +861,12 @@ Rules, in force from Run 27 onward:
 5. **A page is evidence, so it is append-only per condition.** Do not let one capture or report
    overwrite another (see the verify-ui forced/normal split); name files by condition.
 
-Checklist before asking Erik to approve a run: paper-sync check green, paper-content green,
+Checklist before asking Owner to approve a run: paper-sync check green, paper-content green,
 every stage card visible on the page with its real content, and the run's own record naming
 the same commits.
 
 
-## Delegated Paper writes (2026-12-04, Erik - corrected)
+## Delegated Paper writes (2026-12-04, Owner - corrected)
 
 Children write **scratch**, the lead writes the **run page**.
 

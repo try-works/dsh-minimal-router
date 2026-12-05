@@ -36,7 +36,7 @@ export const ShellCss = `
    second inset: it starts at the shell edge and the frame's own 32px padding is
    the page gutter. The tab box is the board's 28px (15V2-0) with the 13/16
    label (15V3-0/15V5-0), and its 2px underline sits on the list rule. */
-/* Erik (2026-12-04): the tab row sat on the shell edge, so "Overview" touched the
+/* Owner (2026-12-04): the tab row sat on the shell edge, so "Overview" touched the
    sidebar while the page card was centred. The row now takes the frame's own box -
    the same max width, the same gutter - so the first tab starts exactly where the
    card starts at every window width. */

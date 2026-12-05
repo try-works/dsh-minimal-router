@@ -26,7 +26,7 @@ export const PageFrameCss = `
   display: flex;
   flex-direction: column;
   gap: var(--spacing-7);
-  /* Erik (2026-12-04): the page card hugs its content - it must never stretch to
+  /* Owner (2026-12-04): the page card hugs its content - it must never stretch to
      the fold. flex-grow would fill the shell column and paint the card to the
      bottom of the window; the boards show a content-height card on the page
      ground. Keep flex-shrink 0 so a tall page scrolls its content, not squeezes.

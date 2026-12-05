@@ -1,6 +1,6 @@
 # Run 11 review brief (audit completeness)
 
-Repo: /Users/erik/DEV/dsh-local-router. Independent reviewer; do not modify code or the audit reports.
+Repo: .. Independent reviewer; do not modify code or the audit reports.
 
 Run 11 is an audit run (T-016). Check that the deliverable is complete and trustworthy:
 - Files: runs/11-frontend-audit/{code-audit.md,ui-sdk-audit.md,tokens-audit.md,visual-audit.md,FINDINGS.md}.

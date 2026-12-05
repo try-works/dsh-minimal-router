@@ -11,7 +11,7 @@ No code changes made by the verifier.
 ## 1. Commands and observed output
 
 ### 1.1 Full node test suite
-    NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+    NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
     "$NODE" --experimental-strip-types --test <all 27 test files from package.json>
 
 Result (exit 0):

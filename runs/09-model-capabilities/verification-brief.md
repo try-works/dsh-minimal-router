@@ -1,9 +1,9 @@
 # Run 09 verification brief
 
-Repo: /Users/erik/DEV/dsh-local-router. You are independent (did not write this).
+Repo: .. You are independent (did not write this).
 
 ## Verify on a separate instance
-1. Run: NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node ; cd /Users/erik/DEV/dsh-local-router ; "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))") ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.test.json
+1. Run: NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node ; cd . ; "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))") ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.test.json
 2. Boot an isolated instance: export DSH_ROUTER_DATA_DIR=/tmp/router-verify-run9 ; unset OMLX_API_KEY DSH_ROUTER_OMLX_API_KEY OMLX_BASE_URL DSH_ROUTER_OMLX_URL ; "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" --profile router-test --no-open --port 52220
    Then use the printed token with curl to check:
    - GET /api/router/engine → capabilities {sources.models, sources.admin, advertised, excluded}; health.status healthy

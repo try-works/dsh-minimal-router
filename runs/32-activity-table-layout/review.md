@@ -30,7 +30,7 @@ I did **not** boot an independent DSH instance; the live evidence is the author'
 `node` is not on this session's PATH (`bash: node: command not found`). I used the DSH runtime Node v24.21.0 and prepended its bin to PATH; the required commands then run unchanged:
 
 ```
-$ export PATH="/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
+$ export PATH="~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
 $ node --version
 v24.21.0
 
@@ -54,7 +54,7 @@ test at scripts/paper-sync.test.mjs:25:3
   AssertionError [ERR_ASSERTION]: re-sync Paper with node scripts/paper-sync.mjs print and update the snapshot; never edit the json to match Paper
   + actual - expected
   + [
-  +   { actual: 'S6 — live verification of the three arms on fresh instances (run24-verifier), then review', expected: "Blocked on Erik's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction", kind: 'differs', node: 'THF-0' },
+  +   { actual: 'S6 — live verification of the three arms on fresh instances (run24-verifier), then review', expected: "Blocked on Owner's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction", kind: 'differs', node: 'THF-0' },
   +   { actual: '☐ S6 Verification', expected: '✓ S6 Verification', kind: 'differs', node: 'TH2-0' }
   + ]
   - []
@@ -86,7 +86,7 @@ $ git show 5c6f97c -- runs/24-tool-result-pruning/run.json
 +      "status": "done",
 ...
 -  "nextAction": "S6 — live verification of the three arms on fresh instances (run24-verifier), then review",
-+  "nextAction": "Blocked on Erik's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction",
++  "nextAction": "Blocked on Owner's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction",
 ```
 
 Evidence provenance:
@@ -128,12 +128,12 @@ There are no `@media (max-width: 1180px/1100px/900px)` rules and no `.router-tab
 
 **Partly right, but the recorded root cause is misstated, and the fix is still correct.**
 
-The failure Erik saw is explained by two real defects in the mounted page, not by the empty-grid story:
+The failure Owner'saw is explained by two real defects in the mounted page, not by the empty-grid story:
 
-1. `ActivityPage` hard-coded `variant: "split"` (`db1fafb^:packages/ui/src/EvidencePages.ts`, now line 1082), while the canonical design is a full-width table. `RouterPage.frameFor()/variantFor()` only feed `EvidenceStatus`/`EvidenceNotice`; the ready page mounts its own `PageFrame` and ignored the shell's variant. That is the real cause of the split column in Erik's screenshot.
+1. `ActivityPage` hard-coded `variant: "split"` (`db1fafb^:packages/ui/src/EvidencePages.ts`, now line 1082), while the canonical design is a full-width table. `RouterPage.frameFor()/variantFor()` only feed `EvidenceStatus`/`EvidenceNotice`; the ready page mounts its own `PageFrame` and ignored the shell's variant. That is the real cause of the split column in Owner's screenshot.
 2. The six fixed cells are 52 + 150 + 150 + 90 + 90 + 80 = **612px**, and the split 8/12 column at 1024 is 437px. With `flex: 1 1 0%; min-width: 0`, the request cell got **0**, not 96: its sub-line wrapped one glyph per line and the row grew. There was no scroll container.
 
-The railless CSS no-op ("declared in Run 27 but never applied") was a **latent** defect, not the cause of the reported failure: only Models, Routing and Activity render `.page-body` (`EvidencePages.ts:641,824,1108`); Overview and Engine render `.router-overview` / `.router-engine-grid` directly inside the frame and never had an empty 4/12 column. Activity itself was `split` before this commit, so the missing railless rule could not have caused Erik's screenshot. It is a prerequisite for the chosen fix (Activity becomes railless, which needs the rule), which is why both changes belong in the commit.
+The railless CSS no-op ("declared in Run 27 but never applied") was a **latent** defect, not the cause of the reported failure: only Models, Routing and Activity render `.page-body` (`EvidencePages.ts:641,824,1108`); Overview and Engine render `.router-overview` / `.router-engine-grid` directly inside the frame and never had an empty 4/12 column. Activity itself was `split` before this commit, so the missing railless rule could not have caused Owner's screenshot. It is a prerequisite for the chosen fix (Activity becomes railless, which needs the rule), which is why both changes belong in the commit.
 
 So: the mechanism is understood and the code changes match canonical `DSH-UI-CANONICAL.md:123` ("single full-width table + bottom record strip"); the write-up in S2A/DEC-32-02/PageFrame.ts overstates the blast radius and labels a latent defect "the root cause". Correct the record (see N1).
 
@@ -156,7 +156,7 @@ The refinement in `PageFrame.test.ts:29` drops lines containing `"@media"` from 
 
 The only gap is mechanical: a declaration that shares a line with `@media` would be exempt too. The file's style is one rule per line, so this is a hardening note (N3), not a blocker.
 
-### Q4. Do the layout assertions actually fail on the failure Erik saw? Name a probe value that would have been red before the fix.
+### Q4. Do the layout assertions actually fail on the failure Owner'saw? Name a probe value that would have been red before the fix.
 
 **Yes, the gate would have been red, but not for the reason the run states.**
 
@@ -164,7 +164,7 @@ The run's "MEASURED BEFORE" numbers (`analysis[0]`: "row children 480 in a 437 c
 
 Probe values that would be red on the real pre-fix page at 1024:
 
-- `Activity / 1024 / overflowCount`: `.router-table` has `scrollWidth >= 612` and `clientWidth = 437` with no `overflow-x`, so the probe (`.page-body *`, `scrollWidth > clientWidth + 2`, not intentional) counts at least one overflowing element. **Red.** This is the closest analogue to Erik's "painting over the rail".
+- `Activity / 1024 / overflowCount`: `.router-table` has `scrollWidth >= 612` and `clientWidth = 437` with no `overflow-x`, so the probe (`.page-body *`, `scrollWidth > clientWidth + 2`, not intentional) counts at least one overflowing element. **Red.** This is the closest analogue to Owner's "painting over the rail".
 - `Activity / 1024 / requestWidth`: the pre-fix flex item collapses to **0**, which is `< 80` — **red**.
 - `Activity / 1024 / maxRow`: the 0-width `.router-request-sub` wraps one glyph per line, so the row is far taller than 48 — **red** (not measured in the run).
 
@@ -174,9 +174,9 @@ Caveat: if one takes the run's own quoted pre-fix value of 96 literally, the `re
 
 **Acceptable only as a written, explicitly approved cut; it does hide a core per-row field at 1024/929.**
 
-At 1024 and 929 the visible Activity columns are Time/Request/Model/Policy/Outcome/Decision; Gate is gone (`EvidencePages.ts:217`). The selected row's gate remains available in the record strip ("Queue floor · local") and the Gate filter still works, so the data is not lost. But the table is the scan surface for a routing decision, and gate is one of the canonical Activity fields (`DSH-UI-CANONICAL.md:126`); scanning gate across rows is no longer possible at the widths where Erik saw the failure.
+At 1024 and 929 the visible Activity columns are Time/Request/Model/Policy/Outcome/Decision; Gate is gone (`EvidencePages.ts:217`). The selected row's gate remains available in the record strip ("Queue floor · local") and the Gate filter still works, so the data is not lost. But the table is the scan surface for a routing decision, and gate is one of the canonical Activity fields (`DSH-UI-CANONICAL.md:126`); scanning gate across rows is no longer possible at the widths where Owner'saw the failure.
 
-DEC-32-04 and `notes` record the cut, and S5 records it as a decision. What is missing is approver: per AGENTS every scope cut is written into S5 "with reason and approver", and the run is still awaiting Erik. The top-level acceptance also says "a real six-column table at 1440, 1180, 1024 and 929", which is imprecise: 1440/1180 show seven columns and 1024/929 show six because gate is hidden. Fix the acceptance wording and get the cut approved; I would not block the fix on the cut itself.
+DEC-32-04 and `notes` record the cut, and S5 records it as a decision. What is missing is approver: per AGENTS every scope cut is written into S5 "with reason and approver", and the run is still awaiting Owner. The top-level acceptance also says "a real six-column table at 1440, 1180, 1024 and 929", which is imprecise: 1440/1180 show seven columns and 1024/929 show six because gate is hidden. Fix the acceptance wording and get the cut approved; I would not block the fix on the cut itself.
 
 ### Q6. F-32-01 (Models overflows at 1180/1024) — should it block this run?
 
@@ -212,7 +212,7 @@ Models is a pre-existing, low-severity, explicitly recorded follow-up and outsid
 
 ## 5. Non-blocking findings
 
-**N1 — The root-cause narrative overstates the railless blast radius.** Overview and Engine never render `.page-body`, so they never reserved an empty 4/12 column; and Activity was `split` before this commit, so the missing railless rule did not cause Erik's failure. Correct the comment at `PageFrame.ts:56-60`, the DEC-32-02 rationale, and S2A-1. The functional fix is still right.
+**N1 — The root-cause narrative overstates the railless blast radius.** Overview and Engine never render `.page-body`, so they never reserved an empty 4/12 column; and Activity was `split` before this commit, so the missing railless rule did not cause Owner's failure. Correct the comment at `PageFrame.ts:56-60`, the DEC-32-02 rationale, and S2A-1. The functional fix is still right.
 
 **N2 — The "MEASURED BEFORE" values in `analysis[0]` are from an intermediate build, not `db1fafb^`.** 480 = 384 fixed (gate hidden) + 96 request matches the post-breakpoint column set; `db1fafb^` has 612 fixed and a 0 request. The Q4 conclusion (red pre-fix) still holds, but the record should use the real pre-fix values. Also correct the "six fixed cells (612px)" vs "row children 480" contradiction.
 
@@ -251,7 +251,7 @@ Models is a pre-existing, low-severity, explicitly recorded follow-up and outsid
 
 **Verdict: revise**
 
-The code fix is directionally correct and matches the canonical full-width Activity design, and the regression captures are credible. What is not ready is the run's verification contract: the new gate's Models probes are vacuous while the run's own raw evidence shows Models still overflowing, R-32-02 has no test, the stated acceptance (all five tabs, 1180, stacked cells) is broader than the gate, and the cited verify-ui evidence is untracked. Correct B1-B4 and the N1-N4 record items, commit the evidence, and re-request review. This is not Erik approval; the approval gate remains with Erik.
+The code fix is directionally correct and matches the canonical full-width Activity design, and the regression captures are credible. What is not ready is the run's verification contract: the new gate's Models probes are vacuous while the run's own raw evidence shows Models still overflowing, R-32-02 has no test, the stated acceptance (all five tabs, 1180, stacked cells) is broader than the gate, and the cited verify-ui evidence is untracked. Correct B1-B4 and the N1-N4 record items, commit the evidence, and re-request review. This is not Owner approval; the approval gate remains with Owner.
 
 ---
 
@@ -296,7 +296,7 @@ XA1-0 (run32 S4 evidence) => "scripts/verify-ui.mjs --run runs/32-activity-table
 X8W-0 (run32 S6) => "tsc 0/0 both configs; host build id === served client build id (a04715cf...) — E-32-02."
 X8T-0 (run32 S6) => "Suite 429/429 (E-32-02) · packages/ui/src/PageFrame.test.ts guard 3/3 and 429/429 whole suite (E-32-03, DEC-32-06)."
 X9G-0 (run32 S5) => "Activity is a real six-column table again ... E-32-02: new instance 52285, build ids equal, layout integrity 20 probes PASS, suite 429/429 ... F-32-01 stays open for Models."
-THF-0 (run24) => "Blocked on Erik's scope decision (F-24-03): ..."
+THF-0 (run24) => "Blocked on Owner's scope decision (F-24-03): ..."
 TH2-0 (run24) => "✓ S6 Verification"
 ```
 
@@ -367,7 +367,7 @@ E-32-03, S6, R-32-03 and paper-content/coverage are stale; Paper nodes XA1-0/X8W
 
 **Verdict: revise**
 
-The code changes are the right direction and the round-1 Activity bug is genuinely guarded by the Activity-specific checks. The gate's central claim is still false, though: its page-body query is unscoped, so Routing/Activity/Engine are measured on a hidden Models page body and Engine/Overview are not measured at all; the scroller exemption lets Models scroll at 1180 while the gate says overflow 0; and the Paper page still contradicts run.json on the build id, probe count, suite count and F-32-01. Fix R2-B1/B2/B3/B4, refill and re-sync the Paper evidence nodes, then re-request review. This is not Erik approval.
+The code changes are the right direction and the round-1 Activity bug is genuinely guarded by the Activity-specific checks. The gate's central claim is still false, though: its page-body query is unscoped, so Routing/Activity/Engine are measured on a hidden Models page body and Engine/Overview are not measured at all; the scroller exemption lets Models scroll at 1180 while the gate says overflow 0; and the Paper page still contradicts run.json on the build id, probe count, suite count and F-32-01. Fix R2-B1/B2/B3/B4, refill and re-sync the Paper evidence nodes, then re-request review. This is not Owner approval.
 
 ---
 
@@ -447,7 +447,7 @@ The committed 25-probe run passes at 1440/1180/1024/929/390; every probe has one
 
 - At 1180 the budget hides state and role; the captured 1180 table is model + Tps/Kv/Ttft/context and fits (tableScroll 0, cells: model 257, state 0, role 0, nums 66 each, context 74). At 1024/929 it also hides context and two numerics; the captured table is model + Tps only. At 390 all numerics go.
 - The 1280 run shows the discontinuity: at 1280 (>1240) state and role are shown again, the table minimum is 660px in a ~606px column, and it scrolls 54px. The CSS comment "so the table never needs a horizontal scrollbar" and DEC-32-11 "The table may not need horizontal scroll at >=1024" are false at a common laptop width. The breakpoint needs to be ~1360 (or the harness needs 1280/1366 and a role-only drop), not 1240.
-- Information removal: State/Role are scan-critical for a model picker; context, KV and Ttft are comparison metrics. The selected-model detail pane retains them for one row, so the data is not lost outright, but comparing rows now requires clicking each one. At 1180, keeping state and dropping only role would fit (490px < ~540px), so the budget over-drops; at 1280 it under-drops. This is a design cut for Erik, like the Activity gate column (F-32-02), and it currently has no approver or follow-up. F-32-01 is marked closed with old wording that no longer describes the 1240/1100/900 budget.
+- Information removal: State/Role are scan-critical for a model picker; context, KV and Ttft are comparison metrics. The selected-model detail pane retains them for one row, so the data is not lost outright, but comparing rows now requires clicking each one. At 1180, keeping state and dropping only role would fit (490px < ~540px), so the budget over-drops; at 1280 it under-drops. This is a design cut for Owner, like the Activity gate column (F-32-02), and it currently has no approver or follow-up. F-32-01 is marked closed with old wording that no longer describes the 1240/1100/900 budget.
 - Recommendation: raise the state/role breakpoint to fit 1280 (or add 1280 to the harness and keep the cut), record the Models column budget as a scope cut with approver, and keep the detail-pane mitigation explicit.
 
 ### Round 3 blocking findings
@@ -461,7 +461,7 @@ The committed 25-probe run passes at 1440/1180/1024/929/390; every probe has one
 - Paper nodes still contradict the run (read via Paper MCP): **XBP-0** (old acceptance: six-column, 44px, four widths), **XAY-0** (S2B plan: four widths, no 1240), **XA1-0** (S4: 52285, a04715cf, 20 probes, 429/429, 3/3), **X9G-0** (S5: six-column, 20 probes, 429/429, F-32-01 open), **X9D-0** (decisions: DEC-32-05 four widths; has 01–06, not 07–11), **X8W-0** (S6: a04715cf), **X8T-0** (S6: 429/429, 3/3), **X8N-0** (S6: 52285, 20 probes, 1440/1024/929/390). XCQ-0 and XCN-0 are current. `paper-sync check` is green only for the 24 mapped identity/acceptance/nextAction/stage nodes; the evidence nodes are unmapped, so the green does not cover them.
 - Build id 2a8810c8 is consistent in `build-id.js`, `build-identity.json`, the report handshake and E-32-02, but XA1-0/X8W-0 still say a04715cf; the stale 429/429 claim also remains in E-32-03 and X8T-0.
 
-**R3-B4 — The Models information cut has no approver and no follow-up.** State/role/context/Kv/Ttft are removed from the table at 1180/1024/929; the detail pane retains them for the selected row only. The budget is a visible change to another page, recorded only as DEC-32-11, not as an Erik scope cut. Add a follow-up (as F-32-02 was for Activity) or get the cut approved; the F-32-01 closure should say what the budget actually drops.
+**R3-B4 — The Models information cut has no approver and no follow-up.** State/role/context/Kv/Ttft are removed from the table at 1180/1024/929; the detail pane retains them for the selected row only. The budget is a visible change to another page, recorded only as DEC-32-11, not as an Owner'scope cut. Add a follow-up (as F-32-02 was for Activity) or get the cut approved; the F-32-01 closure should say what the budget actually drops.
 
 ### Non-blocking / still open
 
@@ -478,7 +478,7 @@ The committed 25-probe run passes at 1440/1180/1024/929/390; every probe has one
 
 **Verdict: revise**
 
-The wrapper-scoped harness and the removal of the scroller exemption are the right repairs, the 433/433 and tsc 0/0 evidence reproduces, and the 1440/929 captures show the tables fit at those widths. But the budget fails at 1280 (54px scroll, 3 overflowing elements) and the harness does not sample it; the active-tab assertion is tautological; and the run/Paper evidence still carries the old 429/429, a04715cf and 20-probe claims (E-32-03, XA1-0, X8W-0, X8T-0, X9G-0, X8N-0, XBP-0, XAY-0, X9D-0). Fix R3-B1/B2/B3/B4, add 1280 to the harness, record the Models cut for Erik, and re-request review. This is not Erik approval.
+The wrapper-scoped harness and the removal of the scroller exemption are the right repairs, the 433/433 and tsc 0/0 evidence reproduces, and the 1440/929 captures show the tables fit at those widths. But the budget fails at 1280 (54px scroll, 3 overflowing elements) and the harness does not sample it; the active-tab assertion is tautological; and the run/Paper evidence still carries the old 429/429, a04715cf and 20-probe claims (E-32-03, XA1-0, X8W-0, X8T-0, X9G-0, X8N-0, XBP-0, XAY-0, X9D-0). Fix R3-B1/B2/B3/B4, add 1280 to the harness, record the Models cut for Owner, and re-request review. This is not Owner approval.
 
 ---
 
@@ -551,13 +551,13 @@ All other widths/tabs at 1361 pass; 1101 fails only Models. The committed 30-pro
 - What is not evidenced: the committed `docs/assets/runs/32-activity-table-layout/verify-ui/report.json` is the round-2 report (no layout result), while E-32-02 cites a standalone `layout-check.mjs` run. There is no committed verify-ui run after the reordering, so "verify-ui gates on layout" is code-inspected, not live-tested. Run verify-ui once end-to-end and commit the report; a forced layout failure would be even better.
 - `layout.json.servedBuildId` is `{"banner":null,"script":null}`: the selector looks for a script URL containing `index.js`, but the router client is `.../plugin/client.js`, so the served script URL is not recorded and the build id is not verified by the layout harness. E-32-02's `2a8810c8` is the verify-ui handshake on a different instance. Record the actual router client URL (or the page's build id) so the layout captures are attributable to the served bundle.
 
-**4. Is the Models cut documented well enough for Erik to accept or reject?**
+**4. Is the Models cut documented well enough for Owner to accept or reject?**
 
 **Substantially yes, with two gaps.**
 
-- F-32-03 now exists and names the cut: state `<=1100`, role `<=1360`, context `<=1100`, extra numerics at narrower widths, values retained only in the selected-model detail pane, "Erik to approve the cut or ask for a compact-row design instead." DEC-32-08/11 record the same budget and DEC-32-09 records the Activity gate cut. The Paper S5 node names both F-32-02 and F-32-03.
-- Gaps: F-32-03 says "extra numeric cells at narrower widths" rather than the exact `<=900` all-numerics rule, and there is no 1280 capture although 1280 is the width where role disappears. Add the 1280 Models capture and the exact 900px clause; then Erik has the pixels and the rule to accept or reject. The 1101 3px step should be fixed before the cut is presented, so the approval is not against a table that can scroll at a boundary.
-- The information removed is real (state/role/context/Kv/Ttft), but the detail pane mitigates it for the selected row; the compact-row alternative in F-32-03 is the right question for Erik.
+- F-32-03 now exists and names the cut: state `<=1100`, role `<=1360`, context `<=1100`, extra numerics at narrower widths, values retained only in the selected-model detail pane, "Owner to approve the cut or ask for a compact-row design instead." DEC-32-08/11 record the same budget and DEC-32-09 records the Activity gate cut. The Paper S5 node names both F-32-02 and F-32-03.
+- Gaps: F-32-03 says "extra numeric cells at narrower widths" rather than the exact `<=900` all-numerics rule, and there is no 1280 capture although 1280 is the width where role disappears. Add the 1280 Models capture and the exact 900px clause; then Owner has the pixels and the rule to accept or reject. The 1101 3px step should be fixed before the cut is presented, so the approval is not against a table that can scroll at a boundary.
+- The information removed is real (state/role/context/Kv/Ttft), but the detail pane mitigates it for the selected row; the compact-row alternative in F-32-03 is the right question for Owner.
 
 ### Round 4 blocking findings
 
@@ -579,7 +579,7 @@ All other widths/tabs at 1361 pass; 1101 fails only Models. The committed 30-pro
 
 **Verdict: revise**
 
-The round-3 blockers are substantively fixed: 1280 is probed and fits, the visible-wrapper identity is enforced, skips are recorded, ellipsis requires a clip, the Paper nodes are current, and 433/433 and tsc 0/0 reproduce. The remaining blocker is a real boundary: the 1100/1101 Models step produces 3px of overflow and the harness fails at 1101, while the 30-probe sample never looks there; the 2px element and 4px table tolerances also disagree. Fix R4-B1/B2 (add 1101/1361 or move the breakpoint, align the tolerance, refresh S6/R-32-03/DEC-32-05/S5/S3), run verify-ui end-to-end, then re-request review. This is not Erik approval.
+The round-3 blockers are substantively fixed: 1280 is probed and fits, the visible-wrapper identity is enforced, skips are recorded, ellipsis requires a clip, the Paper nodes are current, and 433/433 and tsc 0/0 reproduce. The remaining blocker is a real boundary: the 1100/1101 Models step produces 3px of overflow and the harness fails at 1101, while the 30-probe sample never looks there; the 2px element and 4px table tolerances also disagree. Fix R4-B1/B2 (add 1101/1361 or move the breakpoint, align the tolerance, refresh S6/R-32-03/DEC-32-05/S5/S3), run verify-ui end-to-end, then re-request review. This is not Owner approval.
 
 ---
 
@@ -660,11 +660,11 @@ The committed 55-probe run passes at its 11 widths, and 1101/1361 are 0 (state d
 - The live output "layout check: layout PASS — 55 probes …" is not in `report.json`: the report has no `layout` key, no probe count, and no layout path; its `failures` is `[]`. R-32-03's tests field says "verify-ui report.json records the layout check result" — that is false. Add `layout: {status, probes, reportPath}` (or the harness's final line) to the report, so the pass is auditable without the terminal scrollback.
 - A green integration does not prove a layout failure reaches the same report and exit code. One deliberate failure run (temporarily point the harness at a known-failing width, or a unit test that stubs a non-zero exit) should be recorded; the code path is simple, but the run's acceptance is about failing, not only passing. I would require this before Done; it is an evidence gap, not a layout defect.
 
-**4. Is F-32-03 now specific enough for Erik?**
+**4. Is F-32-03 now specific enough for Owner?**
 
 **Yes.**
 
-- F-32-03 names all four drops with widths: role `<=1360`, state `<=1180`, context `<=1100`, extra numerics `<=1100`, all numerics `<=900`; it says the values remain in the selected-model detail pane, cites captures at 1440/1280/929 (the 1280 capture is now committed), and gives Erik the two options ("approve the cut or ask for a compact-row design"). DEC-32-08/11 supply the fit rationale ("each step must fit the next width down"). That is enough to accept or reject.
+- F-32-03 names all four drops with widths: role `<=1360`, state `<=1180`, context `<=1100`, extra numerics `<=1100`, all numerics `<=900`; it says the values remain in the selected-model detail pane, cites captures at 1440/1280/929 (the 1280 capture is now committed), and gives Owner the two options ("approve the cut or ask for a compact-row design"). DEC-32-08/11 supply the fit rationale ("each step must fit the next width down"). That is enough to accept or reject.
 - The only thing I would add is a one-line "why these widths": the split content column is ~606px at 1280, ~487px at 1180, ~446px at 1101, so each step has to fit the next width down. The decision rationale already implies it; F-32-03 does not need more.
 
 ### Round 5 blocking findings
@@ -679,7 +679,7 @@ The committed 55-probe run passes at its 11 widths, and 1101/1361 are 0 (state d
 
 - `skippedCustom` now records a `skippedCount` (Overview 32, first 20 listed) and `servedBuildId` now records the real script URLs; both are improvements. The skipped list still does not justify each element (reason/box), and `servedBuildId` is a script list, not a build id; the verify-ui handshake remains the build-id evidence.
 - The 2px policy is strict; document DPR 1 / integer rounding, or add a DPR 2 pass.
-- F-32-03 is specific; add the "why these widths" line only if it helps Erik.
+- F-32-03 is specific; add the "why these widths" line only if it helps Owner.
 - Round 1's N1 (root-cause narrative overstates the railless blast radius), N2 (the "MEASURED BEFORE" 480/96 values are post-breakpoint) and N4 (F-27-01 closure only in prose) remain; the `analysis` block is unchanged.
 - The old docs/assets verify-ui report was replaced in b00ecfb; the current report is the live one, but it has no layout record (R5-B3).
 
@@ -687,7 +687,7 @@ The committed 55-probe run passes at its 11 widths, and 1101/1361 are 0 (state d
 
 **Verdict: revise**
 
-The round-4 blocker (1101) is fixed, the 2px policy is coherent, F-32-03 is specific, the 1280 captures exist, and Paper is synced. The remaining blockers are boundary completeness and record accuracy: the sample omits 900/760 while claiming every breakpoint, and at exactly 760 the harness fails a legitimate mobile layout; R-32-03 still says 4px/six widths, R-32-01/S4 still cite 25/30 probes, and the verify-ui report does not persist the layout result or a red-path run. Fix R5-B1/B2/B3, add 901/900 and 761/760 with a `> 760` threshold, record the layout result and one deliberate failure, then re-request review. This is not Erik approval.
+The round-4 blocker (1101) is fixed, the 2px policy is coherent, F-32-03 is specific, the 1280 captures exist, and Paper is synced. The remaining blockers are boundary completeness and record accuracy: the sample omits 900/760 while claiming every breakpoint, and at exactly 760 the harness fails a legitimate mobile layout; R-32-03 still says 4px/six widths, R-32-01/S4 still cite 25/30 probes, and the verify-ui report does not persist the layout result or a red-path run. Fix R5-B1/B2/B3, add 901/900 and 761/760 with a `> 760` threshold, record the layout result and one deliberate failure, then re-request review. This is not Owner approval.
 
 ---
 
@@ -763,11 +763,11 @@ All 70 probes are 0 overflow / 0 table scroll; 759/700/500 are mobile (61px rows
 - What is still only code-inspected is the six-line wrapper branch in `verify-ui.mjs`: spawn status ≠ 0 → `failures.push` → report/exit. A unit test of that branch (extract a `layoutOutcome(status, stdout, stderr)` helper) would close it without a deliberately broken run. A persisted broken run is an acceptable alternative but not necessary; I would not spend a round on it. The current evidence is sufficient for approval.
 - The one small gap in the rule tests: the "hidden wrapper" fixture sets `visibleTabs: ["models","activity"]` and `activeTab: "models"` (the count failure), not the exact `activeTab: null, visibleTabs: ["models"]` case the harness produces when the clicked tab is not the single visible one. The code handles both; add the null case to the fixture for completeness.
 
-**4. Is F-32-03 specific enough for Erik?**
+**4. Is F-32-03 specific enough for Owner?**
 
 **Yes.** It names role `<=1360`, state `<=1180`, context `<=1100`, extra numerics `<=1100`, all numerics `<=900`, says the values remain in the selected-model detail pane, cites 1440/1280/929 captures, and offers approve-or-compact-row. That is enough to accept or reject. The only optional addition is the one-line "why these widths" (606/487/446px split column), which DEC-32-13/14 already imply.
 
-### Non-blocking findings (fix before Done / Erik approval)
+### Non-blocking findings (fix before Done / Owner approval)
 
 - **Suite count is stale in run.json and Paper.** The run's E-32-02, E-32-03 and S6-1 still say `433/433`; the actual suite is **443/443** (the 8 layout-rules tests plus the 2 syntax entries). Paper XA1-0 also says 433/433. Update them to 443/443; the lead's message already says 443.
 - **Decision count is stale in S5-1.** S5-1 says "Summary/decisions (13)"; the run now has 15 decisions (DEC-32-14/15). Paper X9D-0 correctly says 15.
@@ -782,7 +782,7 @@ All 70 probes are 0 overflow / 0 table scroll; 759/700/500 are mobile (61px rows
 
 **Verdict: approve**
 
-The round-5 blockers are fixed: 16 widths cover both sides of all five breakpoints and my 14-width between-points sweep is clean; the 760 mobile false-fail is gone and unit-tested; the 2px policy is single and documented; the red path is unit-tested 8/8; verify-ui persists `layout{status,exitCode,line,report}`; 443/443 and tsc 0/0 reproduce; F-32-03 is specific. The remaining items are record corrections (433→443, 13→15, R-32-01's breakpoint list, Paper XBP-0's 11 widths) and two optional hardening tests; none changes the layout or the gate. Correct those before Done and hand the run to Erik; this is not Erik approval.
+The round-5 blockers are fixed: 16 widths cover both sides of all five breakpoints and my 14-width between-points sweep is clean; the 760 mobile false-fail is gone and unit-tested; the 2px policy is single and documented; the red path is unit-tested 8/8; verify-ui persists `layout{status,exitCode,line,report}`; 443/443 and tsc 0/0 reproduce; F-32-03 is specific. The remaining items are record corrections (433→443, 13→15, R-32-01's breakpoint list, Paper XBP-0's 11 widths) and two optional hardening tests; none changes the layout or the gate. Correct those before Done and hand the run to Owner; this is not Owner approval.
 
 
 

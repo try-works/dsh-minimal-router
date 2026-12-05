@@ -13,7 +13,7 @@ const add = (id, expectation, observed, pass) => checks.push({ id, expectation, 
 const source = JSON.parse(fs.readFileSync(REAL_SETTINGS, "utf8"))
 const bigBody = (tag) => tag + "-" + "x".repeat(30_000)
 
-// Erik's document with a VALID subset (so boot does no migration) and a typo mode.
+// Owner's document with a VALID subset (so boot does no migration) and a typo mode.
 const bogus = {
   ...source,
   context: {

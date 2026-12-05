@@ -1,5 +1,5 @@
 Run 35 FINAL confirmation gates - 2026-12-04 23:33:59 +0800
-node v24.21.0 (/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
+node v24.21.0 (~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
 HEAD 8bdc2bcd3e767fe09585e340c6de42f1278405f2
 HEAD committed 2026-12-04 23:31:35 +0800
 code commit 42eefb3: 2026-12-04 23:31:25 +0800
@@ -951,7 +951,7 @@ $ node --experimental-strip-types --test $(find packages scripts -type f -name "
 test at scripts/model-config.test.mjs:32:1
 ✖ the profile declares the tensorfold provider (1.59725ms)
   AssertionError [ERR_ASSERTION]: the llm-pi-ai providers map must contain a tensorfold entry
-      at TestContext.<anonymous> (file:///Users/erik/DEV/dsh-local-router/scripts/model-config.test.mjs:34:10)
+      at TestContext.<anonymous> (file://./scripts/model-config.test.mjs:34:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -967,7 +967,7 @@ test at scripts/model-config.test.mjs:32:1
 test at scripts/model-config.test.mjs:40:1
 ✖ every tensorfold model declares the fields DSH needs (0.282792ms)
   AssertionError [ERR_ASSERTION]: tensorfold provider missing
-      at TestContext.<anonymous> (file:///Users/erik/DEV/dsh-local-router/scripts/model-config.test.mjs:42:10)
+      at TestContext.<anonymous> (file://./scripts/model-config.test.mjs:42:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -985,7 +985,7 @@ test at scripts/model-config.test.mjs:40:1
 test at scripts/model-config.test.mjs:98:1
 ✖ the provider uses schema keys for reasoning, not thinking/reasoningEffort (0.196459ms)
   AssertionError [ERR_ASSERTION]: tensorfold provider missing
-      at TestContext.<anonymous> (file:///Users/erik/DEV/dsh-local-router/scripts/model-config.test.mjs:100:10)
+      at TestContext.<anonymous> (file://./scripts/model-config.test.mjs:100:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1004,7 +1004,7 @@ test at scripts/model-config.test.mjs:98:1
 test at scripts/model-config.test.mjs:163:1
 ✖ every small-context model has a compaction policy that fits its window (0.271292ms)
   AssertionError [ERR_ASSERTION]: tensorfold provider missing
-      at TestContext.<anonymous> (file:///Users/erik/DEV/dsh-local-router/scripts/model-config.test.mjs:165:10)
+      at TestContext.<anonymous> (file://./scripts/model-config.test.mjs:165:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -1023,7 +1023,7 @@ test at scripts/model-config.test.mjs:163:1
 test at scripts/model-config.test.mjs:190:1
 ✖ flash-next maps schema LEVELs to values the endpoint supports (0.183ms)
   AssertionError [ERR_ASSERTION]: tensorfold provider missing
-      at TestContext.<anonymous> (file:///Users/erik/DEV/dsh-local-router/scripts/model-config.test.mjs:192:10)
+      at TestContext.<anonymous> (file://./scripts/model-config.test.mjs:192:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)

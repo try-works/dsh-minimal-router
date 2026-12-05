@@ -1,8 +1,8 @@
 # Issue — remote decisions flip between deepseek-flash and deepseek-v4-pro
 
-Investigated 2026-11-29 from Erik's live ledger. Verdict: **there are two sources of
+Investigated 2026-11-29 from Owner's live ledger. Verdict: **there are two sources of
 truth for the remote model, and which one wins depends on what the session happened
-to be on. Erik is right that the logic is inconsistent.**
+to be on. Owner is right that the logic is inconsistent.**
 
 ## The evidence
 
@@ -18,7 +18,7 @@ Ledger (`~/.dsh/storages/dsh-local-router/ledger/ledger.jsonl`, 144 rows):
 | 5 | local · Qwen3.8-27B · floor |
 
 So the split is real and interleaved (…flash, flash, v4-pro, flash, flash…), not a
-one-off. Erik's picker was set to `DeepSeek-V4.1-Flash`, and the policy's
+one-off. Owner's picker was set to `DeepSeek-V4.1-Flash`, and the policy's
 `mainModel` is flash.
 
 ## The mechanism (read from the code)
@@ -56,7 +56,7 @@ decision keeps it — that is the 97 flash rows. When the session sits on a loca
 model (23 Inkling + 5 Qwen rows) or on the synthetic `router` provider, the next
 remote decision falls through to the **pin, v4-pro** — those are the 20 v4-pro
 rows. The session is then on v4-pro, which gets captured and preserved until
-something changes it (Erik's picker, a local route, a new session).
+something changes it (Owner's picker, a local route, a new session).
 
 So `policy.mainModel` is never the applied value in that path; it is only what the
 pure decision would have said. There is a third disagreeing seed too:
@@ -118,7 +118,7 @@ instrumentation.
 
 - **The Overview sentence is false in the common case.** "Main model is
   deepseek-flash" is not what a remote step uses when the session is on a local
-  model at that moment. That is precisely the inconsistency Erik observed.
+  model at that moment. That is precisely the inconsistency Owner observed.
 - **Capability risk.** v4-pro does not accept image input. A request that needs
   images can be routed to it whenever the pin wins, and nothing in the path checks
   capabilities.

@@ -248,7 +248,7 @@ sweeps.
 The F-R2-01 fix (6093a93) and the fdbfa72 functional changes (segment revert,
 duplicate-rule removal) are lead-verified only. The run.json note correctly flags
 that a third verifier round is needed before "verified" reads at HEAD. **Do not
-move to Done / Erik approval until that round-3 run confirms the fdbfa72 state;**
+move to Done / Owner approval until that round-3 run confirms the fdbfa72 state;**
 the three one-line record fields above can be swept in the same pass.
 
 ---
@@ -338,6 +338,6 @@ sweeps that can land with the Done/closeout commit.
 At `d5585ed` the run is reviewable and approved by the independent reviewer.
 Sweep the two stale lines (summary, R-17-04 implementation) in the closeout commit;
 the remaining cosmetic dead code is optional. After that, the run is ready for
-Erik's approval to move to Done.
+Owner's approval to move to Done.
 
 

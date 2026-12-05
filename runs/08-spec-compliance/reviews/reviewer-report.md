@@ -34,7 +34,7 @@ unevidenced.
 ## What I ran
 
 ```
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
 "$NODE" --experimental-strip-types --test <the 23 files listed in package.json scripts.test>   -> 230/230 pass, 0 fail
 "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json                                     -> exit 0 (clean)
 ```
@@ -268,7 +268,7 @@ Also the brief's test command needs a PATH `node` to expand its own
   row with verdict **REVISE** at commit `fd9c253`; do not fold it into REV-08-01,
   which was a lead self-audit (its `repairs` entry `fda4660` is what created the
   dead-payload problem described in P1-6).
-- The run cannot leave Review on this verdict, and Erik's approval still gates Done.
+- The run cannot leave Review on this verdict, and Owner's approval still gates Done.
 
 ---
 
@@ -388,7 +388,7 @@ never link, `nextCursor` is always null** (round-1 P2-13/14/15).
 `2d609f1` records REV-08-02 (verdict REVISE, commit `fd9c253`) and the repair
 commits accurately. Add this re-audit as its own register row (same reviewer,
 commit `2d609f1`, verdict **REVISE**, open items REV-2-01/02/03) rather than editing
-REV-08-02 in place, and do not mark the run Done before Erik's approval.
+REV-08-02 in place, and do not mark the run Done before Owner's approval.
 
 
 ---
@@ -527,7 +527,7 @@ round; do not rewrite it.
 
 **Condition for APPROVE from the review side:** the two capture families exist
 (populated Routing/Activity at 1440; Settings at 1440, 390 optional) and no new
-live defect appears in them. Erik's approval still gates Done.
+live defect appears in them. Owner's approval still gates Done.
 
 
 ---
@@ -587,7 +587,7 @@ context rule, ceiling slots, `view.staleAt == evidence.staleAt`) and by 233/233 
 ### R6b note
 
 Record this pass as its own row (reviewer `run8-reviewer-d`, commit `49f394d`,
-verdict **APPROVE**, follow-ups above). Approval covers the review only — Erik's
+verdict **APPROVE**, follow-ups above). Approval covers the review only — Owner's
 explicit approval is still required before the run moves to Done, and the P2 list
 should be written into S5 follow-ups rather than parked silently.
 

@@ -22,7 +22,7 @@
         },
         {
           "node": "1B09-0",
-          "text": "R-35-01, R-35-02, R-35-03, R-35-04 and acceptance 1–6 in run.json; DEC-35-01 recorded, while DEC-35-02 and DEC-35-03 are PROVISIONAL — Erik has not confirmed them."
+          "text": "R-35-01, R-35-02, R-35-03, R-35-04 and acceptance 1–6 in run.json; DEC-35-01 recorded, while DEC-35-02 and DEC-35-03 are PROVISIONAL — Owner has not confirmed them."
         }
       ]
     },
@@ -154,7 +154,7 @@
         },
         {
           "node": "1B19-0",
-          "text": "v35-verify is independent and still running against commit db42e1c: settings-store.test.js, summariser.test.js and index.test.js are the evidence it re-runs; the live UI check is waived on R7c until Erik restarts DSH, so S6 cannot close on this page."
+          "text": "v35-verify is independent and still running against commit db42e1c: settings-store.test.js, summariser.test.js and index.test.js are the evidence it re-runs; the live UI check is waived on R7c until Owner restarts DSH, so S6 cannot close on this page."
         }
       ]
     },
@@ -176,7 +176,7 @@
         },
         {
           "node": "1B1F-0",
-          "text": "R6b-35 verdict pending, run.json reviewer null, Erik approval not given, and DEC-35-02 plus DEC-35-03 are PROVISIONAL; the run stays at Review and T1 card 1AED-0 stays out of Done."
+          "text": "R6b-35 verdict pending, run.json reviewer null, Owner approval not given, and DEC-35-02 plus DEC-35-03 are PROVISIONAL; the run stays at Review and T1 card 1AED-0 stays out of Done."
         }
       ]
     }

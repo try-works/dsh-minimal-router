@@ -14,7 +14,7 @@ Minor residual risks listed at the end; none breaks the claim.
 
 Command (per task brief):
 
-    export PATH="/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH" && \
+    export PATH="~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH" && \
       node --experimental-strip-types --test packages/plugin/lib/settings-l1-policy.test.js
 
 Result (exit 0):

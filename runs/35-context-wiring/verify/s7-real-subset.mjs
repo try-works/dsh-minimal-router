@@ -4,7 +4,7 @@ import {
   bootHost, hookOf, tempDir, LIVE_GLOBAL_NAMES, settle
 } from "./boot.mjs"
 
-const REAL = "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json"
+const REAL = "~/.dsh/storages/dsh-local-router/settings-pages.json"
 const dir = tempDir("real-subset-enforced")
 fs.copyFileSync(REAL, dir + "/settings-pages.json")
 

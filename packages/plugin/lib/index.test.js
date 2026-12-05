@@ -1195,7 +1195,7 @@ test("DEC-35-11: ids outside the page vocabulary are ignored with one warning an
   assert.equal(second.warnings.filter((warning) => /code_run/.test(warning)).length, 1)
 })
 
-test("DEC-35-11: Erik's rev-15 file migrates to the 9 core and a child gets only those", async () => {
+test("DEC-35-11: Owner's rev-15 file migrates to the 9 core and a child gets only those", async () => {
   const { ctx, hooks, warnings } = createContext()
   const stored = contextDocument((context) => {
     context.toolSubset = { enabled: true, tools: [...DEFAULT_TOOLS, "code_run", "list_tools"] }

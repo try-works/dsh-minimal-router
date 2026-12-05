@@ -63,7 +63,7 @@
           "Same file, test 'tokens.ts names the six canonical type steps': asserts tokens.ts defines --type-title-size/--type-sentence-size/--type-body-size/--type-small-size/--type-meta-size/--type-display-size. FAILS today (none defined)."
         ],
         "green": "Add the six scale steps + the named dense-exception tokens to RouterTokensCss; re-point every raw font-size/line-height/font: literal in the four sources AND the Overview inline .style({}) objects to var(--type-*-size)/var(--type-*-line). The guard is all-or-nothing, so all 18 distinct sizes must be tokenised in one pass (no partial green).",
-        "refactor": "Collapse the long tail onto the named exceptions: 8/8.5px -> --type-mono-fine (9); 11/11.5px -> --type-meta (12); 12.5px -> --type-table-name; 15px empty-title -> --type-body (14, pending Erik) or keep --type-empty 15/22; the 17px @600 sentence (Overview.ts:128) is a responsive sentence, not the detail title -> flag as a named responsive step. Remove now-redundant letter-spacing:0/text-transform:none overrides only where the token already sets them.",
+        "refactor": "Collapse the long tail onto the named exceptions: 8/8.5px -> --type-mono-fine (9); 11/11.5px -> --type-meta (12); 12.5px -> --type-table-name; 15px empty-title -> --type-body (14, pending Owner) or keep --type-empty 15/22; the 17px @600 sentence (Overview.ts:128) is a responsive sentence, not the detail title -> flag as a named responsive step. Remove now-redundant letter-spacing:0/text-transform:none overrides only where the token already sets them.",
         "verification": "GUARD (string) holds: no raw size + six steps named + closed-set cross-check (every var(--type-*-size) referenced in the four sources must be a defined token; no new token without a DEC). LIVE (getComputedStyle table at 1440 and 390) holds: the distinct computed fontSize set per tab is a subset of {9,9.5,10,10.5,12,12.5,13,14,17,18,19,20,22} with no 8/8.5/11/11.5/15, and the detail-title (card-title, F-22-10) is one size across the five tabs."
       }
     },
@@ -219,7 +219,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "independent reviewer, then Paper mirror and Erik approval",
+          "text": "independent reviewer, then Paper mirror and Owner approval",
           "status": "in_progress"
         }
       ]
@@ -233,7 +233,7 @@
     {
       "id": "DEC-28-01",
       "decision": "The type scale is canonical's six-token table (min 12px) as the named scale, plus a short, explicit exception list for dense roles that legitimately render smaller: mono metadata at 9-10.5px, table cell text at 10.5px, and the 22px ceiling. Exceptions are named in the token file with their role, not scattered as loose numbers.",
-      "rationale": "Canonical contradicts itself (table vs applied sizes). Removing the dense sizes outright would re-lay-out every table and contradict the screens that were approved with them; leaving 17 loose sizes would not be a scale. A scale plus a named exception list is the only option that is both enforceable and honest. Erik should confirm this at approval; if he prefers the table to win outright, the exception list is the single place to delete."
+      "rationale": "Canonical contradicts itself (table vs applied sizes). Removing the dense sizes outright would re-lay-out every table and contradict the screens that were approved with them; leaving 17 loose sizes would not be a scale. A scale plus a named exception list is the only option that is both enforceable and honest. Owner'should confirm this at approval; if he prefers the table to win outright, the exception list is the single place to delete."
     },
     {
       "id": "DEC-28-02",
@@ -532,7 +532,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "Awaiting Erik's approval (rev28 APPROVE at f4f5ad2)",
+  "nextAction": "Awaiting Owner's approval (rev28 APPROVE at f4f5ad2)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-13-0",
     "card": "VGX-0"
@@ -1248,7 +1248,7 @@
       "collapses": [
         "8px (gate-source @390) and 8.5px (notice-tag) -> --type-mono-fine 9px",
         "11px (input/button/panel-row/escape-name/empty-row/engine-model/notice-title/select-item/floor labels) and 11.5px (gate-name @390) -> --type-meta 12px",
-        "15px empty-title -> --type-body 14px (recommended) OR keep --type-empty 15/22 (Erik call)"
+        "15px empty-title -> --type-body 14px (recommended) OR keep --type-empty 15/22 (Owner call)"
       ],
       "radii": [
         {
@@ -1347,7 +1347,7 @@
         "order": 3,
         "name": "Type scale tokens + re-point (DEC-28-01)",
         "commit": "Run 28: six-step type scale + named dense exceptions (split 3a tokens+PageFrame+ShellCss, 3b EvidenceContentCss, 3c Overview inline if diffs get large)",
-        "risk": "HIGH (18 sizes -> 6 scale + 8 exceptions; sentence 19/-0.012em, title 20/500, KPI 18/22, detail 17/22, body 14/20 must map unchanged per A5; collapses re-lay-out dense tables and need Erik sign-off)",
+        "risk": "HIGH (18 sizes -> 6 scale + 8 exceptions; sentence 19/-0.012em, title 20/500, KPI 18/22, detail 17/22, body 14/20 must map unchanged per A5; collapses re-lay-out dense tables and need Owner'sign-off)",
         "red": "R-28-01 two guard tests",
         "liveChecks": "distinct computed fontSize per tab at 1440 and 390 ⊆ {9,9.5,10,10.5,12,12.5,13,14,17,18,19,20,22}; no 8/8.5/11/11.5/15; detail-title one size across the five tabs (F-22-10)"
       },
@@ -1370,12 +1370,12 @@
       {
         "item": "DEC-28-01 exception list is a RANGE and hides regressions",
         "reason": "'mono metadata at 9-10.5px' + 'table cell 10.5px' + '22px ceiling' does not enumerate 8, 8.5, 11, 11.5, 15 — all present in the sources. A guard that accepts an open '9-10.5px' band would pass any new size in that band, so a regression hides inside the exception list. The sources actually carry 18 distinct font-sizes (A1 said 17 because the inline 19px sentence lives outside the CSS-string count).",
-        "alternative": "Make the exception list a CLOSED, enumerated set of named tokens (the 8 dense tokens above), and make the guard assert closure: every var(--type-*-size) referenced must be a defined token, and the token file's size set may only grow by a new DEC. Document each collapse (8/8.5->9, 11/11.5->12, 15->14, 12.5->table-name) as a per-px normalisation requiring Erik approval because it re-lays-out the dense tables."
+        "alternative": "Make the exception list a CLOSED, enumerated set of named tokens (the 8 dense tokens above), and make the guard assert closure: every var(--type-*-size) referenced must be a defined token, and the token file's size set may only grow by a new DEC. Document each collapse (8/8.5->9, 11/11.5->12, 15->14, 12.5->table-name) as a per-px normalisation requiring Owner approval because it re-lays-out the dense tables."
       },
       {
         "item": "22px ceiling and 15px empty-title have no canonical step",
         "reason": "DEC-28-01 names 'the 22px ceiling' as an exception but gives it no family/weight; the 15px empty-title (EvidencePages.ts:46) has no canonical step at all and A2/A5 flag it. Leaving them unclassified would make the live check reject a size the design actually ships.",
-        "alternative": "22px -> --type-ceiling 22/25 (Geist 400). 15px -> collapse to --type-body 14/20 (recommended; the empty-title is a single visible element, not a dense table) or keep --type-empty 15/22 as an explicit named exception — Erik's call, recorded in S5."
+        "alternative": "22px -> --type-ceiling 22/25 (Geist 400). 15px -> collapse to --type-body 14/20 (recommended; the empty-title is a single visible element, not a dense table) or keep --type-empty 15/22 as an explicit named exception — Owner's call, recorded in S5."
       },
       {
         "item": "mono-uppercase drift (0.04em/0.06em letter-spacing) is out of scope but will keep rendering 'sizes outside the scale'",

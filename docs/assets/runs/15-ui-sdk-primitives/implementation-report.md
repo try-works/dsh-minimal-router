@@ -29,7 +29,7 @@ Status: implemented in code; Story/Scene/mount green; bundle rebuilt. Live Chrom
 ## Commands
 
 ```
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
 $NODE node_modules/typescript/bin/tsc -p tsconfig.json
 $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json
 $NODE --experimental-strip-types --test <full test list>   # 264/264 pass

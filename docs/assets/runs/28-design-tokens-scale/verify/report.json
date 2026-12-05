@@ -9,7 +9,7 @@
   "tabs": {
     "Overview": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/overview-1440.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/overview-1440.png",
       "activeTab": "Overview",
       "counts": {
         "visible": 93,
@@ -439,7 +439,7 @@
     },
     "Models": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/models-1440.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/models-1440.png",
       "activeTab": "Models",
       "counts": {
         "visible": 133,
@@ -809,7 +809,7 @@
     },
     "Routing": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/routing-1440.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/routing-1440.png",
       "activeTab": "Routing",
       "counts": {
         "visible": 147,
@@ -1219,7 +1219,7 @@
     },
     "Activity": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/activity-1440.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/activity-1440.png",
       "activeTab": "Activity",
       "counts": {
         "visible": 145,
@@ -1618,7 +1618,7 @@
     },
     "Engine": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/engine-1440.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/engine-1440.png",
       "activeTab": "Engine",
       "counts": {
         "visible": 56,
@@ -1991,7 +1991,7 @@
   "mobile": {
     "Overview": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/overview-390.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/overview-390.png",
       "activeTab": "Overview",
       "counts": {
         "visible": 93,
@@ -2420,7 +2420,7 @@
     },
     "Models": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/models-390.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/models-390.png",
       "activeTab": "Models",
       "counts": {
         "visible": 111,
@@ -2784,7 +2784,7 @@
     },
     "Routing": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/routing-390.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/routing-390.png",
       "activeTab": "Routing",
       "counts": {
         "visible": 147,
@@ -3176,7 +3176,7 @@
     },
     "Activity": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/activity-390.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/activity-390.png",
       "activeTab": "Activity",
       "counts": {
         "visible": 117,
@@ -3568,7 +3568,7 @@
     },
     "Engine": {
       "clicked": true,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/engine-390.png",
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/engine-390.png",
       "activeTab": "Engine",
       "counts": {
         "visible": 56,

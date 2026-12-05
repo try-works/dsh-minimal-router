@@ -48,7 +48,7 @@
     },
     "S7": {
       "status": "in_progress",
-      "label": "Review/closeout - R-37-01 profile application pending Erik"
+      "label": "Review/closeout - R-37-01 profile application pending Owner"
     }
   },
   "requirements": [
@@ -76,7 +76,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "R1a-6 (review): built-in presets are dsh-web-app/presets/{standard,ptc,minimal,cordis}.patch.yml. 9-core -> 7 plugin rows + tool-executor-ptc. lean-worker/lean-assistant = 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc. KEY REVIEW POINT: the preset composes the preset-scoped tool set, but dsh-base still registers global tools, so Run 35's tools.restrict remains the actual hiding mechanism - the two must work together. token-meter is global (do not re-list: it would leak as a Service row and fail the mount). UPDATED (Erik): the presets ship in the plugin bundle (packages/plugin/cordis.patch.yml), so installing the plugin installs them; the profile hand-edit was reverted."
+      "note": "R1a-6 (review): built-in presets are dsh-web-app/presets/{standard,ptc,minimal,cordis}.patch.yml. 9-core -> 7 plugin rows + tool-executor-ptc. lean-worker/lean-assistant = 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc. KEY REVIEW POINT: the preset composes the preset-scoped tool set, but dsh-base still registers global tools, so Run 35's tools.restrict remains the actual hiding mechanism - the two must work together. token-meter is global (do not re-list: it would leak as a Service row and fail the mount). UPDATED (Owner): the presets ship in the plugin bundle (packages/plugin/cordis.patch.yml), so installing the plugin installs them; the profile hand-edit was reverted."
     },
     {
       "id": "R-37-02",
@@ -107,7 +107,7 @@
     {
       "id": "R-37-03",
       "text": "A per-role context-window tier on the Roles page (131k default), applied to whatever model the role uses at spawn.",
-      "rationale": "Erik 2026-12-05: set the context per role, simpler UX, applied to any model in that role.",
+      "rationale": "Owner 2026-12-05: set the context per role, simpler UX, applied to any model in that role.",
       "acceptance": [
         "Roles page has a context-window tier selector per role (L2/L3/Advisor)",
         "the default is 131k",
@@ -141,56 +141,56 @@
     {
       "id": "DEC-37-01",
       "decision": "Per-role context window, simpler UX: a window tier (default 131k) set per role and applied to any model in that role - the window is a property we attach to the role, not to a specific model.",
-      "rationale": "Erik, 2026-12-05: 'we can just set the context per role, and it is automatically applied to any model in that role. simpler ux.'",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'we can just set the context per role, and it is automatically applied to any model in that role. simpler ux.'",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-37-02",
       "decision": "Build list_tools ourselves: DSH has no list_tools tool (0 occurrences), and restrict masks the registry so discovery via Object.keys(tools) only shows the restricted set. A small router-side tool returns the registry's known names without injecting schemas.",
-      "rationale": "Erik, 2026-12-05: 'we need to reduce context injection of tool schemas but still let the subagents find tools with a list_tools command or similar.'",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'we need to reduce context injection of tool schemas but still let the subagents find tools with a list_tools command or similar.'",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-37-03",
       "decision": "The lean preset is a DSH-side plugin composition ({id, plugins} in the agentPresets registry), authored in DSH; the router selects it for Workers/Assistants via the subagent tool's agentPreset config. The router cannot author presets, only select them.",
-      "rationale": "Erik, 2026-12-05: 'users can create custom presets in dsh. our preset should be based on PTC, and be leaner at spawn.'",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'users can create custom presets in dsh. our preset should be based on PTC, and be leaner at spawn.'",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-37-04",
       "decision": "Run 37 creates THREE lean presets, one per role: lean-worker (L2), lean-assistant (L3), and an advisor preset. Each is a PTC-based, leaner-at-spawn dsh-agent-preset entry, selected for its role at spawn.",
-      "rationale": "Erik, 2026-12-05: 'you created lean-worker you also need lean-assistant and an advisor preset as well'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'you created lean-worker you also need lean-assistant and an advisor preset as well'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-37-05",
       "decision": "The advisor preset is NOT lean: it keeps full tools (no 9-core restrict) and no 131k context cap, because the advisor is usually a larger remote model that tolerates long context. Only lean-worker and lean-assistant are lean.",
-      "rationale": "Erik, 2026-12-05: 'advisor doesnt need the same tool and context restrictions, it is usually a larger remote model that doesnt suffer by long context'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'advisor doesnt need the same tool and context restrictions, it is usually a larger remote model that doesnt suffer by long context'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-37-06",
       "decision": "Speed for the floor gate: the ENGINE's own measure determines whether a model reaches the floor at routing time; a model that has gone BELOW the floor is re-probed to determine when its speed has recovered. Both sources are evidence the model is at least that fast, so a fresh good reading is never lowered by a weaker or failed one - it expires and the next reading rules.",
-      "rationale": "Erik, 2026-12-05: 'the engines own speed measure can be used to determine whether it reaches the floor or not at routing time, however the models that have gone below the floor, needs probes to determine when their speed has recovered'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'the engines own speed measure can be used to determine whether it reaches the floor or not at routing time, however the models that have gone below the floor, needs probes to determine when their speed has recovered'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-37-07",
       "decision": "oMLX's engine speed measure is a long-run AVERAGE that declines over time and recovers slowly, so it is a LAGGING indicator: after a model recovers the engine can still report below floor on older data. Therefore the direct decode-only PROBE is the authoritative current-speed signal and must be refreshed on a cycle; the engine average is secondary evidence, never the sole gate input for a model it has already marked slow.",
-      "rationale": "Erik, 2026-12-05: 'the omlx engine has an averaged speed that can decline over time and doesnt recover quickly ... even if the model has recovered the engines own speed measure can display as below floor since its based on older data.'",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'the omlx engine has an averaged speed that can decline over time and doesnt recover quickly ... even if the model has recovered the engines own speed measure can display as below floor since its based on older data.'",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     }
@@ -228,7 +228,7 @@
         "dsh-base/lib/index.js is 'export {};' - no tool registration, a stub in this extraction (package.json absent, so deps are unreadable).",
         "cordis.patch.yml top-level plugins: ui-chat, ui-settings, permission, dsh-memory, llm-pi-ai, session-log-deepseek, llm-deepseek, agent-preset-registry, subagent-model-selection-settings, ptc-runtime, agent-team, speech-to-text, ui-theme, mcp-client, subagent, compaction-basic - NO individual dsh-tool-* entries. So read/write/bash/grep/... come from the app's preset definitions (standard/ptc), not the profile.",
         "Conclusion: the preset-authoring surface (where 'standard'/'ptc' compose their tool plugins) is DSH-app-side, unreachable from this repo. The router cannot author a preset; it can only select one and restrict tools.",
-        "Net: R-37-01's router-side contribution is already shipped (Run 35 9-core restrict) plus list_tools (R-37-02); the 'lean instructions' preset is a DSH-side draft Erik applies."
+        "Net: R-37-01's router-side contribution is already shipped (Run 35 9-core restrict) plus list_tools (R-37-02); the 'lean instructions' preset is a DSH-side draft Owner applies."
       ]
     },
     {
@@ -315,7 +315,7 @@
       "at": "2026-12-05",
       "where": "packages/plugin/cordis.patch.yml",
       "key": [
-        "Erik's correction: presets belong to the PLUGIN, so installing the plugin installs them. The plugin already declares dsh.bundle.patch './cordis.patch.yml' and ships that file; its profile install is a SYMLINK to packages/plugin, so the bundle patch is live on the next restart.",
+        "Owner's correction: presets belong to the PLUGIN, so installing the plugin installs them. The plugin already declares dsh.bundle.patch './cordis.patch.yml' and ships that file; its profile install is a SYMLINK to packages/plugin, so the bundle patch is live on the next restart.",
         "Moved the two preset entries from the live profile's cordis.patch.yml into packages/plugin/cordis.patch.yml (2 insert blocks: router + the two presets). Restored the profile from the backup (227 lines, 0 preset rows) so there is no duplicate declaration.",
         "On install: the plugin bundle registers lean-worker (order 10) and lean-assistant (order 11); the advisor reuses the built-in ptc."
       ]
@@ -393,9 +393,9 @@
         ]
       }
     ],
-    "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Erik."
+    "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
   },
-  "summary": "R-37-02 (list_tools) and R-37-03 (per-role context window, levels 131k / advisor no cap) are implemented, tested and independently verified (V-37-02 4/4 PASS). R-37-01 (three lean presets) is drafted from the source-verified built-in ptc, reviewed, and shipped as an apply-ready profile patch (runs/37-lean-subagent/profile-patch.yml); applying it to the live profile + per-role selection is Erik's config step, and the live 'lean child at spawn' assertion is the remaining acceptance.",
+  "summary": "R-37-02 (list_tools) and R-37-03 (per-role context window, levels 131k / advisor no cap) are implemented, tested and independently verified (V-37-02 4/4 PASS). R-37-01 (three lean presets) is drafted from the source-verified built-in ptc, reviewed, and shipped as an apply-ready profile patch (runs/37-lean-subagent/profile-patch.yml); applying it to the live profile + per-role selection is Owner's config step, and the live 'lean child at spawn' assertion is the remaining acceptance.",
   "stateMachines": [
     {
       "id": "SM2",

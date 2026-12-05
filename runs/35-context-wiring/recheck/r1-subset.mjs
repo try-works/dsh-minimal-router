@@ -16,7 +16,7 @@ const sourceMtimeBefore = statMtime(REAL_SETTINGS)
 const source = JSON.parse(fs.readFileSync(REAL_SETTINGS, "utf8"))
 const NINE_VALID = ["read", "write", "edit", "bash", "grep", "glob", "todo_write", "working_directory", "subagent"]
 
-// --- A. boot the shipped entry with a copy of Erik's real document -----------
+// --- A. boot the shipped entry with a copy of Owner's real document -----------
 const dirA = tempDir("real")
 const fileA = path.join(dirA, "settings-pages.json")
 fs.copyFileSync(REAL_SETTINGS, fileA)
@@ -47,7 +47,7 @@ add("A7.restrict-zero", "0 restrict() calls across two subagent creations",
 add("A8.child-keeps", "the child view still holds skill/ask_user_question/mcp_*/team tools",
   [...hostA.childNames].filter((n) => /skill|ask_user_question|mcp__|team_task|agent_teams/.test(n)),
   [...hostA.childNames].filter((n) => /skill|ask_user_question|mcp__|team_task|agent_teams/.test(n)).length >= 7)
-add("A9.source-untouched", "Erik's real file sha256 and mtime unchanged",
+add("A9.source-untouched", "Owner's real file sha256 and mtime unchanged",
   { hash: sha256(REAL_SETTINGS), mtime: statMtime(REAL_SETTINGS) },
   sha256(REAL_SETTINGS) === sourceHashBefore && statMtime(REAL_SETTINGS) === sourceMtimeBefore)
 // Idempotence: a second boot on the migrated copy must be silent and byte-stable.

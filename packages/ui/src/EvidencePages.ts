@@ -60,7 +60,7 @@ export const EvidenceContentCss = `
 .router-kpis-stats .router-kpi-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 .router-kpis-stats .router-kpi-sub { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); }
 
-/* Erik (2026-12-04): the stacked cards in a routing column touched each other.
+/* Owner (2026-12-04): the stacked cards in a routing column touched each other.
    The column is a flex stack with the board's 12px card gap, so every card in it
    - Decision order, Escapes, Pinned - is separated. */
 .router-main { min-width: 0; display: flex; flex-direction: column; gap: var(--spacing-3); }
@@ -147,7 +147,7 @@ export const EvidenceContentCss = `
 .router-step { display: inline-flex; align-items: center; gap: 6px; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); }
 .router-step[data-current="true"] { color: ${INK}; font-weight: 500; }
 .router-step-check { font-size: var(--text-caps); color: ${INK}; }
-/* Erik (2026-12-04): Decision order and Escapes are cards on the board (17V5-0
+/* Owner (2026-12-04): Decision order and Escapes are cards on the board (17V5-0
    and 17YV-0 draw the panel border and radius); they rendered borderless here. */
 .router-gates { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; border: 1px solid var(--color-line-panel); border-radius: var(--radius-card); background: var(--color-bg); padding: var(--spacing-4); }
 /* P8 (major 10): 163P-0/16M7-0 the decision-order head is a 44px row, pad 16. */
@@ -1364,7 +1364,7 @@ export const ActivityPage = Html.component({
     // Activity is a six-column table (canonical: full width). Inside the 8/12
     // split column the fixed cells exceeded the column once the DSH sidebar was
     // accounted for, and the flex request cell collapsed until its text stacked
-    // one glyph per line (Erik's screenshot at ~929px CSS width). Railless is
+    // one glyph per line (Owner's screenshot at ~929px CSS width). Railless is
     // both the canonical design and the fix; the table no longer squeezes.
     return PageFrame(h, {
       // No footer: the frame's footer slot is actions-only (DEC-34-03).

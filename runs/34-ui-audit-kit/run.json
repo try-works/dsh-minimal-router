@@ -34,7 +34,7 @@
         "states": "13RU-0"
       },
       "tokens": 65,
-      "approvedBy": "Erik",
+      "approvedBy": "Owner",
       "approvedAt": "2026-12-03"
     },
     "pagesV2": {
@@ -68,7 +68,7 @@
     "An audit that names every styling, design-system, component-usage and layout inconsistency with measured evidence (file:line and computed values), not impressions.",
     "An Effect UI kit inventory: every page and component mapped to the kit component it uses or should use, sourced from the vendored @effect/ui-kit and https://ui.effect.website/#effect-ui-kit, with the gaps called out.",
     "Every Router page (Overview, Models, Routing, Activity, Engine, Context, Roles) recreated in Paper on the same design system and the same kit components.",
-    "One canonical design system page (tokens, type, spacing, radii, hairlines, components) that the recreated pages reference, approved by Erik before it replaces the current canonical pages."
+    "One canonical design system page (tokens, type, spacing, radii, hairlines, components) that the recreated pages reference, approved by Owner before it replaces the current canonical pages."
   ],
   "requirements": [
     {
@@ -100,7 +100,7 @@
     {
       "id": "R-34-02",
       "text": "Inventory Effect UI kit usage per page and component; name every bespoke control a kit component should replace",
-      "rationale": "Erik: ensure we use the components from the Effect UI kit.",
+      "rationale": "Owner: ensure we use the components from the Effect UI kit.",
       "acceptance": [
         "a table: page -> element -> current implementation -> kit component -> verdict (used / should use / no kit equivalent)",
         "the kit list is read from the vendored package, not from memory"
@@ -126,7 +126,7 @@
     {
       "id": "R-34-03",
       "text": "Recreate every Router page in Paper on one consistent design system and kit component set",
-      "rationale": "Erik: recreate every page in paper with consistent design system and ui components.",
+      "rationale": "Owner: recreate every page in paper with consistent design system and ui components.",
       "acceptance": [
         "seven page artboards, each built from the shared tokens and kit components",
         "1440 and 390 for every page",
@@ -152,11 +152,11 @@
     {
       "id": "R-34-04",
       "text": "Publish a canonical design system page: tokens, type scale, spacing, radii, hairlines, elevation and the component set",
-      "rationale": "Erik: create a proper canonical design system.",
+      "rationale": "Owner: create a proper canonical design system.",
       "acceptance": [
         "one page that the seven page artboards reference",
         "every value matches the implemented CSS custom properties",
-        "Erik approves before it replaces p-4-0"
+        "Owner approves before it replaces p-4-0"
       ],
       "status": "covered",
       "implementation": [
@@ -168,7 +168,7 @@
         "packages/ui/src/hygiene.test.ts"
       ],
       "reviews": [
-        "DEC-34-02 Erik approved the system"
+        "DEC-34-02 Owner approved the system"
       ],
       "tdd": [
         "pending — R1b: red test, green code, refactor, verification"
@@ -177,7 +177,7 @@
     {
       "id": "R-34-05",
       "text": "The shipped UI matches the approved Paper design under the repo's style check: design target pinned by node IDs and computed styles, a code-to-design property table, four matching captures (1440 and 390, reading and editing), and a labelled Paper-vs-live side-by-side artifact on R7c, reviewed by an independent ui-reviewer.",
-      "rationale": "Erik, 2026-12-04: 'remember that the ui verification also needs to be visual.' docs/STYLE-CHECK.md and WORKFLOW §UI review make this the required evidence for any UI change.",
+      "rationale": "Owner, 2026-12-04: 'remember that the ui verification also needs to be visual.' docs/STYLE-CHECK.md and WORKFLOW §UI review make this the required evidence for any UI change.",
       "acceptance": [
         "docs/assets/runs/34-ui-audit-kit/ui/compare-<page>-<viewport>.png exists per page and carries labels naming the Paper node IDs",
         "the code-to-design table lists every property that carries the look, with measured values on both sides",
@@ -275,47 +275,47 @@
     {
       "id": "DEC-34-01",
       "decision": "Every rebuild is re-verified through the Effect UI DevTools MCP before it counts: get_state, dispatch the real message, wait, diff_state (plus get_chain when a Command runs) and a DOM cross-check, then verify-ui --settings PASS and 1440/390 captures.",
-      "rationale": "Erik, 2026-12-03: 'you also need to test with devtools after rebuilding'. A green unit suite does not prove the built bundle mounts and behaves on a real host.",
+      "rationale": "Owner, 2026-12-03: 'you also need to test with devtools after rebuilding'. A green unit suite does not prove the built bundle mounts and behaves on a real host.",
       "alternatives": [
         "Rely on the unit suite and screenshots only",
         "Run DevTools only at the end of the run"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-02",
-      "decision": "The canonical design system v2 (page p-1A-0: 65 tokens, 12 kit components, one skeleton, one state component) is approved by Erik and is the base for every page; the seven pages are rebuilt on it on page p-1B-0 at 1440 and 390.",
-      "rationale": "Erik, 2026-12-03: 'design system page looks good. i want to see the pages build on this'.",
+      "decision": "The canonical design system v2 (page p-1A-0: 65 tokens, 12 kit components, one skeleton, one state component) is approved by Owner and is the base for every page; the seven pages are rebuilt on it on page p-1B-0 at 1440 and 390.",
+      "rationale": "Owner, 2026-12-03: 'design system page looks good. i want to see the pages build on this'.",
       "alternatives": [
         "Keep per-page styling and fix findings one by one",
         "Rebuild from the old canonical p-2-0 look"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-03",
       "decision": "Page openers carry no eyebrow line and page footers carry no status text: the opener is title + lead only, and the bottom of a page is an action row (Reset / Save, Test connection / Save) with no saved/rev/meta label. The D4 micro-label role stays for table heads and section labels.",
-      "rationale": "Erik's review comments on the rebuilt pages, 2026-12-03: 'remove the eyebrows ... on every page', 'remove this type of status component ... on every page', 'remove all of these status components at the bottom of pages'.",
+      "rationale": "Owner's review comments on the rebuilt pages, 2026-12-03: 'remove the eyebrows ... on every page', 'remove this type of status component ... on every page', 'remove all of these status components at the bottom of pages'.",
       "alternatives": [
         "Keep the eyebrow and status line as part of the frame recipe"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-04",
       "decision": "No floating annotation or status labels anywhere: RAISED/INSET panel tags, sample counters like '2 of 26 shown', and caps commentary labels like ADAPTER SNAPSHOT are removed from the system boards and the pages. Column heads and section titles stay; where a value needs a name, it is a sentence-case row label.",
-      "rationale": "Erik's second review pass on Paper, 2026-12-03 (comments c-2aomdt, c-x48kq0, c-lvx3xy).",
+      "rationale": "Owner's second review pass on Paper, 2026-12-03 (comments c-2aomdt, c-x48kq0, c-lvx3xy).",
       "alternatives": [
         "Keep the labels but restyle them",
         "Remove only on the pages, not the system boards"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
@@ -330,104 +330,104 @@
     {
       "id": "DEC-34-06",
       "decision": "Overview's floor is edited only through the sentence chip; the space below the sentence carries a kit Meter that shows ENGINE STATUS (observed throughput against the floor, mono readout + status line), not a slider. Switch OFF state is a visible light track (line-panel fill, line-field border, surface knob), never a blank white pill.",
-      "rationale": "Erik, 2026-12-03: 'the spill toggle looks wrong its just white' and 'replace the slider component with a component that shows engine status'. The floor already has an editor in the sentence, so the slider was a second control for the same value.",
+      "rationale": "Owner, 2026-12-03: 'the spill toggle looks wrong its just white' and 'replace the slider component with a component that shows engine status'. The floor already has an editor in the sentence, so the slider was a second control for the same value.",
       "alternatives": [
         "Keep the slider and add a status bar beside it (two controls for one fact)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-07",
-      "decision": "Pages carry no header block: the tab names the page and the body starts with its first content unit. Copywriting is one register - short, direct, sentence case, no measured-arithmetic dumps; the three Context descriptions Erik rewrote on 390 are the reference strings.",
-      "rationale": "Erik, 2026-12-03: 'remove the header component that holds page title and description' and 'i updated the descriptive text inside 3 components in the context page 390. make sure the other sizes are consistent, update them to use the same copywriting'.",
+      "decision": "Pages carry no header block: the tab names the page and the body starts with its first content unit. Copywriting is one register - short, direct, sentence case, no measured-arithmetic dumps; the three Context descriptions Owner rewrote on 390 are the reference strings.",
+      "rationale": "Owner, 2026-12-03: 'remove the header component that holds page title and description' and 'i updated the descriptive text inside 3 components in the context page 390. make sure the other sizes are consistent, update them to use the same copywriting'.",
       "alternatives": [
         "Keep the header but restyle it",
         "Normalise copy page by page without a stated register"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-08",
       "decision": "The Overview story sentence carries the same four roles as the Roles page: Controller agent runs on [model]; Workers use the [model] model; Assistants are [enabled/disabled] and use [model]; An advisory agent is available running on [model]. The policy statements (scope, minimum local speed) stay as they are. The controller chip opens the model editor.",
-      "rationale": "Erik, 2026-12-03: 'the sentences and selects here should mirror the roles on Roles page' - the Overview is the sentence for the same four seats the Roles page configures.",
+      "rationale": "Owner, 2026-12-03: 'the sentences and selects here should mirror the roles on Roles page' - the Overview is the sentence for the same four seats the Roles page configures.",
       "alternatives": [
         "Keep 'Main model is' for the policy slot and add the roles elsewhere"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-09",
       "decision": "The Overview sentence does not state a subagent scope: subagents may use local and remote, so the first statement names the local engine that local models run on instead ('Local models run on [oMLX] at [endpoint]'), with the adapter chip offering oMLX current and mtplx/mlx-serve as later, disabled options. The main-agent scope, the floor and the four role sentences stay.",
-      "rationale": "Erik, 2026-12-03: 'subagents can use both remote and local models. It should talk about the local engine that local models run on.'",
+      "rationale": "Owner, 2026-12-03: 'subagents can use both remote and local models. It should talk about the local engine that local models run on.'",
       "alternatives": [
         "Keep a scope sentence and add a second line for the engine"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-10",
       "decision": "The Overview sentence keeps the local-engine statement ('Local models run on [oMLX] at 127.0.0.1:8000.') and the four role lines, and drops the main-agent scope statement and the minimum-local-speed statement (with their selects).",
-      "rationale": "Erik, 2026-12-03: 'remove all of these' then 'sorry keep the sentence about the local engine'.",
+      "rationale": "Owner, 2026-12-03: 'remove all of these' then 'sorry keep the sentence about the local engine'.",
       "alternatives": [
         "Keep the sentence as the floor editor",
         "Move the floor editor to Routing"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false,
-      "resolvedBy": "Erik, 2026-12-04: 'the tps floor editor is on the roles page' — each role block's floor slider (roles.<id>.floorTps) is the one editor; the Overview stays read-only."
+      "resolvedBy": "Owner, 2026-12-04: 'the tps floor editor is on the roles page' — each role block's floor slider (roles.<id>.floorTps) is the one editor; the Overview stays read-only."
     },
     {
       "id": "DEC-34-11",
       "decision": "Overview has exactly one status graphic: the ENGINE STATUS meter (speed against the floor). Local-slot occupancy is text only, folded into the meter's status line; the tick-mark indicator row is removed so nothing reads as a second graph.",
-      "rationale": "Erik, 2026-12-03: 'theres two graphs both showing the slots? or one is speed? clean it up and remove duplication'.",
+      "rationale": "Owner, 2026-12-03: 'theres two graphs both showing the slots? or one is speed? clean it up and remove duplication'.",
       "alternatives": [
         "Keep both graphics with clearer labels"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-12",
-      "decision": "The rebuilt page set (p-1B-0, seven pages at 1440/390) and the design system (p-1A-0) are APPROVED by Erik; implementation starts on them. Phase order: P1 token layer, P2 kit adoption, P3 one frame, P4 states, P5 CSS hygiene - each with a red test first and the DevTools gate after every rebuild.",
-      "rationale": "Erik, 2026-12-03: 'alright the new pages in paper are approved. lets implement'.",
+      "decision": "The rebuilt page set (p-1B-0, seven pages at 1440/390) and the design system (p-1A-0) are APPROVED by Owner; implementation starts on them. Phase order: P1 token layer, P2 kit adoption, P3 one frame, P4 states, P5 CSS hygiene - each with a red test first and the DevTools gate after every rebuild.",
+      "rationale": "Owner, 2026-12-03: 'alright the new pages in paper are approved. lets implement'.",
       "alternatives": [
         "Implement page by page instead of layer by layer"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-13",
       "decision": "The Overview's role sentences and the Roles page read and write ONE settings store: the settings document (roles.l1/l2/l3/advisor.model + roles.l3.enabled), saved with the same If-Match/PUT and 409-adopt-current discipline. The Controller row writes roles.l1.model and the host mirrors it to policy.mainModel (DEC-25-18); the Overview no longer writes the policy directly.",
-      "rationale": "Erik, 2026-12-03: 'roles page and overview page needs to be changing the same settings'. Two write paths for one seat let the pages disagree.",
+      "rationale": "Owner, 2026-12-03: 'roles page and overview page needs to be changing the same settings'. Two write paths for one seat let the pages disagree.",
       "alternatives": [
         "Keep the Overview on the policy and mirror the other roles into it",
         "Make the Overview read-only for roles"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-34-14",
       "decision": "The tps floor is edited only on the Roles page (one kit Slider per role block writing roles.<id>.floorTps). The Overview shows it read-only as the Meter's floor tick; nothing else edits it.",
-      "rationale": "Erik, 2026-12-04: 'the tps floor editor is on the roles page'.",
+      "rationale": "Owner, 2026-12-04: 'the tps floor editor is on the roles page'.",
       "alternatives": [
         "An editable Meter tick on Overview",
         "A floor row in Routing contract limits"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04",
       "needsApproval": false
     }
@@ -448,7 +448,7 @@
     {
       "id": "E1",
       "kind": "design",
-      "what": "Seven pages rebuilt on the v2 system at 1440 and 390, with Erik's four review comments applied (no opener eyebrow, no footer status, action rows aligned, KPI/notice harmonised).",
+      "what": "Seven pages rebuilt on the v2 system at 1440 and 390, with Owner's four review comments applied (no opener eyebrow, no footer status, action rows aligned, KPI/notice harmonised).",
       "where": "Paper p-1B-0"
     },
     {
@@ -472,7 +472,7 @@
     {
       "id": "E5",
       "kind": "design",
-      "what": "Page opener removed from all 14 artboards and from the design system (13RT-0 is now 'body + footer, no page header'); '+ add fallback' right-aligned on all eight Roles action rows; Erik's three Context strings propagated to 1440 and the whole page set rewritten into the same register (Models note, Routing gate captions, Activity notice).",
+      "what": "Page opener removed from all 14 artboards and from the design system (13RT-0 is now 'body + footer, no page header'); '+ add fallback' right-aligned on all eight Roles action rows; Owner's three Context strings propagated to 1440 and the whole page set rewritten into the same register (Models note, Routing gate captions, Activity notice).",
       "where": "Paper p-1A-0 + p-1B-0"
     },
     {
@@ -538,7 +538,7 @@
     {
       "id": "E16",
       "kind": "proof",
-      "what": "oMLX connected (127.0.0.1:11238, key sk-erik, 1 resident model) and verified from the live host: Engine reads ENDPOINT http://127.0.0.1:11238, HEALTH healthy · 200, MODELS 1 resident Qwen4-35B-A3B-oQ4e-mtp; Models reads real pool memory 33.5/230. devtools-session.mjs gained --data-dir so a capture session can reuse the live router store read-only.",
+      "what": "oMLX connected (127.0.0.1:11238, key sk-redacted, 1 resident model) and verified from the live host: Engine reads ENDPOINT http://127.0.0.1:11238, HEALTH healthy · 200, MODELS 1 resident Qwen4-35B-A3B-oQ4e-mtp; Models reads real pool memory 33.5/230. devtools-session.mjs gained --data-dir so a capture session can reuse the live router store read-only.",
       "where": "phases/P9/"
     },
     {
@@ -555,7 +555,7 @@
     {
       "id": "E19",
       "kind": "code",
-      "what": "P11 shell/parity repairs after Erik's review of the running app: the tab row now takes the page frame's box (max width, 32px gutter) so the first tab lines up with the card instead of touching the sidebar (d55f, guard 450f1e); Activity's MODEL cell shows an em dash for a deferred row instead of a blank (fef24e9); Routing's Decision order and Escapes regained their card surface and the escape counts stopped wrapping (acff524); the routing card columns stack with the board's 12px gap (5cbbe2b); the current-decision line shows an em dash rather than a missing model segment (2d7b413).",
+      "what": "P11 shell/parity repairs after Owner's review of the running app: the tab row now takes the page frame's box (max width, 32px gutter) so the first tab lines up with the card instead of touching the sidebar (d55f, guard 450f1e); Activity's MODEL cell shows an em dash for a deferred row instead of a blank (fef24e9); Routing's Decision order and Escapes regained their card surface and the escape counts stopped wrapping (acff524); the routing card columns stack with the board's 12px gap (5cbbe2b); the current-decision line shows an em dash rather than a missing model segment (2d7b413).",
       "where": "runs/34-ui-audit-kit/phases/P11-shell-parity/ + commits d55f, 450f1e, fef24e9, acff524, 5cbbe2b, 2d7b413"
     }
   ],
@@ -622,7 +622,7 @@
     },
     {
       "id": "R7-34",
-      "reviewer": "Erik",
+      "reviewer": "Owner",
       "scope": "final approval of the seven-page rebuild, the design system and the visual verification set",
       "date": "2026-12-04",
       "commit": "f898212",
@@ -684,8 +684,8 @@
       "text": "The last two visual fixes (P10c/P10d) are measured by the lead, not by an independent reviewer: ui34b failed twice when asked to recheck. A future run should re-confirm them independently."
     }
   ],
-  "notes": "Started 2026-12-03 on Erik's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.,Canonical pages p-2-0/p-4-0/p-G-0 are Erik-owned: this run builds its pages from the run template and proposes a new canonical set for his approval. The directory runs/37-shell-tabbar was a capture-only scratch folder, never a run (no run.json, no card); its captures are folded here as phases/P11-shell-parity and the folder is deleted.",
-  "nextAction": "Awaiting Erik: the visual artifact set (compare-*-p10.png), the measured deltas and the two lead-verified leftovers are ready for review. Run stays at Review; no Done without Erik.",
+  "notes": "Started 2026-12-03 on Owner's request: a second UI audit that also covers Effect UI kit usage, then recreate every page in Paper with one design system and a canonical design-system page.,Canonical pages p-2-0/p-4-0/p-G-0 are Owner-owned: this run builds its pages from the run template and proposes a new canonical set for his approval. The directory runs/37-shell-tabbar was a capture-only scratch folder, never a run (no run.json, no card); its captures are folded here as phases/P11-shell-parity and the folder is deleted.",
+  "nextAction": "Awaiting Owner: the visual artifact set (compare-*-p10.png), the measured deltas and the two lead-verified leftovers are ready for review. Run stays at Review; no Done without Owner.",
   "links": [],
   "checkpoints": {
     "agentsReconciled": false
@@ -764,13 +764,13 @@
       "note": "14 labelled Paper-vs-live composites (compare-<page>-<vw>-p10.png) from a running dsh host with the live oMLX engine (127.0.0.1:11238), 14 pinned board captures, the measured delta table on the run page's R7c block; verify-ui PASS (failures []) and layout-check PASS at 100 probes / 20 widths on port 52511."
     }
   },
-  "approvedBy": "Erik",
+  "approvedBy": "Owner",
   "approvedAt": "2026-12-04",
   "closeout": {
     "status": "done",
     "at": "2026-12-04",
-    "approvedBy": "Erik",
-    "receipt": "Erik approved Run 34 on 2026-12-04 after the P11 parity repairs. Gates at approval: tsc 0+0, suite 747/754 (the five failures are the external scripts/model-config.test.mjs profile guard), layout-check PASS 100 probes at 20 widths, verify-ui PASS failures []. Paper sync: 2 mapped identity nodes match run.json (paper-map.json + paper-snapshot.json); the stage rows are waived with a reason because the page records stages as cards. Evidence: docs/assets/runs/34-ui-audit-kit/ui/ (14 pinned boards + 14 labelled composites), phases P1-P11, design system p-1A-0, pages p-1B-0. T1 card in Done.",
+    "approvedBy": "Owner",
+    "receipt": "Owner approved Run 34 on 2026-12-04 after the P11 parity repairs. Gates at approval: tsc 0+0, suite 747/754 (the five failures are the external scripts/model-config.test.mjs profile guard), layout-check PASS 100 probes at 20 widths, verify-ui PASS failures []. Paper sync: 2 mapped identity nodes match run.json (paper-map.json + paper-snapshot.json); the stage rows are waived with a reason because the page records stages as cards. Evidence: docs/assets/runs/34-ui-audit-kit/ui/ (14 pinned boards + 14 labelled composites), phases P1-P11, design system p-1A-0, pages p-1B-0. T1 card in Done.",
     "artifacts": [
       "docs/assets/runs/34-ui-audit-kit/ui/",
       "runs/34-ui-audit-kit/phases/P1..P11",
@@ -784,7 +784,7 @@
   },
   "review": {
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-12-04"
   }
 }

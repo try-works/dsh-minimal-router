@@ -2,7 +2,7 @@
 
 Run 22 · T-027 · 2026-11-29 · auditor: run22-auditor
 
-**Verdict on Erik’s report: CONFIRMED.** The five tabs and the Router settings
+**Verdict on Owner’s report: CONFIRMED.** The five tabs and the Router settings
 sheet do not reuse one set of components, layout or styling. The single biggest
 cause is structural: the evidence pages ship **three sequential CSS blocks that
 redefine the same selectors** (<code>PageCss</code> base → “canonical overrides” →
@@ -307,7 +307,7 @@ Focus is the one axis that is already unified: a single grouped
 ## 4. Top-10 consolidation (impact × effort)
 
 1. **Merge the three <code>PageCss</code> blocks into one** (F-22-01) — highest leverage; fixes most of F-22-08/09/10/12/13 at once. *Low effort (delete/merge text), high impact.*
-2. **Ship a shared component module** (<code>Page</code>, <code>SectionHeader</code>, <code>Card</code>, <code>Chip</code>, <code>Button</code>, <code>Notice</code>, <code>EmptyState</code>) and migrate Overview onto it (F-22-02, 03, 04, 06). *Medium effort, high impact — directly answers Erik’s “not reusing components”.*
+2. **Ship a shared component module** (<code>Page</code>, <code>SectionHeader</code>, <code>Card</code>, <code>Chip</code>, <code>Button</code>, <code>Notice</code>, <code>EmptyState</code>) and migrate Overview onto it (F-22-02, 03, 04, 06). *Medium effort, high impact — directly answers Owner’s “not reusing components”.*
 3. **Introduce type-scale tokens** (<code>--font-display/title/sentence/body/small/meta</code>) and replace the 15 literals (F-22-11). *Medium effort, high visibility.*
 4. **Normalise page padding** — Overview 40/44/48 → 32, add <code>max-width:1180</code> (F-22-07). *Trivial effort.*
 5. **Unify the chip** — one chip (radius 4, 10.5/14) for scope + filters (F-22-03). *Low effort.*

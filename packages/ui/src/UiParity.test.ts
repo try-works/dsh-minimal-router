@@ -192,7 +192,7 @@ test("P8-10 · the gate rows are 44px with 13/18 meaning and an 18px applied chi
   assert.match(ruleBody(EvidenceContentCss, ".router-applied"), /padding-inline: 6px/)
   // Paper 1628-0/16I8-0: decision sub Inter 13/18.
   assert.match(ruleBody(EvidenceContentCss, ".router-decision-sub"), /font-size: var\(--text-label\)/)
-  // Paper 163P-0/16M7-0: the decision-order head is a 44px row. Erik, 2026-12-04:
+  // Paper 163P-0/16M7-0: the decision-order head is a 44px row. Owner, 2026-12-04:
   // Decision order and Escapes are cards on the board, so the card owns the 16px
   // padding now and the head carries none (no doubled inset).
   assert.match(ruleBody(EvidenceContentCss, ".router-gates-head"), /height: var\(--container-row\)/)
@@ -281,7 +281,7 @@ test("P8-14 · the 390 recent row stacks to two lines and the id is 13/18", () =
 
 test("P8-15 · the 1440 tab row aligns with the frame and the controls are plain", () => {
   const base = collapse(ShellCss.slice(0, ShellCss.indexOf("@media")))
-  // Erik (2026-12-04): the tab row was flush at the shell edge, so "Overview"
+  // Owner (2026-12-04): the tab row was flush at the shell edge, so "Overview"
   // touched the sidebar while the card was inset. The row now takes the frame's
   // own box - same max width, same 32px gutter - so the first tab starts exactly
   // where the card starts. Measured: barLeft 280 = frameLeft 280, first tab 312.

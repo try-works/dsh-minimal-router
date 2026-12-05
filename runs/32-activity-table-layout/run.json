@@ -10,9 +10,9 @@
   "started": "2026-11-30",
   "updatedLabel": "2026-11-30",
   "updated": "2026-11-30T03:33:58.719Z",
-  "goal": "Erik's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again.",
+  "goal": "Owner's Activity page rendered its request column one glyph per line and painted over the rail. Fix the layout at every width from 1440 down to 390, fix the root cause (the railless frame variant never collapsed its two-column grid), and add a layout-integrity pass to verify-ui so a table cannot ship broken again.",
   "sourceFollowUps": [
-    "Erik report 2026-11-30 (Activity screenshot at ~929 CSS px)",
+    "Owner report 2026-11-30 (Activity screenshot at ~929 CSS px)",
     "F-27-01"
   ],
   "paper": {
@@ -93,7 +93,7 @@
       "todos": [
         {
           "id": "S1-1",
-          "text": "Erik's report: Activity broken at ~929px; was there no visual verification?",
+          "text": "Owner's report: Activity broken at ~929px; was there no visual verification?",
           "status": "done"
         }
       ]
@@ -163,7 +163,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Six review rounds, round 6 approve at be8c3e7; awaiting Erik's approval (the run stays at Review until he gives it)",
+          "text": "Six review rounds, round 6 approve at be8c3e7; awaiting Owner's approval (the run stays at Review until he gives it)",
           "status": "in_progress"
         }
       ]
@@ -187,7 +187,7 @@
     {
       "id": "DEC-32-03",
       "decision": "Tabular text never wraps: .router-request-sub is nowrap + ellipsis and .router-request has a 96px floor.",
-      "rationale": "A flex child with min-width 0 collapses to zero and wraps its text one glyph per line; that is the exact failure Erik saw."
+      "rationale": "A flex child with min-width 0 collapses to zero and wraps its text one glyph per line; that is the exact failure Owner'saw."
     },
     {
       "id": "DEC-32-04",
@@ -217,7 +217,7 @@
     {
       "id": "DEC-32-09",
       "decision": "Activity shows seven columns at 1440/1180 and six from 1100 down (the gate column is hidden); the acceptance wording is corrected to say so.",
-      "rationale": "Review finding on acceptance mismatch: 'six columns' was wrong at the two widest widths. The cut itself stays as a scope cut for Erik to accept (F-32-02)."
+      "rationale": "Review finding on acceptance mismatch: 'six columns' was wrong at the two widest widths. The cut itself stays as a scope cut for Owner to accept (F-32-02)."
     },
     {
       "id": "DEC-32-10",
@@ -260,7 +260,7 @@
       "id": "E-32-01",
       "kind": "captures",
       "by": "lead",
-      "value": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Erik reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
+      "value": "docs/assets/runs/32-activity-layout/: activity-929.png (the width Owner reported), activity-1440.png, activity-1180.png, activity-1024.png, activity-390.png and layout-report.json (25 probes: 5 tabs x 5 widths)."
     },
     {
       "id": "E-32-03",
@@ -323,13 +323,13 @@
       "id": "F-32-02",
       "severity": "medium",
       "status": "open",
-      "text": "The Activity gate column is hidden below 1100px (DEC-32-04/09): the per-row gate is not scannable at 1024/929. Erik to accept the cut or ask for it back."
+      "text": "The Activity gate column is hidden below 1100px (DEC-32-04/09): the per-row gate is not scannable at 1024/929. Owner to accept the cut or ask for it back."
     },
     {
       "id": "F-32-03",
       "severity": "medium",
       "status": "open",
-      "text": "Models drops role (<=1360), state (<=1180), context (<=1100), extra numerics (<=1100) and all numerics (<=900); those values remain in the selected-model detail pane. Captures at 1440/1280/929. Erik to approve the cut or ask for a compact-row design."
+      "text": "Models drops role (<=1360), state (<=1180), context (<=1100), extra numerics (<=1100) and all numerics (<=900); those values remain in the selected-model detail pane. Captures at 1440/1280/929. Owner to approve the cut or ask for a compact-row design."
     }
   ],
   "reviews": [
@@ -449,7 +449,7 @@
   "notes": [
     "The Activity gate column is hidden below 1100px (DEC-32-04); the record panel still shows the gate for the selected row."
   ],
-  "nextAction": "Awaiting Erik's approval (reviewer round 6 approve at be8c3e7); F-32-02 and F-32-03 are his calls",
+  "nextAction": "Awaiting Owner's approval (reviewer round 6 approve at be8c3e7); F-32-02 and F-32-03 are his calls",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-17-0",
     "card": "XLI-0"

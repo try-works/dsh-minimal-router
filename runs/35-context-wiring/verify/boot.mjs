@@ -7,7 +7,7 @@ import os from "node:os"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 
-const REPO = "/Users/erik/DEV/dsh-local-router"
+const REPO = "."
 export const { apply } = await import(pathToFileURL(path.join(REPO, "packages/plugin/lib/index.js")).href)
 export const { defaultSettings, DEFAULT_TOOLS, PRUNE_MODES, PRUNE_TRIGGERS } = await import(
   pathToFileURL(path.join(REPO, "packages/plugin/lib/settings-store.js")).href

@@ -186,7 +186,7 @@
     }
   ],
   "analysis": {
-    "R1a": "Current install: ~/.dsh/profiles/desktop/package.json depends on file:/Users/erik/DEV/dsh-local-router/packages/plugin and node_modules links to the source tree. packages/plugin/package.json is private, version 0.0.0, main ./lib/index.js, exports ., ./host, ./client, dsh.bundle.patch ./cordis.patch.yml, dsh.client {platform web, inject slots, external []}, peerDependencies react. No files allowlist and no README inside the package. The client bundle is built by scripts/build-client.mjs into packages/plugin/client/index.js. DSH loads a profile from package.json dsh.profile.bundles plus dependencies; the plugin-manager exists for installs."
+    "R1a": "Current install: ~/.dsh/profiles/desktop/package.json depends on file:./packages/plugin and node_modules links to the source tree. packages/plugin/package.json is private, version 0.0.0, main ./lib/index.js, exports ., ./host, ./client, dsh.bundle.patch ./cordis.patch.yml, dsh.client {platform web, inject slots, external []}, peerDependencies react. No files allowlist and no README inside the package. The client bundle is built by scripts/build-client.mjs into packages/plugin/client/index.js. DSH loads a profile from package.json dsh.profile.bundles plus dependencies; the plugin-manager exists for installs."
   },
   "plan": {
     "R1b": "Red: a packaging test asserting the tarball contents (files allowlist) and a clean-profile install script that fails today. Green: metadata + README, then install the tarball into a fresh profile and verify /api/router/health and engine provider. Refactor: extract a verify script. Verification: pnpm pack listing, clean-profile probe, typecheck/tests."
@@ -306,10 +306,10 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done",
           "evidence": [
-            "Erik approval 2026-11-28"
+            "Owner approval 2026-11-28"
           ]
         }
       ]
@@ -402,7 +402,7 @@
   "review": {
     "userApproval": "approved",
     "approvedAt": "2026-11-28",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "verification": {
     "subagent": "run7-verifier (independent subagent)",
@@ -429,15 +429,15 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "receipt": {
-      "by": "Erik",
+      "by": "Owner",
       "at": "2026-11-28",
       "channel": "explicit session approval",
       "scope": "Run 07 07-m4-packaging"
     },
-    "summary": "Packaged @dsh-local-router/plugin 0.1.0 as an installable tarball (files allowlist, README, LICENSE); verified a clean-profile install (Router, tools, engine provider, /api/router routes) with saved evidence; docs cover install/verify/uninstall and disclaim a deploy. Reviewer approved REV-07-02; Erik approved.",
+    "summary": "Packaged @dsh-local-router/plugin 0.1.0 as an installable tarball (files allowlist, README, LICENSE); verified a clean-profile install (Router, tools, engine provider, /api/router routes) with saved evidence; docs cover install/verify/uninstall and disclaim a deploy. Reviewer approved REV-07-02; Owner approved.",
     "boards": {
       "page": "p-I-0",
       "RT1": "LRV-0",
@@ -452,7 +452,7 @@
       "RT1 S1-S7 filled",
       "R8 closeout",
       "run.json done",
-      "p-3-0 packaging row proposed (Erik-owned)"
+      "p-3-0 packaging row proposed (Owner-owned)"
     ],
     "evidence": [
       "packaging 4/4",

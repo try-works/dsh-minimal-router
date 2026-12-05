@@ -16,7 +16,7 @@ DeepSeek  15280 erik   27u  IPv4 0xccc94c9a7e942cab      0t0  TCP 127.0.0.1:5810
 
 === profile plugin link ===
 total 0
-lrwxr-xr-x@ 1 erik  staff  48 Nov 27 13:42 plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin
+lrwxr-xr-x@ 1 erik  staff  48 Nov 27 13:42 plugin -> ./packages/plugin
 
 === plugin file mtimes ===
 -rw-r--r--@ 2 erik  staff  2452641 Dec  4 22:46 packages/plugin/client/index.js

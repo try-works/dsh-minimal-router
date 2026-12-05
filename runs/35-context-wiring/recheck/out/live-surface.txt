@@ -8,7 +8,7 @@ DeepSeek  15280 erik  27u  IPv4 ... TCP 127.0.0.1:58103 (LISTEN)
 
 $ ps -Ao pid,lstart,command | grep 'dsh-desktop-host/lib/index.js'
 15280 Fri Dec  4 17:08:19 2026  /Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness
-      --expose-internals .../dsh-desktop-host/lib/index.js ... /Users/erik/.dsh/profiles/desktop ...
+      --expose-internals .../dsh-desktop-host/lib/index.js ... ~/.dsh/profiles/desktop ...
 
 Plugin file mtimes (written 23:12-23:13 +0800):
   packages/plugin/lib/index.js           Dec  4 23:12:38 2026
@@ -17,7 +17,7 @@ Plugin file mtimes (written 23:12-23:13 +0800):
   packages/plugin/client/index.js        Dec  4 23:13:46 2026
 
 The profile loads the plugin through a symlink:
-  ~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin
+  ~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> ./packages/plugin
 
 Direct proof the running host still executes pre-35 code:
   tail of ~/.dsh/storages/dsh-local-router/tool-results.jsonl at 23:16 +0800

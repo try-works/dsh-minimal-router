@@ -1,6 +1,6 @@
 # Run 36 backend handoff (i36-backend, 2026-12-04)
 
-Fan-out stopped at Erik's order (oMLX saturation). Slices A/B/D + route-application landed green before the stop; slice C (host wiring) + probe wiring + maxDepth sync are UNFINISHED. Do not run heavy gates until the machine is free.
+Fan-out stopped at Owner's order (oMLX saturation). Slices A/B/D + route-application landed green before the stop; slice C (host wiring) + probe wiring + maxDepth sync are UNFINISHED. Do not run heavy gates until the machine is free.
 
 | slice | files | red test | green | unfinished |
 |---|---|---|---|---|

@@ -1,6 +1,6 @@
 # Run 08 post-approval UI re-check
 
-Repo: /Users/erik/DEV/dsh-local-router. Independent reviewer: you did not write this code.
+Repo: .. Independent reviewer: you did not write this code.
 The earlier reviewer (run8-reviewer-d) APPROVED at commit 49f394d. Since then, user-requested changes landed. Audit commits 49f394d..f6185bb (HEAD).
 
 ## What changed
@@ -13,7 +13,7 @@ The earlier reviewer (run8-reviewer-d) APPROVED at commit 49f394d. Since then, u
 
 ## Verify
 - Read the diff (git log --oneline 49f394d..HEAD; git diff 49f394d..HEAD -- packages/ui/src/Overview.ts packages/ui/src/EvidencePages.ts packages/plugin/lib/index.js packages/plugin/client).
-- Run: NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node ; cd /Users/erik/DEV/dsh-local-router ; "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))") ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json
+- Run: NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node ; cd . ; "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))") ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json
 - Inspect captures with read_image in docs/assets/runs/08-spec-compliance/ui/post-review/: overview-no-header-1440.png, overview-popover-overlay-1440.png, floor-slider-popover-1440.png, subagent-scope-options-1440.png, subagent-scope-after-close-1440.png, routing-empty-state-1440.png, activity-empty-state-1440.png, routing-persisted-history-1440.png, activity-persisted-history-1440.png.
 - Judge: header removal correct? popover truly overlays (no reflow)? slider bounded 1..100 with numeric indicator? scope options list vertical and auto-close? empty states defined and readable? history/credentials/session-routing persistence plausible from code + tests?
 

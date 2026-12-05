@@ -1,6 +1,6 @@
 # Run 31 — Theme token proposals (T-036)
 
-Palette (Erik's reference). Graphite is the main family; Indigo is accent only.
+Palette (Owner's reference). Graphite is the main family; Indigo is accent only.
 
 Graphite: 50 #F8F7F4 · 100 #ECEBE8 · 200 #D9D7D4 · 300 #BFBDBB · 400 #A3A19F ·
 500 #878683 · 600 #6D6C69 · 700 #535250 · 800 #3B3A38 · 900 #1F1E1C.

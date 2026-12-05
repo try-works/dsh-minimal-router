@@ -5,7 +5,7 @@ Verifier: run9-verifier (independent). Date: 2026-11-28.
 ## Commands run
 
 1. Tests + typechecks (runtime node):
-   NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+   NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
    $NODE --experimental-strip-types --test <test files>   # 251 tests
    $NODE node_modules/typescript/bin/tsc -p tsconfig.json   # exit 0
    $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json  # exit 0
@@ -15,7 +15,7 @@ Verifier: run9-verifier (independent). Date: 2026-11-28.
    Auth: cookie jar from GET /?token=<token> (dsh-auth cookie). Token in URL query alone does not authorize;
    must capture Set-Cookie and reuse it.
 
-3. Image probe via packages/plugin/lib/engine-adapter.js createEngineAdapter (endpoint http://127.0.0.1:8000, key sk-erik).
+3. Image probe via packages/plugin/lib/engine-adapter.js createEngineAdapter (endpoint http://127.0.0.1:8000, key sk-redacted).
 
 4. Code review of syncCapabilities in packages/plugin/lib/index.js.
 

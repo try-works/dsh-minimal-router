@@ -1,7 +1,7 @@
 # Run 35 · S2A Analysis — wiring the Context page to the runtime
 
 Analysis only; no code changed. DSH sources cited as `<dsh>/…` = /Applications/DeepSeek Harness.app/Contents/Resources/app.asar/dsh/node_modules/@deepseek-ai.
-Page document on this machine: /Users/erik/.dsh/storages/dsh-local-router/settings-pages.json — prune enabled:true, mode:"reference", trigger:"auto"; toolSubset enabled:true, 11 tools; lazySummary enabled:true, model:"agent".
+Page document on this machine: ~/.dsh/storages/dsh-local-router/settings-pages.json — prune enabled:true, mode:"reference", trigger:"auto"; toolSubset enabled:true, 11 tools; lazySummary enabled:true, model:"agent".
 
 ## 1. Where the pruner reads its configuration today
 
@@ -10,7 +10,7 @@ Page document on this machine: /Users/erik/.dsh/storages/dsh-local-router/settin
 - Not honoured: `context.prune.enabled`, `context.prune.mode`, `context.prune.trigger` — validated (settings-store.js:152-154) and persisted, read by nothing (repo grep: settings-store, SettingsPages.ts, domain context-settings.ts, bundled client only).
 - Where they would have to be read: `enabled` gating the hook/apply (index.js:1515-1541, 1522); `mode` at index.js:1465 (today `pruneConfig.mode`); `trigger` has no consumer and no DSH event to bind — the only trigger that exists is per-result size (tool-result-pruner.js:165), so auto/always/off must live there.
 - Vocabulary mismatch: page/domain modes are reference|summary|off (settings-store.js:27, packages/domain/src/context-settings.ts:28), the pruner's are off|reference|summarise|headTail (tool-result-pruner.js:23). "summary" is unknown to the pruner → coerced to off with a warning (tool-result-pruner.js:118-119, index.js:1476-1477).
-- Absent today: the plugin bundle sets `prune.mode: off` (packages/plugin/cordis.patch.yml:8-13); no desktop-profile override exists. Effective behaviour here: mode "off", invalidMode false, and every tool result still writes an audit row `mode:"off"` with an unchanged body (index.js:1520-1523). Observed: /Users/erik/.dsh/storages/dsh-local-router/tool-results.jsonl = 29,324 rows, all `"mode":"off"`, latest 2026-12-04T13:56:02Z. So the page shows ON/reference for a pruner that is off and the audit trail records nothing; because `enabled` is unread, switching it off cannot even stop those rows.
+- Absent today: the plugin bundle sets `prune.mode: off` (packages/plugin/cordis.patch.yml:8-13); no desktop-profile override exists. Effective behaviour here: mode "off", invalidMode false, and every tool result still writes an audit row `mode:"off"` with an unchanged body (index.js:1520-1523). Observed: ~/.dsh/storages/dsh-local-router/tool-results.jsonl = 29,324 rows, all `"mode":"off"`, latest 2026-12-04T13:56:02Z. So the page shows ON/reference for a pruner that is off and the audit trail records nothing; because `enabled` is unread, switching it off cannot even stop those rows.
 - The page already disables prune fields when the host reports no window (SettingsPages.ts:403,545): a UI guard, not a runtime one.
 
 ## 2. Subagent tool subset: the actual hook

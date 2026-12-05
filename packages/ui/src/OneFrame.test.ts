@@ -158,7 +158,7 @@ test("P3 · no page subtracts the tab-bar height; the fold is the shell's flex c
   }
   const frame = /\.page-frame \{([^}]*)\}/.exec(PageFrameCss.replace(/\s+/g, " "))
   assert.ok(frame !== null, "the frame rule exists")
-  // The card hugs its content (Erik, 2026-12-04): the shell column owns the fold,
+  // The card hugs its content (Owner, 2026-12-04): the shell column owns the fold,
   // the frame never grows into it.
   assert.match(frame[0], /flex: 0 0 auto/, "the frame hugs its content instead of growing to the fold")
   assert.ok(!/flex: 1 0 auto/.test(frame[0]), "the frame must not grow into the shell's content column")

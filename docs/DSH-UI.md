@@ -106,7 +106,7 @@ for the design; the implementation inherits DSH tokens/themes.
 - Mount Effect UI in a slot container via `BrowserHost.mount`; React owns only
   the container. Disposal on slot collapse/session switch is part of the spike.
 - Use the tool-mode client entry as the reference:
-  `/Users/erik/DEV/tool-mode/dsh-tool-mode/packages/dsh-tool-mode/client/index.template.js`
+  `~/DEV/tool-mode/dsh-tool-mode/packages/dsh-tool-mode/client/index.template.js`
   (slot registration around apply()), and its `dsh.client.inject` in package.json.
 - The three slot registrations are the contract; keep the standalone page's
   components separate from the slot wrappers.
@@ -183,7 +183,7 @@ controls take effect through the router instead:
 | active (L1, L2, Advisor) | **no control and no writable flag**: the three always-on roles cannot be turned off. The page renders no switch for them and refuses a toggle dispatched at those paths |
 
 Every row on every block is user configurable — model, fallbacks and floor for L1,
-L2, L3 and the Advisor (Erik, 2026-12-03, DEC-25-17, which supersedes the
+L2, L3 and the Advisor (Owner, 2026-12-03, DEC-25-17, which supersedes the
 read-only half of DEC-25-13). What is fixed is the on/off state: only L3 carries a
 switch (`hasSwitch` is false for L1, L2 and the Advisor, and `validateRoles`
 refuses a document that turns one of them off).

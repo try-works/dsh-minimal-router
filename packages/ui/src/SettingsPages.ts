@@ -614,7 +614,7 @@ const effectiveFor = (model: { readonly doc: SettingsDoc; readonly effective: Ef
  * L1, L2 and the Advisor run on every request (spec 13): their on/off is not a
  * field the page may write, and none of them renders a switch. Everything else
  * on those blocks — model, fallbacks and floor — is user configurable
- * (Erik, 2026-12-03, superseding the read-only half of DEC-25-13).
+ * (Owner, 2026-12-03, superseding the read-only half of DEC-25-13).
  */
 const readOnlyPath = (path: string): boolean =>
   path === "roles.l1.enabled" || path === "roles.l2.enabled" || path === "roles.advisor.enabled"

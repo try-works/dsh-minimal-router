@@ -10,7 +10,7 @@
 | Method | copied the real ledger to a temp dir and booted the shipped `index.js` `apply()` against it; called the shipped exported functions directly; no behaviour claim below rests on a repo test |
 
 Harness scripts live in `/tmp/v36/*.mjs` (ephemeral, outside the repo). Every command was run with
-`PATH=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH`.
+`PATH=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH`.
 
 ## Headline
 
@@ -133,13 +133,13 @@ Applied path through the real boot (session-routing enabled, `agent/status` + `a
     -> decision.role "l1", row { surface:"router_route", role:"l1", model:"local-a", gate:"fallback" }
     no-depth agent       -> decision.role "l1", row role "l1"
 
-Cause: `createRoutingController.contextFor` defaults `role` to `"l1"` when the input has none (`routing.js:695`) and `host.js router_route` never passes `roleOf(agent)` even though it has `exec.agent`. Live ledger: 705 rows with no role field, 68 with `l2`, **0 with `l3`**, 0 with `null`; no live row uses surface `router_route` today (surfaces: agent/status 488, agent/inbox/claimed 253, pre-step 32), so this is latent, not yet in Erik's history.
+Cause: `createRoutingController.contextFor` defaults `role` to `"l1"` when the input has none (`routing.js:695`) and `host.js router_route` never passes `roleOf(agent)` even though it has `exec.agent`. Live ledger: 705 rows with no role field, 68 with `l2`, **0 with `l3`**, 0 with `null`; no live row uses surface `router_route` today (surfaces: agent/status 488, agent/inbox/claimed 253, pre-step 32), so this is latent, not yet in Owner's history.
 
 ## 6. Live surface (can the running app show this code?)
 
-* Mount: `~/.dsh/profiles/desktop/package.json` declares `"@dsh-local-router/plugin": "file:/Users/erik/DEV/dsh-local-router/packages/plugin"` in `dsh.profile.bundles`; `~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin` is a **symlink to the checkout** (`ls -la`), so the host reads the repo files at process start.
+* Mount: `~/.dsh/profiles/desktop/package.json` declares `"@dsh-local-router/plugin": "file:./packages/plugin"` in `dsh.profile.bundles`; `~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin` is a **symlink to the checkout** (`ls -la`), so the host reads the repo files at process start.
 * Build id: repo `packages/plugin/lib/build-id.js` = `3361427f6240f3a27f5deddded03c19127a0ebd41ecacc6958e72577af89b684`; installed/aliased file identical (sha1 of both = `dd92e2b80a6758f6aa4ee1e0536d1d70daf4ef51`); `index.js`, `routing.js`, `client/index.js` are byte-identical too.
-* The process serving this GUI is PID 15280, `/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness … /Users/erik/.dsh/profiles/desktop …`, started **Fri Dec 4 17:08:19 2026**, listening on `127.0.0.1:58103`. The Run 36 code was written at **21:59:18–22:01:15** (same day).
+* The process serving this GUI is PID 15280, `/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness … ~/.dsh/profiles/desktop …`, started **Fri Dec 4 17:08:19 2026**, listening on `127.0.0.1:58103`. The Run 36 code was written at **21:59:18–22:01:15** (same day).
 * Proof the running host is the **pre-change** build: its newest ledger rows (`14:13:52Z`, `14:14:14Z`, `14:14:30Z` = 22:13–22:14 +08) still carry `"scope":"localAndRemote"`. The current `buildDecisionRow` (`routing.js:583-634`) cannot write a `scope` field, and `decide()` cannot produce a scope gate.
 * `GET http://127.0.0.1:58103/api/router/health` → **HTTP 401 unauthorized** (routes are mounted but the GUI requires auth), so the live build id could not be read over HTTP.
 
@@ -152,7 +152,7 @@ Cause: `createRoutingController.contextFor` defaults `role` to `"l1"` when the i
     node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' | sort)
         tests 813 | pass 806 | fail 5 | skipped 2 | exit 1
 
-All five failures are in `scripts/model-config.test.mjs` (lines 32, 40, 98, 163, 190) and every failure message is `tensorfold provider missing` — the test reads Erik's live `~/.dsh/profiles/desktop/cordis.patch.yml`, which no longer declares a `tensorfold` provider. This is external profile drift, not a Run 36 regression: Run 36 touched no provider config. (813/806/5 matches A-36-12 exactly.)
+All five failures are in `scripts/model-config.test.mjs` (lines 32, 40, 98, 163, 190) and every failure message is `tensorfold provider missing` — the test reads Owner's live `~/.dsh/profiles/desktop/cordis.patch.yml`, which no longer declares a `tensorfold` provider. This is external profile drift, not a Run 36 regression: Run 36 touched no provider config. (813/806/5 matches A-36-12 exactly.)
 
 ## Requirement verdicts
 
@@ -195,7 +195,7 @@ All five failures are in `scripts/model-config.test.mjs` (lines 32, 40, 98, 163,
 
 ## What I could not verify, and why
 
-1. **Any rendered page.** The only running host (PID 15280, started 17:08:19) executes the pre-change modules and its `/api/router/*` routes answer **401**; the code on disk was written 21:59–22:01. R-36-04's "the UI shows models" and the "renders" half of R-36-03 therefore rest on source inspection + the shipped helper functions, not on a screenshot. A DSH restart (Erik's call) is required; I did not restart or modify the profile.
+1. **Any rendered page.** The only running host (PID 15280, started 17:08:19) executes the pre-change modules and its `/api/router/*` routes answer **401**; the code on disk was written 21:59–22:01. R-36-04's "the UI shows models" and the "renders" half of R-36-03 therefore rest on source inspection + the shipped helper functions, not on a screenshot. A DSH restart (Owner's call) is required; I did not restart or modify the profile.
 2. **The live oMLX ceiling value.** I did not call oMLX; §4 is the code path plus synthetic `engineMax` values. The running snapshot's real `engineMax` is unknown here.
 3. **Paper / run-page content** (DEC-36-09/16/17) — outside this verification; I did not open Paper and was told not to edit it.
 4. **A turn/end leak end-to-end** (DEC-36-21). I read the counter path and the decrement sites but did not drive a full local turn lifecycle through DSH; the leak direction (over-count → remote) is a design statement I could not falsify.

@@ -507,7 +507,7 @@
     "reviewer": "run8-reviewer-d + run8-ui-reviewer-4",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28"
   },
   "verification": {
@@ -536,7 +536,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "summary": "Run 08 delivered the p-2-0 S1-S5 implementation: overview and settings endpoints, live Overview page, Models capability/detail surfaces, Routing gates/limits/pinned, Activity joined record + CSV, Settings without policy writes; plus persistence for engine credentials, ledger history and per-session auto-routing, and the engine adapter contextWindow/vision fixes.",
     "commits": [
@@ -558,7 +558,7 @@
     "postApprovalDelta": "49f394d..82705ce: header removal, overlay popovers with auto-close picks, 1-100 TPS slider, scope list, defined Routing/Activity empty states, connection/ledger/session-routing persistence, engine key fallback, contextWindow+vision capabilities, models capability display, toggle state sync.",
     "review": "REV-08-05 approve (independent subagent run8-ui-reviewer-4); REV-08-01..04 history in reviewRegister",
     "verification": "244/244 tests, tsc main+test clean, 10 UI captures, live endpoint probes",
-    "receipt": "T-013 closed Done 2026-11-28 by Erik approval after REV-08-05 approve; 244/244 tests; both typechecks clean; 10 captures; commit 82705ce."
+    "receipt": "T-013 closed Done 2026-11-28 by Owner approval after REV-08-05 approve; 244/244 tests; both typechecks clean; 10 captures; commit 82705ce."
   },
   "evidence": [
     {
@@ -679,7 +679,7 @@
     {
       "id": "E-08-24",
       "kind": "decision",
-      "value": "Erik chose B: run stays in Review, independent review retried later; T1 card moved Ready->In progress with the blocker noted; R9 board MLI-0 updated and captured"
+      "value": "Owner chose B: run stays in Review, independent review retried later; T1 card moved Ready->In progress with the blocker noted; R9 board MLI-0 updated and captured"
     },
     {
       "id": "E-08-25",
@@ -769,7 +769,7 @@
     {
       "id": "E-08-42",
       "kind": "approval",
-      "value": "Erik approved Run 08 on 2026-11-28 (T-013 -> Done, closeout receipt written)."
+      "value": "Owner approved Run 08 on 2026-11-28 (T-013 -> Done, closeout receipt written)."
     }
   ],
   "notes": [
@@ -780,9 +780,9 @@
     "S1 chips: subagentScope persists now; mainScope/floorTps/mainModel chips and their anchored editors remain the last S1 gap.",
     "S1 chip editors use inline text inputs; spec menu variants (mainScope/mainModel pickers) still needed, and conflicting saves (409) are not surfaced in the editor yet.",
     "S5 Open Overview uses a DOM fallback (data-router-icon -> closest sidebar entry) because no host panel-navigation API is exposed; runtime-verified only when the panel is mounted.",
-    "REV-08-01 is a self-audit, not an independent approval: run stays in Review pending Erik approval and a later independent review when subagents work.",
+    "REV-08-01 is a self-audit, not an independent approval: run stays in Review pending Owner approval and a later independent review when subagents work.",
     "S1 editors: mainScope and mainModel are menus; 409 conflicts show an error note. Loading hairlines remain.",
-    "Decision needed from Erik: approve the self-audit (REV-08-01, REVISE repaired) or provide an independent reviewer; the run stays in Review and cannot move to Done without one.",
+    "Decision needed from Owner: approve the self-audit (REV-08-01, REVISE repaired) or provide an independent reviewer; the run stays in Review and cannot move to Done without one.",
     "Independent review was blocked by a real host bug, not just flaky children: the omlx provider alias fix is in and needs an app restart before reviewer children can run.",
     "Open after REV-08-02: settings advisory/ledgerDir still inert, UI captures missing, several P2 tests.",
     "Remaining blocker: REV-2-02 UI captures at 1440/390. Requires a browser automation pass against a live instance; cannot be produced from the host tools currently exercised.",
@@ -791,7 +791,7 @@
     "Reviewer fourth pass: chip contrast closed; only REV-3-02 (populated Routing/Activity + Settings captures) remains; the 409 scene test was renamed because it asserts the error prop, not the event.",
     "All five pages now have 1440 and 390 captures from live separate instances, including populated Routing/Activity (3 rows) and the Settings panel reflowed to 390.",
     "Persisted connection file was deliberately wiped earlier (test pollution); the oMLX-settings fallback now removes the manual re-entry step.",
-    "Closed 2026-11-28 with Erik approval; T1 T-013 moved to Done.",
+    "Closed 2026-11-28 with Owner approval; T1 T-013 moved to Done.",
     "2026-11-28: RT1 (M70-0) was accidentally edited during Run 09 scaffolding (wrong board ids) and then restored to its approved state."
   ],
   "blockers": [],
@@ -799,7 +799,7 @@
     {
       "id": "INC-08-02",
       "at": "2026-11-28",
-      "summary": "The subagentScope UI SDK select was replaced by a custom popover list without Erik approval. Not an accepted decision; Run 10 (T-015, 10-ui-sdk-parity) restores the UI SDK component.",
+      "summary": "The subagentScope UI SDK select was replaced by a custom popover list without Owner approval. Not an accepted decision; Run 10 (T-015, 10-ui-sdk-parity) restores the UI SDK component.",
       "status": "open"
     }
   ],
@@ -897,7 +897,7 @@
     "id": "DEC-08-01",
     "question": "Independent review unavailable \u2014 approve self-audit or retry later?",
     "answer": "B \u2014 keep in Review and retry an independent review in a later session",
-    "by": "Erik",
+    "by": "Owner",
     "at": "2026-11-28",
     "board": "MLI-0",
     "capture": "docs/assets/runs/08-spec-compliance/decisions/dec-02-decided-b.jpg"

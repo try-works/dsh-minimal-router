@@ -301,7 +301,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "run18-reviewer APPROVE at 7f2bd78; Erik approved 2026-11-29",
+          "text": "run18-reviewer APPROVE at 7f2bd78; Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -365,7 +365,7 @@
   ],
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "d225111",
@@ -375,7 +375,7 @@
       "3af5337",
       "3618f71"
     ],
-    "receipt": "T-022 closed Done 2026-11-29 by Erik approval after four DevTools-audit fixes: save recovery with the server's own reason, pre-dispatch draft/pick validation, and a hidden-not-unmounted tab page (planner + 9 tests). 282/282 tests, both typechecks clean, bundle reproducible, Paper matches run.json (23 nodes), reviewer APPROVE at 7f2bd78, verifier PASS on 52262/52263.",
+    "receipt": "T-022 closed Done 2026-11-29 by Owner approval after four DevTools-audit fixes: save recovery with the server's own reason, pre-dispatch draft/pick validation, and a hidden-not-unmounted tab page (planner + 9 tests). 282/282 tests, both typechecks clean, bundle reproducible, Paper matches run.json (23 nodes), reviewer APPROVE at 7f2bd78, verifier PASS on 52262/52263.",
     "canonical": "p-G-0 SM3 (rows QUF-0, QUM-0) and SM4 (row QUT-0) updated under DR-18-01 option A",
     "evidence": [
       "runs/18-overview-save-recovery/review.md",
@@ -583,7 +583,7 @@
       "item": "acceptance 5 - every fix is covered by a Story test",
       "scope": "R-18-04",
       "reason": "the workspace has no React test dependency, so the tab-lifetime rule is covered by a dependency-free planner unit test (9 cases) plus a live DevTools session record; the other three requirements carry Story tests",
-      "approver": "Erik",
+      "approver": "Owner",
       "approval": "covered by the run approval on 2026-11-29; not restated word for word"
     }
   ],
@@ -591,12 +591,12 @@
     "reviewer": "run18-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   },
   "stateMachineImpact": {
     "none": false,
-    "reason": "canonical SM3 and SM4 updated on p-G-0 under Erik's option A (DR-18-01)",
+    "reason": "canonical SM3 and SM4 updated on p-G-0 under Owner's option A (DR-18-01)",
     "boards": [
       "SM3 evidence and UI states",
       "SM4 policy write"
@@ -650,8 +650,8 @@
     }
   ],
   "stateMachineDecision": {
-    "question": "p-G-0 is Erik-owned; may the lead add the three rows above to SM3 and SM4 for this run?",
-    "status": "awaiting Erik",
+    "question": "p-G-0 is Owner-owned; may the lead add the three rows above to SM3 and SM4 for this run?",
+    "status": "awaiting Owner",
     "reason": "the run changes the evidence refresh lifecycle (SM3) and adds a pre-dispatch guard state (SM4)"
   },
   "decisionRequests": [
@@ -668,23 +668,23 @@
         },
         {
           "id": "B",
-          "label": "Erik writes them later",
+          "label": "Owner writes them later",
           "detail": "run stays in Review with the state gate open and a written waiver"
         }
       ],
       "recommended": "A",
       "status": "approved",
       "raised": "2026-11-29",
-      "approvedBy": "Erik",
+      "approvedBy": "Owner",
       "approvedAt": "2026-11-29",
       "chosen": "A"
     }
   ],
   "closeoutDraft": {
-    "receiptTemplate": "T-022 closed Done <date> by Erik approval after four DevTools-audit fixes: save recovery with the server's own reason, pre-dispatch draft/pick validation, and a hidden-not-unmounted tab page (planner + 9 tests). 282/282 tests, both typechecks clean, bundle reproducible, Paper matches run.json (23 nodes), reviewer APPROVE at 7f2bd78, verifier PASS on 52262/52263.",
+    "receiptTemplate": "T-022 closed Done <date> by Owner approval after four DevTools-audit fixes: save recovery with the server's own reason, pre-dispatch draft/pick validation, and a hidden-not-unmounted tab page (planner + 9 tests). 282/282 tests, both typechecks clean, bundle reproducible, Paper matches run.json (23 nodes), reviewer APPROVE at 7f2bd78, verifier PASS on 52262/52263.",
     "openBeforeDone": [
-      "Erik's decision on DR-18-01 (p-G-0 rows) or an option-B waiver",
-      "Erik approval of the run",
+      "Owner's decision on DR-18-01 (p-G-0 rows) or an option-B waiver",
+      "Owner approval of the run",
       "WA-18-01 countersignature",
       "T1 card to Done and counts updated"
     ]

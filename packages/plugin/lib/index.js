@@ -193,7 +193,7 @@ export function apply(ctx, config = {}) {
   // this host does not have (the page used to offer code_run/list_tools, or a
   // hand-edit typo). With the allowlist those stale ids are dropped and the rest
   // of the saved selection is KEPT exactly - migration never widens and never
-  // adds skill/ask_user_question. Erik's rev-15 file (9 core + code_run +
+  // adds skill/ask_user_question. Owner's rev-15 file (9 core + code_run +
   // list_tools) migrates to exactly the 9 core. Only a list with nothing
   // selectable left is switched off, because an enabled empty list is not a
   // document the schema accepts. One warning names the removed ids. Rev-safe:

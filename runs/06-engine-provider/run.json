@@ -335,10 +335,10 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done",
           "evidence": [
-            "Erik approval 2026-11-28"
+            "Owner approval 2026-11-28"
           ]
         }
       ]
@@ -435,7 +435,7 @@
   "review": {
     "userApproval": "approved",
     "approvedAt": "2026-11-28",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "verification": {
     "subagent": "run6-verifier (separate instance)",
@@ -459,15 +459,15 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "receipt": {
-      "by": "Erik",
+      "by": "Owner",
       "at": "2026-11-28",
       "channel": "explicit session approval",
       "scope": "Run 06 06-engine-provider"
     },
-    "summary": "Engine provider shipped: the plugin owns provider engine (dynamic listModels from the engine, proxied chat-completions transport) so connecting an engine makes its served models routable with no provider or model configuration. Independent reviewer approved (REV-06-03); Erik approved with SC-06-01..03 accepted.",
+    "summary": "Engine provider shipped: the plugin owns provider engine (dynamic listModels from the engine, proxied chat-completions transport) so connecting an engine makes its served models routable with no provider or model configuration. Independent reviewer approved (REV-06-03); Owner approved with SC-06-01..03 accepted.",
     "boards": {
       "page": "p-H-0",
       "R1": "L9J-0",
@@ -489,7 +489,7 @@
       "run.json status done",
       "T1 card done",
       "R8 closeout written",
-      "canonical p-3-0/p-G-0 update proposed (Erik-owned)"
+      "canonical p-3-0/p-G-0 update proposed (Owner-owned)"
     ],
     "evidence": [
       "217/217 tests",
@@ -544,7 +544,7 @@
     }
   ],
   "notes": [
-    "Engine model metadata omits context/defaultMaxTokens (the engine does not report them); DSH context-occupancy has no local bound until a follow-up. Reviewer APPROVE (REV-06-03) is code-review-side only; Erik approval and acceptance of SC-06-01..03 are still required before Done."
+    "Engine model metadata omits context/defaultMaxTokens (the engine does not report them); DSH context-occupancy has no local bound until a follow-up. Reviewer APPROVE (REV-06-03) is code-review-side only; Owner approval and acceptance of SC-06-01..03 are still required before Done."
   ],
   "blockers": [],
   "incidents": [],
@@ -553,19 +553,19 @@
       "id": "SC-06-01",
       "cut": "Non-streaming transport (stream:false buffering)",
       "reason": "Unary chat-completions is sufficient for routing correctness; SSE streaming is a UX follow-up",
-      "approver": "Erik (approved 2026-11-28)"
+      "approver": "Owner (approved 2026-11-28)"
     },
     {
       "id": "SC-06-02",
       "cut": "Routed end-to-end subagent turn inside a separate instance",
       "reason": "Separate-instance probe verifies provider registration and catalog; a live routed session turn is exercised on the desktop after restart",
-      "approver": "Erik (approved 2026-11-28)"
+      "approver": "Owner (approved 2026-11-28)"
     },
     {
       "id": "SC-06-03",
       "cut": "No DSH attribution user-agent header on engine HTTP requests",
       "reason": "The adapter cannot import the private attribution module; the deviation is deliberate and documented",
-      "approver": "Erik (approved 2026-11-28)"
+      "approver": "Owner (approved 2026-11-28)"
     }
   ],
   "stateMachines": [

@@ -1,6 +1,6 @@
 # Run 08 review brief
 
-Repository: /Users/erik/DEV/dsh-local-router (DSH Router plugin: host + Effect UI page + React shell).
+Repository: . (DSH Router plugin: host + Effect UI page + React shell).
 
 ## What to verify (Paper p-2-0 S1–S5)
 
@@ -17,8 +17,8 @@ S5 Settings
 - GET/PUT /api/router/settings { endpoint, ledgerDir, pollSeconds, advisory, version }; stale If-Match -> 409; page never writes policy; Open Overview button.
 
 ## Commands
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
-cd /Users/erik/DEV/dsh-local-router
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+cd .
 "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))")
 "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json
 

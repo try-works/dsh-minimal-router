@@ -342,7 +342,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "run19-reviewer APPROVE; Erik approved 2026-11-29",
+          "text": "run19-reviewer APPROVE; Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -439,7 +439,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "3d8b74f",
@@ -448,7 +448,7 @@
       "489c701",
       "fdc8cca"
     ],
-    "receipt": "T-023 closed Done 2026-11-29 by Erik approval after five Run 18 follow-ups: in-editor 409 conflict with the reloaded value, floor drafts that cannot disagree with their control, one browser-safe definition of the floor/scope rules, a guarded mainModel pick, and a tab signature that ignores the volatile clocks. 290/290 tests, both typechecks clean, bundle reproducible, Paper matches run.json (25 nodes), reviewer APPROVE, verifier PASS on 52265 across three rounds.",
+    "receipt": "T-023 closed Done 2026-11-29 by Owner approval after five Run 18 follow-ups: in-editor 409 conflict with the reloaded value, floor drafts that cannot disagree with their control, one browser-safe definition of the floor/scope rules, a guarded mainModel pick, and a tab signature that ignores the volatile clocks. 290/290 tests, both typechecks clean, bundle reproducible, Paper matches run.json (25 nodes), reviewer APPROVE, verifier PASS on 52265 across three rounds.",
     "evidence": [
       "runs/19-overview-ux-followups/review.md",
       "runs/19-overview-ux-followups/verification.md",
@@ -617,14 +617,14 @@
     "reviewer": "run19-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   },
   "summary": "Five Run 18 follow-ups closed: a 409 now keeps the draft and offers the reloaded value inside the popover; a floor draft is clamped and rounded so the control and the label agree; validFloor, scopes and mainScopes live once in the browser-safe domain/policy.ts and both sides import them; mainModel picks are validated against the model list; and the tab signature projects the volatile clocks so a Refresh that returns the same facts no longer remounts the page.",
   "closeoutDraft": {
-    "receiptTemplate": "T-023 closed Done <date> by Erik approval after five Run 18 follow-ups: in-editor 409 conflict with the reloaded value, floor drafts that cannot disagree with their control, one browser-safe definition of the floor/scope rules, a guarded mainModel pick, and a tab signature that ignores the volatile clocks. 290/290 tests, both typechecks clean, bundle reproducible, Paper matches run.json (25 nodes), reviewer APPROVE, verifier PASS on 52265 across three rounds.",
+    "receiptTemplate": "T-023 closed Done <date> by Owner approval after five Run 18 follow-ups: in-editor 409 conflict with the reloaded value, floor drafts that cannot disagree with their control, one browser-safe definition of the floor/scope rules, a guarded mainModel pick, and a tab signature that ignores the volatile clocks. 290/290 tests, both typechecks clean, bundle reproducible, Paper matches run.json (25 nodes), reviewer APPROVE, verifier PASS on 52265 across three rounds.",
     "openBeforeDone": [
-      "Erik approval of the run",
+      "Owner approval of the run",
       "T1 card to Done and counts updated",
       "F-19-01 carried as a follow-up"
     ]

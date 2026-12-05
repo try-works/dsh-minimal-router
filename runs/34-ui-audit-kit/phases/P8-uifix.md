@@ -337,13 +337,13 @@ No copy changes, no behaviour changes, no `run.json`/Paper edits, no commit.
 
 ## 7 · Reproduction
 
-    export PATH="/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
+    export PATH="~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
     node node_modules/typescript/bin/tsc -p tsconfig.json
     node node_modules/typescript/bin/tsc -p tsconfig.test.json
     node --experimental-strip-types --test $(find packages scripts -type f -name "*.test.*" | sort)
     node scripts/build-client.mjs
     node runs/34-ui-audit-kit/phases/P8/capture.mjs --tabs --widths
-    PY=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3
+    PY=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/bin/python3
     $PY scripts/compose-compare.py docs/assets/runs/34-ui-audit-kit/ui/paper-overview-1440.jpg        runs/34-ui-audit-kit/phases/P8/overview-1440.png        docs/assets/runs/34-ui-audit-kit/ui/compare-overview-1440-p8.png        "PAPER · p-1B-0 · overview 1440" "LIVE P8 · build 7b76274b · 1440" 277
 
 Live computed-style probes: `/tmp/uifix-measure.mjs` (7 tabs x 1440/390 dump),

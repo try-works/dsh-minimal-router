@@ -33,7 +33,7 @@ The Router UI is functionally green (47/47 frontend tests, both typechecks clean
 | G | **Visual chrome + structure drift (includes P1s; type/column values now Geist 19/24 + 752)**: header/content edge, Refresh/gear/dot metrics, sentence type/leading, column width, Routing empty-state structure, Models overflow, 390 header, Engine canonical screen. | V-01..V-36, including P1 V-06–V-23 (esp. V-07, V-08, V-14, V-15, V-16, V-20) and V-27–V-36 | P1 |
 | H | **Typed boundary cleanup**: remove `unknown` casts in mount, replace untyped `router:*` CustomEvents and hidden refs with typed props/messages; dedupe dead branches. | F-03 (overview prop not initial*), F-05, F-06, F-24, F-28, F-29, F-35, F-09 | P1 |
 
-## Decision resolved (Erik, 2026-11-28)
+## Decision resolved (Owner, 2026-11-28)
 
 Canonical sentence/body type is **Geist 19/24** (letter-spacing -0.012em) and the Router content column is **752px**.
 This resolves the conflict between p-2-0 (nodes 2Y0-0/2XU-0) and docs/DSH-UI-CANONICAL.md/tokens TK-09 in favour of p-2-0.

@@ -24,7 +24,7 @@ row is treated as an override for an existing id and is silently ignored:
       config:
         serverName: paper
         transport: stdio
-        command: /Users/erik/DEV/dsh-local-router/scripts/paper-mcp-server.sh
+        command: ./scripts/paper-mcp-server.sh
         startupTimeoutMs: 30000
         toolCallTimeoutMs: 90000
 ```
@@ -41,7 +41,7 @@ only a bootstrap/diagnostic tool, never the workflow bridge.
 
 ## Apply and verify
 
-1. Paper Desktop must be running; `/Users/erik/.paper/bin/paper mcp` must answer
+1. Paper Desktop must be running; `~/.paper/bin/paper mcp` must answer
    `tools/list`.
 2. Reload/restart DSH after changing the profile; MCP entries are loaded at
    startup.

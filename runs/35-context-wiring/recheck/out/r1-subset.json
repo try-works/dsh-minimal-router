@@ -1,6 +1,6 @@
 {
   "source": {
-    "file": "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json",
+    "file": "~/.dsh/storages/dsh-local-router/settings-pages.json",
     "rev": 15,
     "subset": {
       "enabled": true,
@@ -267,7 +267,7 @@
       },
       {
         "id": "A9.source-untouched",
-        "expectation": "Erik's real file sha256 and mtime unchanged",
+        "expectation": "Owner's real file sha256 and mtime unchanged",
         "observed": {
           "hash": "9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199",
           "mtime": "2026-12-04T10:31:13.215Z"

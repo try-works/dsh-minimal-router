@@ -297,49 +297,49 @@
     {
       "id": "DEC-24-01",
       "decision": "Prune in our own plugin on tool/result, subagents only, at 20000/10000/4000 chars, with the shipped pruner as the floor for comparison.",
-      "rationale": "Erik, 2026-11-29: subagent-only scope is not expressible with the global shipped pruner, and the matrix needs our own handler. The hook is proven to exist.",
+      "rationale": "Owner, 2026-11-29: subagent-only scope is not expressible with the global shipped pruner, and the matrix needs our own handler. The hook is proven to exist.",
       "alternatives": [
         "configure the shipped pruner globally",
         "fork it",
         "tail-only truncation"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29"
     },
     {
       "id": "DEC-24-02",
       "decision": "Spawn-time compaction, not append-time pruning: the budget bounds the context a subagent inherits at spawn.",
-      "rationale": "Erik, 2026-11-29: 'the problem we were trying to solve is that subagents were spawned with 100k token context, which took several minutes for the omlx model to prefill. I am trying to reduce this prefill time on spawn.' Prefill cost is paid once per spawn and scales with the inherited prompt, so the lever is what the child is handed, not what it appends later.",
+      "rationale": "Owner, 2026-11-29: 'the problem we were trying to solve is that subagents were spawned with 100k token context, which took several minutes for the omlx model to prefill. I am trying to reduce this prefill time on spawn.' Prefill cost is paid once per spawn and scales with the inherited prompt, so the lever is what the child is handed, not what it appends later.",
       "alternatives": [
         "append-time tool-result pruning inside the running subagent",
         "both",
         "summarise the inherited context with a model call"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29"
     },
     {
       "id": "DEC-24-03",
-      "decision": "Reduction order at spawn: reference-only by default (Erik: '1 is good'), summarise-on-spawn as the opt-in for spawns that need history ('3 is fine as well'), head+tail only as the mechanical fallback. A summarisation call must use the main agent's remote model, never a local one.",
-      "rationale": "Erik, 2026-11-29. Local inference is the slow path we are trying to escape: a local summarisation call would spend the very prefill minutes the run exists to remove. Reference-only is the default because 33,185 of the ~100k inherited tokens is the shared system head, so the cheapest win is not carrying the tool output a child will mostly re-read.",
+      "decision": "Reduction order at spawn: reference-only by default (Owner: '1 is good'), summarise-on-spawn as the opt-in for spawns that need history ('3 is fine as well'), head+tail only as the mechanical fallback. A summarisation call must use the main agent's remote model, never a local one.",
+      "rationale": "Owner, 2026-11-29. Local inference is the slow path we are trying to escape: a local summarisation call would spend the very prefill minutes the run exists to remove. Reference-only is the default because 33,185 of the ~100k inherited tokens is the shared system head, so the cheapest win is not carrying the tool output a child will mostly re-read.",
       "alternatives": [
         "summarise with the routed model (may be local)",
         "head+tail only",
         "reference-only with no opt-in"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29",
       "consequence": "The summariser route is pinned to the policy's remote provider/model reference (run 23's R-23-02/R-23-04). If no remote model is resolvable, the spawn falls back to reference-only - it never summarises locally."
     },
     {
       "id": "DEC-24-04",
       "decision": "The reduction strategy is a single-valued mode on the policy - off | reference | summarise | headTail - with off meaning today's behaviour and only one active at a time.",
-      "rationale": "Erik, 2026-11-29: all three options are configurable on the Context page, and one must be active. They are alternatives for the same job: reference-only replaces history with pointers, summarise replaces it with a summary, headTail replaces it with its first and last parts. Running two would either double-count the budget or produce a summary of a truncated conversation. Erik added off on 2026-11-29: it keeps exactly what happens today, so installing the plugin changes nothing until someone chooses a strategy, and the measurement has a true baseline arm.",
+      "rationale": "Owner, 2026-11-29: all three options are configurable on the Context page, and one must be active. They are alternatives for the same job: reference-only replaces history with pointers, summarise replaces it with a summary, headTail replaces it with its first and last parts. Running two would either double-count the budget or produce a summary of a truncated conversation. Owner added off on 2026-11-29: it keeps exactly what happens today, so installing the plugin changes nothing until someone chooses a strategy, and the measurement has a true baseline arm.",
       "alternatives": [
         "allow a priority list of strategies",
         "allow summarise plus a head/tail budget on its output"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29",
       "notes": [
         "head+tail fields (headChars/tailChars) are only meaningful in headTail mode; thresholdChars applies to all three as the trigger",
@@ -351,24 +351,24 @@
     {
       "id": "DEC-24-05",
       "decision": "The measurement arms are the modes themselves: A off (today), B reference, C summarise, D headTail, same task and same spawn count.",
-      "rationale": "Erik, 2026-11-29: off exists so the baseline is a real setting rather than a code revert. Comparing modes in one build removes the risk that the comparison measures a different bundle.",
+      "rationale": "Owner, 2026-11-29: off exists so the baseline is a real setting rather than a code revert. Comparing modes in one build removes the risk that the comparison measures a different bundle.",
       "alternatives": [
         "compare against a previous commit",
         "measure only reference vs today"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29"
     },
     {
       "id": "DEC-24-06",
       "decision": "Tools reach a subagent through a gateway (option C): a small hot set declared natively plus tools.search / tools.describe / tools.call meta-tools, with the full catalogue carried only as a name-plus-one-line index. Skills stay progressive disclosure through the existing loader.",
-      "rationale": "Erik, 2026-11-29: 'maintain indexes of tool declarations and skills catalogue, give the subagents an overview and let them search for details they need.' The prompt cannot declare every tool in full and also stay small; the index is how both can be true. Erik chose option C for tools on 2026-11-29: the index-and-search idea applied uniformly, at the cost of round trips, rather than freezing a subset (A) or only shortening descriptions (B).",
+      "rationale": "Owner, 2026-11-29: 'maintain indexes of tool declarations and skills catalogue, give the subagents an overview and let them search for details they need.' The prompt cannot declare every tool in full and also stay small; the index is how both can be true. Owner chose option C for tools on 2026-11-29: the index-and-search idea applied uniformly, at the cost of round trips, rather than freezing a subset (A) or only shortening descriptions (B).",
       "alternatives": [
         "slimmer subagent preset (fixed subset, no round trip)",
         "compressed tool schemas (shorter descriptions, no examples)",
         "a tool gateway (search/describe/call meta-tools)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29",
       "constraints": [
         "A model can only invoke a tool whose schema is in the request, so tool 'search' needs a gateway: declared search/describe/call tools that resolve the rest. That costs a round trip per unfamiliar tool and loses native argument validation.",
@@ -382,7 +382,7 @@
     {
       "id": "DEC-24-07",
       "decision": "The tool-result pruner ships INSIDE the dsh-local-router plugin (a lib module wired in index.js), not as a separate cordis plugin.",
-      "rationale": "Erik's instruction: bundle it with the main plugin. One plugin also means one config surface and one lifecycle, and the pruner needs the same session/subagent context the host already tracks."
+      "rationale": "Owner's instruction: bundle it with the main plugin. One plugin also means one config surface and one lifecycle, and the pruner needs the same session/subagent context the host already tracks."
     },
     {
       "id": "DEC-24-08",
@@ -416,7 +416,7 @@
     },
     {
       "id": "DEC-24-14",
-      "decision": "The shipped mechanism is APPEND-TIME tool-result pruning inside the child session, not spawn-time compaction of the inherited prompt. R-24-02 (cut the inherited context at spawn) is therefore NOT met, and the run cannot reach Review until Erik either re-scopes it to what shipped or opens a run for spawn-time compaction.",
+      "decision": "The shipped mechanism is APPEND-TIME tool-result pruning inside the child session, not spawn-time compaction of the inherited prompt. R-24-02 (cut the inherited context at spawn) is therefore NOT met, and the run cannot reach Review until Owner either re-scopes it to what shipped or opens a run for spawn-time compaction.",
       "rationale": "run24-verifier proved it live: a subagent's first tool result was pruned at tools/post-execute (51,112 -> 14,039 chars, mode headTail) while the prompt it inherited at spawn was unchanged. Pruning tool results reduces growth during the run; it does not reduce the spawn cost the run was opened to fix."
     },
     {
@@ -449,7 +449,7 @@
       "status": "proposed",
       "decision": "Recommended default for the pruner: reference. Summarise stays available for setups with a REMOTE main model (it refuses local by design). headTail stays an option for prose/logs, not a default.",
       "rationale": "Comparing the arms on the only machine that can run them (local main model): all four completed the subagent task (v9), so the discriminator is cost and failure risk. reference cut per-step growth by 91% (v8) and was the fastest arm as a subagent (14 s vs 23 s off), because a pointer plus cheap re-fetch beats carrying 54k characters. Its zero-fidelity-by-design is honest: it never looks like content that is there. headTail saves less (35%) and is the only arm that silently keeps 40% of a body while dropping the middle - v7 measured 1 of 3 failures surviving versus 3 of 3 for off and summarise+index. summarise is the best arm on fidelity per token (12/12 identifiers, 3/3 gates) but it cannot run here: the summariser refuses a local provider, so the arm degrades to off.",
-      "awaiting": "Erik"
+      "awaiting": "Owner"
     },
     {
       "id": "DEC-24-21",
@@ -464,7 +464,7 @@
     {
       "id": "DEC-24-23",
       "status": "proposed",
-      "decision": "Erik is right that a LOCAL summariser can work - but only when the body is already in the model's prompt cache. The remote-only rule stays correct for the current eager point (tools/post-execute, where the body has never been seen, so summarising it locally pays a cold prefill of the whole body). It should be relaxed for a LAZY path that summarises after the body has been prefilled, where the same local model answers in ~1 s with 99% of the prompt cached.",
+      "decision": "Owner is right that a LOCAL summariser can work - but only when the body is already in the model's prompt cache. The remote-only rule stays correct for the current eager point (tools/post-execute, where the body has never been seen, so summarising it locally pays a cold prefill of the whole body). It should be relaxed for a LAZY path that summarises after the body has been prefilled, where the same local model answers in ~1 s with 99% of the prompt cached.",
       "rationale": "Measured: cold 3,736 ms / 0 cached vs warm 1,043 ms / 6,971 of 7,009 cached on the same body. The gap grows with body size because prefill scales with tokens and decode does not, so at 54k chars (about 13k tokens) cold is ~7 s and warm stays ~1 s."
     },
     {
@@ -488,7 +488,7 @@
       "status": "proposed",
       "decision": "Build context management as three levers in this order: (1) a per-role tool subset at spawn, (2) append-time pruning with reference as the default mode, (3) a lazy local summary at pre-step for bodies that must keep fidelity. Keep DSH's own compaction as-is and surface it. Do not build spawn-time history compaction.",
       "rationale": "Order follows measured value: the tool subset is the largest fixed saving (-61% of a child's first prompt, 4.2k tokens, paid on every spawn); reference pruning is the largest running saving (-44% prompt, -40% uncached, correctness unchanged across nine sessions); the lazy summary is the only lever that costs a model call and the only one that preserves fidelity, at 0.6 s warm per pruned result. Spawn history compaction has nothing to act on (DEC-24-26).",
-      "awaiting": "Erik"
+      "awaiting": "Owner"
     },
     {
       "id": "DEC-24-31",
@@ -506,9 +506,9 @@
   "analysis": [
     "Measured on 2026-11-29: four subagents carried prompts of 102,869 / 109,596 / 123,732 / 131,606 tokens, of which exactly 33,185 was the shared head (system prompt plus tool declarations). The rest is content a child carries into its first request.",
     "oMLX prefill throughput is roughly 300-400 tok/s on this machine, so 100k tokens costs minutes before the first generated token; the earlier context experiments measured 3,753 -> 1,276 tok/s as prompts grow, so the cost is superlinear at the top end.",
-    "The approved Context page copy (Erik, 2026-11-29): 'Compact sessions above this size before spawning subagent.' with a COMPACTION HISTORY card counting 'contexts pruned for new subagents'.",
+    "The approved Context page copy (Owner, 2026-11-29): 'Compact sessions above this size before spawning subagent.' with a COMPACTION HISTORY card counting 'contexts pruned for new subagents'.",
     "The 33,185-token head is NOT inherited conversation history: it is the same for four different subagents, so it is the child's system prompt - base instructions plus the full tool catalogue, the skills catalogue, and the per-agent memory/context blocks. Compaction modes cannot touch it; only a different subagent composition can.",
-    "Erik's question 2026-11-29: 'do we have to give the subagent the full 33k head?' The answer is no in principle - the levers are the subagent preset's tool set, whether the skills catalogue is injected, and which memory blocks are included - but none of it is measured yet, so the decomposition is R-24-07's first job.",
+    "Owner's question 2026-11-29: 'do we have to give the subagent the full 33k head?' The answer is no in principle - the levers are the subagent preset's tool set, whether the skills catalogue is injected, and which memory blocks are included - but none of it is measured yet, so the decomposition is R-24-07's first job.",
     "Tool schemas are the part of the head that cannot simply be indexed: the function-calling protocol requires the schema to be present to invoke the tool, so an 'index of tools' implies a gateway tool that resolves a name to a schema and calls it. That is a different trade (latency and validation) from the skills case, where the loader already exists.",
     "Skills are the easy half: the catalogue is name plus description and skill(name) returns the body, so the reduction is trimming the catalogue to collections and loading members on demand.",
     "Measured 2026-11-29 15:33-15:38: three long-lived sessions with prompts of 125,751 / 129,961 / 140,559 tokens reused 119,956 / 122,880 / 139,264 of their prefixes and re-prefilled only 5,795 / 7,081 / 3,111 suffix tokens. Prefix reuse is therefore working at 96-99% for a session that keeps its history; the minutes-long prefill is the FIRST request of a spawn, when nothing is stored yet. This sharpens R-24-04: the number to measure is first-token latency on a spawn's first request, not the steady-state turn cost.",
@@ -534,8 +534,8 @@
     "SUMMARISE PRESERVES ALL OF THEM. One summarise pass over the full 96,916-token payload (finish=stop, 85.2 s wall, 1,094-char summary) kept 12 of 12 identifiers in the summary, and extracting from that summary (423 prompt tokens) returned all 12 correctly. That is a 229x prompt reduction (96,916 -> 423) with no identifier loss.",
     "COST SHAPE OF SUMMARISE: it pays one full prefill (~58 s at 96,916 tokens) plus ~27 s of generation, then every later turn costs ~423 tokens instead of ~96,900. It breaks even on the second use; for a result cited once, reference mode (path + line) is cheaper than summarising.",
     "BASELINE ARM IS UNRELIABLE AT THIS SIZE: the full-payload arm hit finish=length at max_tokens 2,400 (all budget spent on reasoning_content) and produced no content, so 'what would the model have answered from 97k' is unmeasured. Two attempts at 1,600 and 2,400 both failed this way; a baseline needs either a much larger budget or a smaller payload. Recorded rather than papered over.",
-    "IMPLICATION FOR THE MODE SET: the order in docs/CONTEXT-BUDGET.md puts head/tail before summarise. This measurement says that for large identifier-bearing results the safe default is reference (no copy) or summarise (identifier-preserving instruction), and head/tail should be reserved for prose where the head and the tail are the informative parts. That is a recommendation for Erik, not a decision I can make alone.",
-    "RE-RUN WITHOUT A COMPLETION CAP 2026-11-30 (Erik: the reasoning budget should never have been set - my earlier arms passed max_tokens 1600/2400, which capped reasoning_content as well as content and truncated every answer). Passing no max_tokens at all, same payload and question:",
+    "IMPLICATION FOR THE MODE SET: the order in docs/CONTEXT-BUDGET.md puts head/tail before summarise. This measurement says that for large identifier-bearing results the safe default is reference (no copy) or summarise (identifier-preserving instruction), and head/tail should be reserved for prose where the head and the tail are the informative parts. That is a recommendation for Owner, not a decision I can make alone.",
+    "RE-RUN WITHOUT A COMPLETION CAP 2026-11-30 (Owner: the reasoning budget should never have been set - my earlier arms passed max_tokens 1600/2400, which capped reasoning_content as well as content and truncated every answer). Passing no max_tokens at all, same payload and question:",
     "SUMMARISE IS CLEAN AND FAST UNCAPPED: 96,916 prompt tokens -> 545 completion tokens (175 reasoning), finish=stop, 33.6 s wall, and the 1,094-char summary contains all 12 identifiers; extracting from that summary (423 prompt tokens -> 94 completion, 6.2 s) returned all 12 correctly. Same 229x prompt reduction as before, now without any truncation.",
     "HEAD/TAIL STILL LOSES EVERYTHING: 6,150 prompt tokens -> 262 completion, finish=stop, answer NONE, 0 of 12. Uncapping did not rescue the arm - the identifiers were simply not in the kept text (24,026 of 382,497 chars, all keys in the trimmed middle).",
     "DIRECT READ AT ~97k EXCEEDS THE MEASUREMENT WINDOW: even uncapped, the full-payload arm ran 300 s (my own safety abort) with no usage returned, so I cannot say whether it would have finished. What is measured is prefill at 96.9k = 56.97 s in the earlier arm; the remaining >4 minutes was generation/reasoning. A single-read arm at this size is not usable inside a 5-minute turn budget regardless of the cap.",
@@ -657,7 +657,7 @@
       "id": "E-24-16",
       "kind": "design",
       "by": "lead",
-      "value": "Paper p-18-0 board YB1-0: the compaction flow drawn as a graph with two agent bands (main agent on remote deepseek-flash, subagent on local qwen flash), twelve nodes and explicit arrows. Path: Main agent -> E1 session/fork -> spawn arrow crossing into the subagent band (label: host plugin cuts the inherited prefix and records the cut) -> E2 tool result arrives -> E2 prune by host code (reference/head+tail + spill) -> E3 append (warms the next request) -> E4 budget check -> yes: child's own local model summarises (1.0 s, 6,971/7,009 cached) -> surfaceOp replace -> continue; no: straight to continue. E5 parent compaction (its own remote model) sits on the main band; E6 recursion is a note. Blue nodes are host code with no model, red nodes are the two places a model answers. Erik's sketch is kept as board Y8K-0."
+      "value": "Paper p-18-0 board YB1-0: the compaction flow drawn as a graph with two agent bands (main agent on remote deepseek-flash, subagent on local qwen flash), twelve nodes and explicit arrows. Path: Main agent -> E1 session/fork -> spawn arrow crossing into the subagent band (label: host plugin cuts the inherited prefix and records the cut) -> E2 tool result arrives -> E2 prune by host code (reference/head+tail + spill) -> E3 append (warms the next request) -> E4 budget check -> yes: child's own local model summarises (1.0 s, 6,971/7,009 cached) -> surfaceOp replace -> continue; no: straight to continue. E5 parent compaction (its own remote model) sits on the main band; E6 recursion is a note. Blue nodes are host code with no model, red nodes are the two places a model answers. Owner's sketch is kept as board Y8K-0."
     },
     {
       "id": "E-24-18",
@@ -743,7 +743,7 @@
       "id": "F-24-03",
       "severity": "high",
       "status": "open",
-      "text": "Spawn-time compaction is not implemented: the child's inherited prompt is untouched. Needs Erik's decision - re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction."
+      "text": "Spawn-time compaction is not implemented: the child's inherited prompt is untouched. Needs Owner's decision - re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction."
     },
     {
       "id": "F-24-04",
@@ -773,7 +773,7 @@
       "id": "F-24-08",
       "severity": "high",
       "status": "closed",
-      "text": "While cleaning superseded boards I deleted every page child except the one I meant to keep, which included Erik's hand-drawn sketch (Main agent / Subagent / Remote deepseek flash / local qwen flash / the request text). Restored it as board Y8K-0 with the same texts, blocks and layout. Lesson: never delete page children by complement of a keep-list; delete only ids I created and can name."
+      "text": "While cleaning superseded boards I deleted every page child except the one I meant to keep, which included Owner's hand-drawn sketch (Main agent / Subagent / Remote deepseek flash / local qwen flash / the request text). Restored it as board Y8K-0 with the same texts, blocks and layout. Lesson: never delete page children by complement of a keep-list; delete only ids I created and can name."
     },
     {
       "id": "F-24-09",
@@ -796,9 +796,9 @@
     }
   ],
   "notes": [
-    "Starts with the instrument, per Erik: no cap ships on intuition. The measurement needs an idle oMLX."
+    "Starts with the instrument, per Owner: no cap ships on intuition. The measurement needs an idle oMLX."
   ],
-  "nextAction": "Blocked on Erik's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction",
+  "nextAction": "Blocked on Owner's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-Z-0",
     "card": "U41-0"

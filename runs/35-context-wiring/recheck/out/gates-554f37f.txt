@@ -1,5 +1,5 @@
 Second-pass gates - 554f37f - 2026-12-04 23:27 +0800
-node v24.21.0 (/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
+node v24.21.0 (~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
 HEAD = 554f37f (DEC-35-07 subtractive subset); git status clean except runs/35-context-wiring/recheck*.
 
 $ node node_modules/typescript/bin/tsc -p tsconfig.json

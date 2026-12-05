@@ -82,7 +82,7 @@ F1 (panel as sibling, 0 `aria-controls`/`role=tabpanel`) is resolved in e2bc03b.
 
 ## Post-Done repair (2026-11-29, commit 3a927c1)
 
-Erik found a visual regression in the live UI after the run was approved. Neither the lead verification nor this review inspected the rendered sentence/tabbar against p-2-0; both checked element presence and attributes only.
+Owner found a visual regression in the live UI after the run was approved. Neither the lead verification nor this review inspected the rendered sentence/tabbar against p-2-0; both checked element presence and attributes only.
 
 What broke and the fix:
 
@@ -92,4 +92,4 @@ What broke and the fix:
 
 Evidence: docs/assets/runs/15-ui-sdk-primitives/post-fix/.
 
-Process gap: the workflow requires a visual review of the running app at 1440 and 390 against the approved Paper design; this run substituted DOM assertions for that review. Run reopened in Review pending Erik re-approval.
+Process gap: the workflow requires a visual review of the running app at 1440 and 390 against the approved Paper design; this run substituted DOM assertions for that review. Run reopened in Review pending Owner re-approval.

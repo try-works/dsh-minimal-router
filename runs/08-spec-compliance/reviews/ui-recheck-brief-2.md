@@ -1,6 +1,6 @@
 # Run 08 final UI re-check (post-approval delta)
 
-Repo: /Users/erik/DEV/dsh-local-router. You are independent; you did not write this code.
+Repo: .. You are independent; you did not write this code.
 Previous independent review APPROVED at commit 49f394d. Audit the delta 49f394d..HEAD (4010e5f).
 
 ## Delta since APPROVE
@@ -13,7 +13,7 @@ Previous independent review APPROVED at commit 49f394d. Audit the delta 49f394d.
 
 ## Verify
 - git diff 49f394d..HEAD -- packages/ui/src packages/plugin/lib packages/plugin/client
-- NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node ; cd /Users/erik/DEV/dsh-local-router ; "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))") ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json
+- NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node ; cd . ; "$NODE" --experimental-strip-types --test $(node -e "const p=require('./package.json'); console.log(p.scripts.test.replace(/^node --experimental-strip-types --test /,''))") ; "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json
 - Inspect only these captures with read_image: docs/assets/runs/08-spec-compliance/ui/post-review/overview-no-header-1440.png, overview-popover-overlay-1440.png, floor-slider-popover-1440.png, subagent-scope-options-1440.png, routing-empty-state-1440.png, activity-empty-state-1440.png, activity-persisted-history-1440.png, models-capabilities-1440.png.
 
 ## Output

@@ -124,7 +124,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-1440.png"
     },
     "Activity-1440": {
       "snap": {
@@ -244,7 +244,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-1440.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-1440.png"
     },
     "Routing-390": {
       "snap": {
@@ -364,7 +364,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-390.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/empty-routing-390.png"
     },
     "Activity-390": {
       "snap": {
@@ -484,7 +484,7 @@
         },
         "clipped": []
       },
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-390.png"
+      "file": "./docs/assets/runs/29-states-spacing-hygiene/verify/empty-activity-390.png"
     }
   },
   "checks": {

@@ -1,6 +1,6 @@
 # Subagent context budget — the 12k rule, how to shrink a result, and the measurement first
 
-Decided 2026-11-29 by Erik. Status: **specified, not implemented**. The measurement
+Decided 2026-11-29 by Owner. Status: **specified, not implemented**. The measurement
 is a future run (T-029) because oMLX is busy; nothing here is measured yet.
 
 ## The budget
@@ -54,7 +54,7 @@ plugin" because a plugin cannot edit harness code. That was wrong in the part th
 mattered: we do not need to edit the harness — we register on `tool/result` like the
 shipped pruner does.
 
-## Decided 2026-11-29 (Erik)
+## Decided 2026-11-29 (Owner)
 
 - **Numbers:** `thresholdChars: 20000`, `headChars: 10000`, `tailChars: 4000`
   (~5k tokens threshold, 2.5k head, 1k tail at ~4 chars/token).
@@ -79,7 +79,7 @@ the stored KV prefix and forces a full re-prefill — the exact pattern observed
 - retroactive trimming: a deliberate compaction event, paid for once, and it should
   be recorded as such.
 
-## The Context page and where the settings live (decided 2026-11-29, Erik)
+## The Context page and where the settings live (decided 2026-11-29, Owner)
 
 The pruning settings are **user-configurable in the Router UI**, exposed on a new
 **Context** page, and the numbers above (20000/10000/4000 chars) are its defaults.

@@ -52,4 +52,4 @@ The main `tsconfig.json` (what the brief asks for) is clean; these are test-only
 
 ## Bottom line
 
-**APPROVE** for the delta. Do not re-approve on the strength of this pass alone — Erik's explicit approval still gates T1 Done/closeout per the workflow.
+**APPROVE** for the delta. Do not re-approve on the strength of this pass alone — Owner's explicit approval still gates T1 Done/closeout per the workflow.

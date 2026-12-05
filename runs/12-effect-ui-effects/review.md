@@ -58,7 +58,7 @@ Vendor naming table prefers `Succeeded`/`Failed` + definition (`SucceededSavePol
 
 ## Verdict
 
-**APPROVE.** All three requirements pass at c1394f2; the two repairs that matter (testable mapping + 409 recovery + pending guard) are correctly implemented and tested; the Scene claim is narrowed honestly. Nothing blocks Erik approval. Remaining items are LOW and folded into the follow-up card.
+**APPROVE.** All three requirements pass at c1394f2; the two repairs that matter (testable mapping + 409 recovery + pending guard) are correctly implemented and tested; the Scene claim is narrowed honestly. Nothing blocks Owner approval. Remaining items are LOW and folded into the follow-up card.
 
 ---
 

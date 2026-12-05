@@ -31,6 +31,6 @@
   "cleanup": {
     "removed": true
   },
-  "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/engine-disabled-chip-1440.png",
+  "screenshot": "./docs/assets/runs/28-design-tokens-scale/verify/engine-disabled-chip-1440.png",
   "at": "2026-11-29T19:06:57.055Z"
 }

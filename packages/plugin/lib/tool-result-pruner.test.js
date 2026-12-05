@@ -175,7 +175,7 @@ test("summarise appends a deterministic identifier index when preserve is provid
   assert.ok(out.body.includes("Identifiers preserved: ID-1000 ID-1137 ID-1274"), "appends the deterministic index")
 })
 
-// Window-relative budget (Erik 2026-11-30): a fixed 20,000-char trigger is most of
+// Window-relative budget (Owner 2026-11-30): a fixed 20,000-char trigger is most of
 // an 8,192-token window, so the trigger has to follow the window.
 test("an 8192-token window derives an 8192-char trigger with 5:2 head/tail", () => {
   const budget = resolveBudget({ contextWindow: 8192 })

@@ -25,7 +25,7 @@
   "dataDir": "/tmp/verify-web-52390",
   "logPath": "/tmp/verify-web-52390/dsh.log",
   "shots": [
-    "/Users/erik/DEV/dsh-local-router/runs/24-tool-result-pruning/evidence/web/router-1440.png",
-    "/Users/erik/DEV/dsh-local-router/runs/24-tool-result-pruning/evidence/web/router-390.png"
+    "./runs/24-tool-result-pruning/evidence/web/router-1440.png",
+    "./runs/24-tool-result-pruning/evidence/web/router-390.png"
   ]
 }

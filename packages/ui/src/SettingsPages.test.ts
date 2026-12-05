@@ -240,7 +240,7 @@ test("settings rows: eyebrow and note text use the canonical meta role", () => {
 })
 // DEC-25-11: the L1 floor is owned by the Overview policy, so it is shown
 // read-only on Roles and is not part of the editable row set.
-// Erik (2026-12-03, supersedes the read-only half of DEC-25-13): L1 and the
+// Owner (2026-12-03, supersedes the read-only half of DEC-25-13): L1 and the
 // Advisor are ordinary editable blocks - model, fallbacks and floor. Only their
 // on/off is fixed: no switch exists, and a dispatched toggle is refused.
 test("roles rows: the L1 and Advisor floors are editable", async () => {
@@ -396,7 +396,7 @@ test("save: a second RequestedSave while saving dispatches nothing and a clean p
     s.expectNone()
   })))
 })
-// Erik (2026-12-03): L1 and the Advisor are user configurable; only their
+// Owner (2026-12-03): L1 and the Advisor are user configurable; only their
 // enabled flag is fixed, so neither can be switched off. L2 stays always on, and
 // only L3 carries an on/off switch (DEC-25-15).
 test("roles rows: L1 and the Advisor are editable and cannot be switched off", async () => {
@@ -567,7 +567,7 @@ test("switches: L1, L2 and the Advisor have none, and their enabled messages are
   })))
 })
 
-// Erik (2026-12-03) live bug: 'cannot save on Context or Roles'. An older host
+// Owner (2026-12-03) live bug: 'cannot save on Context or Roles'. An older host
 // served the Advisor as enabled:false; the page had no switch for it and the
 // validator blocked every save. The page repairs the served document on mount.
 test("page: an always-on role served as off is repaired so Save is never blocked", async () => {

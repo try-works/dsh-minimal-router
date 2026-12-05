@@ -9,8 +9,8 @@
 
 | Piece | Value |
 |---|---|
-| Repo | `/Users/erik/DEV/dsh-local-router`, HEAD `d225111` + uncommitted run.json/paper-snapshot.json (S3→S4 update) |
-| Node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| Repo | `.`, HEAD `d225111` + uncommitted run.json/paper-snapshot.json (S3→S4 update) |
+| Node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | `DSH_ROUTER_DATA_DIR=/tmp/router-r18-verify2`, `--profile router-test --no-open --port 52262`, `OMLX_*` unset (no OMLX variables exist in this environment) |
 | DSH token file | printed by the CLI at start: `http://127.0.0.1:52262/?token=q8BNBU…` |
 | DevTools server | already running on `127.0.0.1:4774` (`--dispatch`), `curl` → 200; not restarted |

@@ -31,7 +31,7 @@
     },
     {
       "node": "1AE2-0",
-      "text": "Run 34 measured the Context page and found it half-wired: the pruner reads four numbers (trimAbove, keepHead, keepTail, spill) and ignores the page's own on/off switch, mode and trigger; the tool-subset block and the lazy-summary block are persisted but never consumed by the host. In Erik's install the page shows ON and reference while the pruner actually runs mode 'off', because config.prune.mode pins it off. This run closes that gap: a control that does nothing is worse than no control."
+      "text": "Run 34 measured the Context page and found it half-wired: the pruner reads four numbers (trimAbove, keepHead, keepTail, spill) and ignores the page's own on/off switch, mode and trigger; the tool-subset block and the lazy-summary block are persisted but never consumed by the host. In Owner's install the page shows ON and reference while the pruner actually runs mode 'off', because config.prune.mode pins it off. This run closes that gap: a control that does nothing is worse than no control."
     },
     {
       "node": "1AE4-0",
@@ -83,7 +83,7 @@
     },
     {
       "node": "1B09-0",
-      "text": "R-35-01, R-35-02, R-35-03, R-35-04 and acceptance 1–6 in run.json; DEC-35-01 recorded, while DEC-35-02 and DEC-35-03 are PROVISIONAL — Erik has not confirmed them."
+      "text": "R-35-01, R-35-02, R-35-03, R-35-04 and acceptance 1–6 in run.json; DEC-35-01 recorded, while DEC-35-02 and DEC-35-03 are PROVISIONAL — Owner has not confirmed them."
     },
     {
       "node": "1B0B-0",
@@ -179,7 +179,7 @@
     },
     {
       "node": "1B19-0",
-      "text": "v35-verify is independent and still running against commit db42e1c: settings-store.test.js, summariser.test.js and index.test.js are the evidence it re-runs; the live UI check is waived on R7c until Erik restarts DSH, so S6 cannot close on this page."
+      "text": "v35-verify is independent and still running against commit db42e1c: settings-store.test.js, summariser.test.js and index.test.js are the evidence it re-runs; the live UI check is waived on R7c until Owner restarts DSH, so S6 cannot close on this page."
     },
     {
       "node": "1B1B-0",
@@ -195,7 +195,7 @@
     },
     {
       "node": "1B1F-0",
-      "text": "R6b-35 verdict pending, run.json reviewer null, Erik approval not given, and DEC-35-02 plus DEC-35-03 are PROVISIONAL; the run stays at Review and T1 card 1AED-0 stays out of Done."
+      "text": "R6b-35 verdict pending, run.json reviewer null, Owner approval not given, and DEC-35-02 plus DEC-35-03 are PROVISIONAL; the run stays at Review and T1 card 1AED-0 stays out of Done."
     },
     {
       "node": "1ASB-0",
@@ -243,7 +243,7 @@
     },
     {
       "node": "1ASN-0",
-      "text": "Each with a red test first, DevTools plus live verification, both typechecks and the full suite green, records synced (run.json, this page, T1 card), left at Review for Erik's approval."
+      "text": "Each with a red test first, DevTools plus live verification, both typechecks and the full suite green, records synced (run.json, this page, T1 card), left at Review for Owner's approval."
     },
     {
       "node": "1ASP-0",
@@ -303,11 +303,11 @@
     },
     {
       "node": "1AT5-0",
-      "text": "DEC-35-02 · PROVISIONAL — Erik has not confirmed · R-35-02 scoped to what DSH can enforce: agent.ctx.tools.restrict(&#123;allow&#125;) on agent/created, the page states the limitation (inherited global tools only, scoped tools stay visible, run_code cannot be named), and the stored list is corrected to real DSH ids."
+      "text": "DEC-35-02 · PROVISIONAL — Owner has not confirmed · R-35-02 scoped to what DSH can enforce: agent.ctx.tools.restrict(&#123;allow&#125;) on agent/created, the page states the limitation (inherited global tools only, scoped tools stay visible, run_code cannot be named), and the stored list is corrected to real DSH ids."
     },
     {
       "node": "1AT6-0",
-      "text": "DEC-35-03 · PROVISIONAL — Erik has not confirmed · R-35-03 built as an inline plugin summariser over plugin-pruned results, option a, with the page relabelled to say exactly that; option b was deleting the block as unsupported by DSH."
+      "text": "DEC-35-03 · PROVISIONAL — Owner has not confirmed · R-35-03 built as an inline plugin summariser over plugin-pruned results, option a, with the page relabelled to say exactly that; option b was deleting the block as unsupported by DSH."
     },
     {
       "node": "1AT8-0",
@@ -739,11 +739,11 @@
     },
     {
       "node": "1AXY-0",
-      "text": "Erik"
+      "text": "Owner"
     },
     {
       "node": "1AXZ-0",
-      "text": "approval NOT GIVEN. A reviewer APPROVE is not Erik approval: the run stays at Review until he says so."
+      "text": "approval NOT GIVEN. A reviewer APPROVE is not Owner approval: the run stays at Review until he says so."
     },
     {
       "node": "1AY1-0",
@@ -751,7 +751,7 @@
     },
     {
       "node": "1AY2-0",
-      "text": "the two provisional decisions DEC-35-02 and DEC-35-03 are the lead's recommendation, not Erik's confirmation; Gap 1 (served effective block) and Gap 2 (stored tool-id migration) are open; the live UI check is waived on R7c."
+      "text": "the two provisional decisions DEC-35-02 and DEC-35-03 are the lead's recommendation, not Owner's confirmation; Gap 1 (served effective block) and Gap 2 (stored tool-id migration) are open; the live UI check is waived on R7c."
     },
     {
       "node": "1AY4-0",
@@ -911,7 +911,7 @@
     },
     {
       "node": "1AZU-0",
-      "text": "the verifier authored no slice; the reviewer of the lead's own work is v35-verify, and Erik approves the outcome."
+      "text": "the verifier authored no slice; the reviewer of the lead's own work is v35-verify, and Owner approves the outcome."
     },
     {
       "node": "1AZW-0",

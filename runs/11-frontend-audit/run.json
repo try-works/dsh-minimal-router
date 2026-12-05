@@ -117,7 +117,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval + DEC-11-01 recorded",
+          "text": "Owner approval + DEC-11-01 recorded",
           "status": "done"
         }
       ]
@@ -373,8 +373,8 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-28 from Erik's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual.",
-    "Reviewer APPROVE at 0c13470 (REV-11-03). Four non-blocking residuals recorded in review.md \u00a78.3; canonical type/column decision still needs Erik."
+    "Scaffolded 2026-11-28 from Owner's request: subagent-led frontend audit (Effect UI, UI SDK, tokens, design system), code + visual.",
+    "Reviewer APPROVE at 0c13470 (REV-11-03). Four non-blocking residuals recorded in review.md \u00a78.3; canonical type/column decision still needs Owner."
   ],
   "updated": "2026-11-28T09:40:03.815840+00:00",
   "analysis": "R1a: frontend surface = packages/ui/src/{Overview,EvidencePages}.ts, packages/plugin/client/{index,RouterPage,mount,keys}.ts, styles inline in components + ScopeStyle; UI SDK bridged via Html.customElement (ScopeSelect/ModelSelect, select import in client entry); tests = Overview.scene.test, Overview.test (Story), EvidencePages.scene.test/.test, mount.test, keys.test. Tokens live on Paper p-4-0; components mostly hardcode hex/rem values. Canonical screens p-2-0 D1\u2013D5; run 05/08 captures exist for comparison.",
@@ -411,21 +411,21 @@
     "reviewer": "run11-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28"
   },
   "decisions": [
     {
       "id": "DEC-11-01",
       "decision": "Canonical typeface is Geist and Router content column is 752px (sentence Geist 19/24, -0.012em).",
-      "by": "Erik",
+      "by": "Owner",
       "at": "2026-11-28",
       "impact": "Resolves p-2-0 vs DSH-UI-CANONICAL conflict; docs updated; token/visual repairs unblocked; p-2-0/p-4-0 token pages to be aligned in repairs."
     }
   ],
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "commits": [
       "9510238",
@@ -433,6 +433,6 @@
       "0c13470",
       "4989254"
     ],
-    "receipt": "T-016 closed Done 2026-11-28 by Erik approval. Audit deliverable: 101 findings (2 P0), 4 reports + FINDINGS.md, 28 captures, reviewer APPROVE REV-11-03; decision DEC-11-01 recorded."
+    "receipt": "T-016 closed Done 2026-11-28 by Owner approval. Audit deliverable: 101 findings (2 P0), 4 reports + FINDINGS.md, 28 captures, reviewer APPROVE REV-11-03; decision DEC-11-01 recorded."
   }
 }

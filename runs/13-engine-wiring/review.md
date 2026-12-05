@@ -36,4 +36,4 @@ Verdict: **APPROVE**
 
 ## Sign-off
 
-APPROVE. All review findings are resolved or explicitly accepted. Erik approval remains a separate gate (run.json `userApproval: pending`).
+APPROVE. All review findings are resolved or explicitly accepted. Owner approval remains a separate gate (run.json `userApproval: pending`).

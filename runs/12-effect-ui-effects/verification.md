@@ -22,8 +22,8 @@ The intermediate red state was real: `model.pending` was set on every write and 
 ## Step 1 — suite + both typechecks
 
 ```sh
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
-cd /Users/erik/DEV/dsh-local-router
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+cd .
 "$NODE" --experimental-strip-types --test <27 files from package.json scripts.test>
 "$NODE" node_modules/typescript/bin/tsc -p tsconfig.json
 "$NODE" node_modules/typescript/bin/tsc -p tsconfig.test.json

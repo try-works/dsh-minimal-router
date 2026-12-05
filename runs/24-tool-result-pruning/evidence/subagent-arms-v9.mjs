@@ -1,7 +1,7 @@
 // Run 24 — arms as REAL DSH subagents (v9).
 //
 // v6/v7/v8 measured the pruner's effect on text and on a simulated conversation.
-// This asks the question Erik actually cares about: with a given prune mode, can a
+// This asks the question Owner actually cares about: with a given prune mode, can a
 // spawned subagent still DO the task it was given?
 //
 // For each arm: boot dsh headless on router-verify (profile layer already carries

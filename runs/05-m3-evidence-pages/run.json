@@ -843,7 +843,7 @@
         "REV-02"
       ],
       "status": "partial",
-      "note": "Redesigned per Erik comment c-ll5jol: health top, adapter full width, Save/Reset removed."
+      "note": "Redesigned per Owner comment c-ll5jol: health top, adapter full width, Save/Reset removed."
     }
   ],
   "analysis": {
@@ -1021,7 +1021,7 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done"
         },
         {
@@ -1030,8 +1030,8 @@
           "status": "done"
         },
         {
-          "id": "S7-Erik",
-          "text": "Erik approval recorded",
+          "id": "S7-Owner",
+          "text": "Owner approval recorded",
           "status": "done",
           "evidence": [
             "session approval 2026-11-28"
@@ -1293,9 +1293,9 @@
     "reviewerDate": "2026-11-28",
     "reviewerCommit": "13e524b",
     "userApprovalDate": "2026-11-28",
-    "userApprovalBy": "Erik",
+    "userApprovalBy": "Owner",
     "approvedAt": "2026-11-28",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "verification": {
     "subagent": "run5-ui-reviewer",
@@ -1317,9 +1317,9 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
-    "summary": "Run 05 approved by Erik. Evidence pages (Models, Routing, Activity, Engine) shipped behind the plugin UI; routing moved to per-session auto-routing in the composer; global toggle removed; run left in Review and closed on explicit Erik approval.",
+    "summary": "Run 05 approved by Owner. Evidence pages (Models, Routing, Activity, Engine) shipped behind the plugin UI; routing moved to per-session auto-routing in the composer; global toggle removed; run left in Review and closed on explicit Owner approval.",
     "artifacts": [
       "docs/assets/runs/05-m3-evidence-pages/ui-v2",
       "runs/05-m3-evidence-pages/run.json"
@@ -1361,14 +1361,14 @@
     ],
     "followUp": "Run 06 06-engine-provider (p-H-0)",
     "receipt": {
-      "by": "Erik",
+      "by": "Owner",
       "at": "2026-11-28",
       "channel": "DSH session approval (explicit)",
       "scope": "Run 05 05-m3-evidence-pages"
     },
     "canonicalSync": {
       "status": "proposed",
-      "note": "p-3-0 architecture rows and p-G-0 state machines (SM3 routing/evidence; new per-session routing gate) are Erik-owned canonical pages; the deltas are recorded on R8 closeout (LAM-0) for Erik to apply. No canonical node was modified.",
+      "note": "p-3-0 architecture rows and p-G-0 state machines (SM3 routing/evidence; new per-session routing gate) are Owner-owned canonical pages; the deltas are recorded on R8 closeout (LAM-0) for Owner to apply. No canonical node was modified.",
       "boards": [
         "p-3-0",
         "p-G-0"
@@ -1378,29 +1378,29 @@
   },
   "evidence": [],
   "notes": [
-    "Run 05 started after Erik approved draft requirements.",
+    "Run 05 started after Owner approved draft requirements.",
     "S2A analysis required before R1b/implementation.",
     "Evidence routes mounted at /api/router/{health,models,routing,activity}; exact route auth limitation recorded.",
     "UI design gate caught 13 issues; premature UI code reverted to /tmp spike; no implementation until design APPROVE.",
     "INC-05-01: canonical p-2-0 contaminated by design subagent; UI code reverted; restore required.",
-    "Erik waived canonical restore; canonical frozen; run-page designs become implementation source.",
+    "Owner waived canonical restore; canonical frozen; run-page designs become implementation source.",
     "Routing v3 redefined from S3: current decision + gate table + escapes + ceiling + limits + provenance. Pending UI review.",
     "Models merged into Engine (fourth tab) 2026-11-27; R-05-05 merged into R-05-01.",
     "Models stays separate (local+remote) and Engine is local-only; merged experiment superseded.",
-    "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Erik approval still separate.",
+    "UI design APPROVE (repair 3) at run-page boards; implementation allowed, Owner approval still separate.",
     "UI implementation 4b04097 (180/180); deviations recorded; S4 evidence/live review pending.",
     "Live UI review REVISE; Models metrics/Refresh/Engine footer/390/Routing-Activity captures outstanding.",
     "Live UI visual review APPROVE (run5-ui-visual); two non-blocking copy/footer items recorded.",
     "Independent code review REV-01 REVISE: B1/B2 verification completeness; repairs recorded; S6 still open.",
     "route-mapper fix e6b84fc recorded; desktop profile re-enable + live re-test pending.",
     "Second cause (stream idle timeout) patched in desktop profile; route-mapper live verified. S6 closed.",
-    "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Erik approval.",
-    "S5 summary done; S7 independent review APPROVE; awaiting Erik approval.",
-    "Erik design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened.",
+    "REV-02 APPROVE; record cleanups N1/N2/N3 applied. Run 05 in Review awaiting Owner approval.",
+    "S5 summary done; S7 independent review APPROVE; awaiting Owner approval.",
+    "Owner design review FAIL (4 comments): remove page titles; make rows interactive; Models empty live. Design gate reopened.",
     "Design review findings repaired: titles removed (Paper+code), remote-policy guard added (Models shows remote without OMLX key), rows interactive, client rebuilt (184/184).",
-    "Engine page redesigned per Erik comment c-ll5jol (read-only, health top, full-width adapter); SC-05-01 resolved.",
+    "Engine page redesigned per Owner comment c-ll5jol (read-only, health top, full-width adapter); SC-05-01 resolved.",
     "Remote models now derive from configured remoteModels config; advisory fixture GPT 6.1 Sol removed (a189b4b).",
-    "Erik approved layout pattern A (two-pane split) for all four pages; boards R7f A. Implementation to match."
+    "Owner approved layout pattern A (two-pane split) for all four pages; boards R7f A. Implementation to match."
   ],
   "uiDesign": {
     "status": "approved",
@@ -1465,7 +1465,7 @@
     },
     "designReview": {
       "status": "approved",
-      "reviewer": "Erik",
+      "reviewer": "Owner",
       "findings": [
         "no page titles anywhere (nav bar indicates page)",
         "models rows must be interactive/clickable to verify",
@@ -1500,10 +1500,10 @@
       "id": "B-05-01",
       "requirement": "R-05-01..05",
       "summary": "Canonical p-2-0 was edited by a design subagent; deleted nodes cannot be restored via MCP.",
-      "needed": "Erik restores p-2-0 from Paper version history/backup, then reviews the run-page designs. No UI code until restored.",
+      "needed": "Owner restores p-2-0 from Paper version history/backup, then reviews the run-page designs. No UI code until restored.",
       "paperBoard": "GV2-0",
       "status": "accepted_without_restore",
-      "resolution": "Erik waived restore; canonical frozen; proceed on run-page designs."
+      "resolution": "Owner waived restore; canonical frozen; proceed on run-page designs."
     }
   ],
   "incidents": [
@@ -1512,7 +1512,7 @@
       "date": "2026-11-27",
       "run": "05-m3-evidence-pages",
       "summary": "Subagent run5-ui-designer edited canonical p-2-0 during Run 05 despite the source-of-truth rule.",
-      "policy": "Canonical p-2-0/p-4-0/p-G-0 are Erik-owned and read-only during a run.",
+      "policy": "Canonical p-2-0/p-4-0/p-G-0 are Owner-owned and read-only during a run.",
       "touchedArtboards": [
         "D0 365-0",
         "D1 2VD-0",
@@ -1551,7 +1551,7 @@
       "cleanupDone": "Created nodes listed above deleted; run design boards moved to p-F-0.",
       "restoreNeeded": "Paper version history/backup for modified and deleted canonical nodes. MCP has no restore API.",
       "status": "accepted_without_restore",
-      "note": "Erik cannot restore Paper history; restore step waived 2026-11-27. Canonical remains frozen/contaminated; run-page designs are the implementation source until a later approved canonical replacement."
+      "note": "Owner cannot restore Paper history; restore step waived 2026-11-27. Canonical remains frozen/contaminated; run-page designs are the implementation source until a later approved canonical replacement."
     }
   ],
   "scopeCuts": [
@@ -1560,7 +1560,7 @@
       "requirement": "R-05-05",
       "item": "Engine Save writes",
       "reason": "No engine config write API; evidence route is read-only.",
-      "approver": "Erik (design feedback c-ll5jol)",
+      "approver": "Owner (design feedback c-ll5jol)",
       "status": "resolved",
       "note": "Engine redesigned read-only; Save/Reset removed from design."
     },
@@ -1569,7 +1569,7 @@
       "requirement": "R-05-01",
       "item": "per-model KV/quantization",
       "reason": "oMLX admin API does not expose KV/quantization.",
-      "approver": "pending Erik",
+      "approver": "pending Owner",
       "status": "recorded"
     }
   ],

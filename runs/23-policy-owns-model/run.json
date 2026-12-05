@@ -218,7 +218,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "rev23 APPROVE (twice); Erik approved 2026-11-29 including DEC-23-03",
+          "text": "rev23 APPROVE (twice); Owner approved 2026-11-29 including DEC-23-03",
           "status": "done"
         }
       ]
@@ -232,12 +232,12 @@
     {
       "id": "DEC-23-01",
       "decision": "Option A: the policy owns the main model and the plugin defines no providers or models.",
-      "rationale": "Erik's ruling on 2026-11-29: the plugin cannot know which providers or models a user has access to, so naming them in config is a bug. The policy is the only runtime-writable object and the sentence must be true by construction. Two sources of truth caused 20 of 144 ledger rows to record deepseek-v4-pro while the policy said flash.",
+      "rationale": "Owner's ruling on 2026-11-29: the plugin cannot know which providers or models a user has access to, so naming them in config is a bug. The policy is the only runtime-writable object and the sentence must be true by construction. Two sources of truth caused 20 of 144 ledger rows to record deepseek-v4-pro while the policy said flash.",
       "alternatives": [
         "B: keep the install-level pin authoritative and render it read-only",
         "C: keep both and log the disagreement"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29"
     },
     {
@@ -248,7 +248,7 @@
         "mainModel (label) + mainModelRef ({provider, model}) — rejected: two fields to keep in sync inside the policy",
         "required (non-null) struct — rejected: a fresh install has no discovered model, so the honest seed is null"
       ],
-      "decidedBy": "run23-implementer (within Erik's option A ruling)",
+      "decidedBy": "run23-implementer (within Owner's option A ruling)",
       "decidedAt": "2026-11-29"
     },
     {
@@ -259,7 +259,7 @@
         "keep unreachable wiring and claim coverage",
         "introduce a persisted store just to exercise migration"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29",
       "consequence": "R-23-05 is uncovered; the fail-closed null path is tested under R-23-02; the requirement re-opens if a persisted store or legacy seed is introduced."
     }
@@ -349,7 +349,7 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-29 after Erik chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts.",
+    "Scaffolded 2026-11-29 after Owner chose option A. Audit and fix runs 20/21/22 are in flight; this run touches the same small file set as run 20 (tab/Overview wiring) only where props change, so coordinate before touching packages/ui/src/Overview.ts.",
     "Rev23 confirmed the approval stands after the repair, including that noModelPolicy is in the committed bundle with zero occurrences of fixturePolicy or the deepseek names, and that 'uncovered / not applicable' is the honest status for R-23-05."
   ],
   "nextAction": "Closed",
@@ -367,7 +367,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "c1a4fec",
@@ -377,7 +377,7 @@
       "8f0b735",
       "36f5490"
     ],
-    "receipt": "T-028 closed Done 2026-11-29 by Erik approval. The policy now owns the main model: policy.mainModel is a nullable {provider, model, label} reference, the plugin config names no provider or model and a stale one is dropped with a single warning, the mapper applies the policy with no pin or session override, the picker writes the reference against runtime discovery, and the null case renders 'no model selected' in the danger colour. Proven by a real forced step that moved a session from deepseek-v4-pro to deepseek-flash with a ledger row recording the policy's model. R-23-05 was retired as not-applicable (DEC-23-03, Erik): no persisted store and a dropped config seed means no legacy label can reach the runtime. 315/315 tests.",
+    "receipt": "T-028 closed Done 2026-11-29 by Owner approval. The policy now owns the main model: policy.mainModel is a nullable {provider, model, label} reference, the plugin config names no provider or model and a stale one is dropped with a single warning, the mapper applies the policy with no pin or session override, the picker writes the reference against runtime discovery, and the null case renders 'no model selected' in the danger colour. Proven by a real forced step that moved a session from deepseek-v4-pro to deepseek-flash with a ledger row recording the policy's model. R-23-05 was retired as not-applicable (DEC-23-03, Owner): no persisted store and a dropped config seed means no legacy label can reach the runtime. 315/315 tests.",
     "evidence": [
       "runs/23-policy-owns-model/verification.md",
       "runs/23-policy-owns-model/review.md",
@@ -422,7 +422,7 @@
     "reviewer": "rev23",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   }
 }

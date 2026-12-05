@@ -101,7 +101,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval recorded",
+          "text": "Owner approval recorded",
           "status": "done"
         }
       ]
@@ -348,12 +348,12 @@
     "reviewer": "run13-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28"
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "commits": [
       "25d9607",
@@ -363,6 +363,6 @@
       "f84dc58",
       "d33fcaf"
     ],
-    "receipt": "T-018 closed Done 2026-11-28 by Erik approval after verifier PASS and reviewer APPROVE; 260/260 tests, both typechecks clean, typed engine-refresh event and real probe Command; captures under docs/assets/runs/13-engine-wiring."
+    "receipt": "T-018 closed Done 2026-11-28 by Owner approval after verifier PASS and reviewer APPROVE; 260/260 tests, both typechecks clean, typed engine-refresh event and real probe Command; captures under docs/assets/runs/13-engine-wiring."
   }
 }

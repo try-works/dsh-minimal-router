@@ -1,5 +1,5 @@
 Run 35 recheck gates - 2026-12-04 23:17-23:19 +0800
-node v24.21.0 (/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
+node v24.21.0 (~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node)
 HEAD = 0c8aa3c (run 35 repairs), packages/scripts diff clean; only runs/35-context-wiring/recheck/ is new.
 
 $ node node_modules/typescript/bin/tsc -p tsconfig.json

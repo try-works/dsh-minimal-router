@@ -1,6 +1,6 @@
 Run 26 independent verification — gates (ver26)
 Commit under verification: 7b011fc (HEAD). Fix commit: 22d3503.
-Ran at 2026-11-29T22:44Z (Asia/Shanghai 2026-11-30 06:44) in /Users/erik/DEV/dsh-local-router.
+Ran at 2026-11-29T22:44Z (Asia/Shanghai 2026-11-30 06:44) in ..
 
 $ node_modules/typescript/bin/tsc -p tsconfig.json
 exit 0

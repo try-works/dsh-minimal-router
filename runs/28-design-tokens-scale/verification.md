@@ -34,8 +34,8 @@ findings are closed**, with the residual observations in §9.
 | verified code | **276f62a** (`fix(run28): settings section tokens, popover radius, line-heights, bundle guard`) |
 
 ```bash
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
-cd /Users/erik/DEV/dsh-local-router
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+cd .
 rm -rf /tmp/r28v && $NODE docs/assets/runs/28-design-tokens-scale/verify/boot.mjs --port 52346 --cdp 9412
 $NODE docs/assets/runs/28-design-tokens-scale/verify/measure.mjs
 $NODE docs/assets/runs/28-design-tokens-scale/verify/settings-live.mjs

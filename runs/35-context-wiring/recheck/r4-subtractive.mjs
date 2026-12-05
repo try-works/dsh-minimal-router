@@ -1,5 +1,5 @@
 // Second pass for DEC-35-07 (554f37f): the tool subset is SUBTRACTIVE over the
-// page vocabulary. Boots the shipped entry against copies of Erik's real
+// page vocabulary. Boots the shipped entry against copies of Owner's real
 // document and checks the exact allow set, the no-call cases and the migration.
 import fs from "node:fs"
 import path from "node:path"
@@ -56,7 +56,7 @@ const servedB = await getSettings(hostB)
 add("2.effective-applied", "the served effective block still reports the selection as applied (it is in force, it just removes nothing)",
   servedB.payload?.effective?.subset, servedB.payload?.effective?.subset?.applied === true)
 
-// --- 3. Erik's real document migrates to the kept nine, enabled -------------
+// --- 3. Owner's real document migrates to the kept nine, enabled -------------
 const dirC = tempDir("real-migrate")
 const fileC = path.join(dirC, "settings-pages.json")
 fs.copyFileSync(REAL_SETTINGS, fileC)

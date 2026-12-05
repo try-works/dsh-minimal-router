@@ -2,10 +2,10 @@
 
 Verifier: `run24-verifier-mlx` (independent of the author; delegated by `lead`).
 Time: 2026-12-01 07:35–07:52 Asia/Shanghai (tool timestamps in the audit rows are UTC).
-Repo: `/Users/erik/DEV/dsh-local-router` at `47998d08a4940df474d1670e3acc56af948a1e36` (working tree
+Repo: `.` at `47998d08a4940df474d1670e3acc56af948a1e36` (working tree
 only has the other verifier's evidence-file edits and `.scratch/`; **no `packages/` or `scripts/` change**).
 CLI: `/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh` 0.2.2-rc.5.
-Node: `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0.
+Node: `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0.
 
 Environment checked first:
 
@@ -15,7 +15,7 @@ $ curl -sS -H 'Authorization: Bearer local' http://127.0.0.1:11234/v1/models
 ```
 
 Every arm below is a **real DSH headless boot** of the linked plugin
-(`~/.dsh/profiles/router-verify/node_modules/@dsh-local-router/plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin`),
+(`~/.dsh/profiles/router-verify/node_modules/@dsh-local-router/plugin -> ./packages/plugin`),
 with a fresh `DSH_ROUTER_DATA_DIR`, `MLX_API_KEY=local`, and one `--patch` overlay per mode.
 The overlay is a top-level YAML array; `--dump-config` shows the patch **replaces** the plugin's config map,
 so each run is configured by exactly this block:
@@ -47,8 +47,8 @@ $ dsh --profile router-verify --patch /tmp/r24v/off.yml --dump-config | grep -A 
 ## 1. Unit gates — PASS
 
 ```
-$ cd /Users/erik/DEV/dsh-local-router
-$ NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+$ cd .
+$ NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
 $ FILES=$(find packages scripts -type f -name '*.test.*' | sort)      # 42 files
 $ $NODE --experimental-strip-types --test $FILES
 ℹ tests 466
@@ -254,7 +254,7 @@ and does not reduce wrongly; it is a reporting gap, not a safety gap.
 
 A separate `dsh web` instance was booted on a free port with its **own data dir**, using the
 `router-test` web profile whose plugin dependency is the live symlink to `packages/plugin`
-(`~/.dsh/profiles/router-test/node_modules/@dsh-local-router/plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin`):
+(`~/.dsh/profiles/router-test/node_modules/@dsh-local-router/plugin -> ./packages/plugin`):
 
 ```
 $ DSH_ROUTER_DATA_DIR=/tmp/verify-web-52390 dsh --profile router-test --no-open --port 52390
@@ -327,4 +327,4 @@ complete (timestamps 07:48, summary present). This is a harness-cleanup warning,
 
 - The invalid-mode warning text on a live surface (see V-24-01) — no log sink exposes host
   `ctx.logger.warn` in headless or web in this environment.
-- Desktop/TUI log surfaces were deliberately not touched (Erik's running desktop app is out of scope).
+- Desktop/TUI log surfaces were deliberately not touched (Owner's running desktop app is out of scope).

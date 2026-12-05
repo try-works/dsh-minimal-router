@@ -66,7 +66,7 @@
         },
         {
           "id": "S1-2",
-          "text": "record DEC-20-01 option (a) with Erik's decision and the S2A measurement",
+          "text": "record DEC-20-01 option (a) with Owner's decision and the S2A measurement",
           "status": "done"
         }
       ]
@@ -101,7 +101,7 @@
       "todos": [
         {
           "id": "S2B-1",
-          "text": "choose option (a) keep mounted: Erik’s decision + measurement shows it is viable",
+          "text": "choose option (a) keep mounted: Owner’s decision + measurement shows it is viable",
           "status": "done"
         },
         {
@@ -201,7 +201,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "rev20 APPROVE at 1f444e0; Erik approved 2026-11-29",
+          "text": "rev20 APPROVE at 1f444e0; Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -211,14 +211,14 @@
     {
       "id": "DEC-20-01",
       "decision": "Option (a) keep mounted, delivered as: the tab stays mounted and the fresh payload reaches the page as a document event (router:overview-refreshed) rather than as new props, because an @effect/ui root's props are fixed at mount and there is no prop-update API.",
-      "rationale": "Erik chose it directly on 2026-11-29 after the three options were recorded, and the S2A measurement confirmed it is viable and sufficient when the outside-click close is also scoped. Live on 52280 (CDP 9350): clicking Refresh with the floor editor open dispatched router:close-editor exactly once and closed the popover (draft \"42\" lost) before any remount; the tab signature still includes the payload (tab-mounts.ts projectOverview), so a genuine policy change (floor 30->44, rev 3->4) also remounts the page. Option (a) keeps the Overview tab mounted (signature ignores payload data) and delivers the fresh payload as a message/event to the mounted page; it keeps one truth for the payload instead of duplicating the draft in the shell, and removes the remount rather than working around it. Amendment 2026-11-29: the framework cannot deliver 'payload as props' to a mounted root - mount() takes props once (vendor/effect-ui/dist/Renderer.d.ts:526) and no update path exists - so the same decision is realised with an event the page subscribes to, which is also Scene-testable via fireCustomEvent.",
+      "rationale": "Owner chose it directly on 2026-11-29 after the three options were recorded, and the S2A measurement confirmed it is viable and sufficient when the outside-click close is also scoped. Live on 52280 (CDP 9350): clicking Refresh with the floor editor open dispatched router:close-editor exactly once and closed the popover (draft \"42\" lost) before any remount; the tab signature still includes the payload (tab-mounts.ts projectOverview), so a genuine policy change (floor 30->44, rev 3->4) also remounts the page. Option (a) keeps the Overview tab mounted (signature ignores payload data) and delivers the fresh payload as a message/event to the mounted page; it keeps one truth for the payload instead of duplicating the draft in the shell, and removes the remount rather than working around it. Amendment 2026-11-29: the framework cannot deliver 'payload as props' to a mounted root - mount() takes props once (vendor/effect-ui/dist/Renderer.d.ts:526) and no update path exists - so the same decision is realised with an event the page subscribes to, which is also Scene-testable via fireCustomEvent.",
       "alternatives": [
         "lift the draft into the shell and rehydrate it after a remount",
         "defer the refresh while a draft is dirty and surface the deferral",
         "remount on change (the current defect)",
         "rebuild the page on every payload (rejected: loses the editor)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29"
     }
   ],
@@ -399,7 +399,7 @@
     }
   ],
   "notes": [
-    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Erik.",
+    "Scaffolded 2026-11-29 with the seven p-A-0 boards on p-V-0 and card T-025 in T1 Ready. Runs 20 and 21 were started in parallel by Owner.",
     "Concurrency: Run 23 is mid-migration on policy.ts/Overview.ts/RouterPage.ts/host; this run is paused on Overview/RouterPage and keeps only tab-mounts.ts + its own run files until Run 23 commits green.",
     "Two independent causes measured in S2A: (1) the shell's document click handler closes the editor on the Refresh click; (2) the tab signature hashes projectOverview, so a real payload change disposes and remounts.",
     "S3 committed 55cd8d3e (implementation) + ef57e55 (gate) + 74361d1 (unconditional + follow-up). Final design (editor-state split): Overview emits router:editor-state on open/close; the shell remounts when no editor is open and dispatches router:overview-refreshed (gated subscription) when one is open. Live both pairs verified 2026-11-29 with the Run 23 struct (73fe481) live and the overview 10s cache expired: editor open -> draft 42 survives AND floor 44->30 renders; editor closed -> floor 30->44 renders. Full suite 308/308."
@@ -475,7 +475,7 @@
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "55cd8d3",
@@ -486,7 +486,7 @@
       "1f444e0",
       "65b6a4d"
     ],
-    "receipt": "T-025 closed Done 2026-11-29 by Erik approval. A Refresh that observes a real change no longer loses an open draft: the tab stays mounted and the payload arrives as a router:overview-refreshed document event while an editor is open, and the tab remounts with fresh props when none is, keyed on the same {overview, models, policyError} triple the mount receives so the picker cannot lag a fetch. Two independent causes were measured, and a vendor teardown gap was narrowed to the unconditional repro only (F-20-01). Verified at 36ff479 and re-verified at c695be6 with the served bundle byte-identical, approved by a reviewer independent of the author, then by Erik after a lead live pass reproduced both halves. 315/315 tests.",
+    "receipt": "T-025 closed Done 2026-11-29 by Owner approval. A Refresh that observes a real change no longer loses an open draft: the tab stays mounted and the payload arrives as a router:overview-refreshed document event while an editor is open, and the tab remounts with fresh props when none is, keyed on the same {overview, models, policyError} triple the mount receives so the picker cannot lag a fetch. Two independent causes were measured, and a vendor teardown gap was narrowed to the unconditional repro only (F-20-01). Verified at 36ff479 and re-verified at c695be6 with the served bundle byte-identical, approved by a reviewer independent of the author, then by Owner after a lead live pass reproduced both halves. 315/315 tests.",
     "evidence": [
       "runs/20-refresh-keeps-draft/verification.md",
       "runs/20-refresh-keeps-draft/review.md",
@@ -535,7 +535,7 @@
     "reviewer": "rev20",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   }
 }

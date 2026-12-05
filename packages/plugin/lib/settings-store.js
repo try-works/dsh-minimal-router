@@ -26,7 +26,7 @@ import { readFileSync } from "node:fs"
 // The pruner vocabulary is the runtime truth; the page's "summary" maps into it.
 import { MODES as PRUNER_MODES } from "./tool-result-pruner.js"
 
-// DEC-35-11 (Erik): the page vocabulary P is a lean ALLOWLIST, not a subtraction.
+// DEC-35-11 (Owner): the page vocabulary P is a lean ALLOWLIST, not a subtraction.
 // A subagent starts with exactly these 9 core tools as named tools. skill and
 // ask_user_question are NOT given by default; every other tool (skill,
 // ask_user_question, mcp__paper__*, the agent-team tools, anything else) is NOT
@@ -76,7 +76,7 @@ export const defaultSettings = () => ({
 export const ROLE_IDS = ["l1", "l2", "l3", "advisor"]
 const alwaysOn = (role) => role === "l1" || role === "l2" || role === "advisor"
 
-// Erik (2026-12-03): L1, L2 and the Advisor cannot be off, and the page has no
+// Owner (2026-12-03): L1, L2 and the Advisor cannot be off, and the page has no
 // switch to say so. An older document that stored "enabled: false" is repaired
 // on read and on write instead of being refused, which would leave the page
 // permanently unsaveable with no control to fix it.
@@ -609,7 +609,7 @@ export const effectiveFromDocument = (context, options = {}) => {
  * id) is migrated by dropping EXACTLY those ids and KEEPING the rest, still
  * enabled. It NEVER widens and NEVER adds skill/ask_user_question: a saved list
  * is an allowlist, so "absent" is a real deselection, not an artefact of an
- * older page. Erik's rev-15 file (the 9 core + code_run + list_tools) therefore
+ * older page. Owner's rev-15 file (the 9 core + code_run + list_tools) therefore
  * migrates to exactly the 9 core, not to all 11. Only when no selectable id
  * remains is the subset switched off (enabled:false, tools:[]), because an
  * enabled empty list is not a document the schema accepts. A subset that is

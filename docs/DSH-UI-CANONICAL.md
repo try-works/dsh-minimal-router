@@ -181,4 +181,4 @@ Accessibility: visible focus ring (2px ink + 2px offset); Tab/Shift+Tab/Enter/Sp
 
 ## Decision log
 
-- 2026-11-28 (Erik): typeface is **Geist** for sentence/body; Router content column **752px** (sentence Geist 19/24, letter-spacing -0.012em). Resolves the Run 11 audit conflict between p-2-0 and this doc; p-2-0/p-4-0 token pages need aligning in the token/visual repair task.
+- 2026-11-28 (Owner): typeface is **Geist** for sentence/body; Router content column **752px** (sentence Geist 19/24, letter-spacing -0.012em). Resolves the Run 11 audit conflict between p-2-0 and this doc; p-2-0/p-4-0 token pages need aligning in the token/visual repair task.

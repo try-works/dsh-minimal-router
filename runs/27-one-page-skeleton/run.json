@@ -252,7 +252,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "independent reviewer, then Paper mirror and Erik approval",
+          "text": "independent reviewer, then Paper mirror and Owner approval",
           "status": "in_progress"
         }
       ]
@@ -280,7 +280,7 @@
     },
     {
       "id": "DEC-27-04",
-      "decision": "Run 27 keeps Activity's current rail in this refactor and records the canonical divergence as a design decision for Erik (F-27-01). Switching Activity to the canonical full-width table is a visible layout change and is not smuggled into a layout-unification run.",
+      "decision": "Run 27 keeps Activity's current rail in this refactor and records the canonical divergence as a design decision for Owner (F-27-01). Switching Activity to the canonical full-width table is a visible layout change and is not smuggled into a layout-unification run.",
       "rationale": "R-27-03 covers the rail mechanism; changing what a page looks like needs the design gate, not an implementation convenience."
     }
   ],
@@ -568,7 +568,7 @@
     {
       "id": "F-27-01",
       "severity": "medium",
-      "text": "Canonical DSH-UI-CANONICAL.md:123 specifies Activity as a single full-width table plus a bottom record strip, but the code renders .router-rail at EvidencePages.ts:1243. Needs Erik's design decision; out of scope for the layout refactor (DEC-27-04)."
+      "text": "Canonical DSH-UI-CANONICAL.md:123 specifies Activity as a single full-width table plus a bottom record strip, but the code renders .router-rail at EvidencePages.ts:1243. Needs Owner's design decision; out of scope for the layout refactor (DEC-27-04)."
     },
     {
       "id": "F-27-02",
@@ -597,7 +597,7 @@
     }
   ],
   "notes": [],
-  "nextAction": "Awaiting Erik's approval (rev27 APPROVE at 8a06f57)",
+  "nextAction": "Awaiting Owner's approval (rev27 APPROVE at 8a06f57)",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-12-0",
     "card": "V2Y-0"

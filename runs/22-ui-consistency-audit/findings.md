@@ -1,6 +1,6 @@
 # Run 22 — UI consistency audit: findings summary
 
-Verdict: Erik’s report is **confirmed**. Full detail: <code>docs/AUDIT-2026-11-29-ui-consistency.md</code>.
+Verdict: Owner’s report is **confirmed**. Full detail: <code>docs/AUDIT-2026-11-29-ui-consistency.md</code>.
 
 16 findings — by axis: components 6 · layout 4 · tokens 4 · states 2.
 By severity: high 6 · medium 9 · low 1.

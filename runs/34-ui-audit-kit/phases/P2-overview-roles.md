@@ -5,7 +5,7 @@ Design source: Paper **p-1B-0** boards **15UX-0** (Overview 1440) and **16X5-0**
 (Roles 1440/390) and the approved decisions **DEC-34-08** (the sentence carries the Roles page's four seats),
 **DEC-34-09** (local-engine line + adapter chip), **DEC-34-10** (only the engine line and the four role lines) and
 **DEC-34-13** (ONE settings store).
-Rule (Erik, 2026-12-03): *"roles page and overview page needs to be changing the same settings"*.
+Rule (Owner, 2026-12-03): *"roles page and overview page needs to be changing the same settings"*.
 
 Requirement mapping: **DEC-34-13** (the store), **DEC-34-08/09/10** (the sentence), **DEC-34-06/11** (the floor is a
 Meter tick, one status graphic — unchanged), and the four acceptance tests **a–e** of the brief.

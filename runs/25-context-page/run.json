@@ -301,7 +301,7 @@
       "todos": [
         {
           "id": "S2B-1",
-          "text": "Design iterations on p-1-0 (09/10 originals, 11/12 canonical variants) reviewed and approved by Erik",
+          "text": "Design iterations on p-1-0 (09/10 originals, 11/12 canonical variants) reviewed and approved by Owner",
           "status": "done"
         },
         {
@@ -371,12 +371,12 @@
         },
         {
           "id": "S5-2",
-          "text": "Decisions recorded: DEC-25-08 (fluid column), DEC-25-09 (Erik: implement profile writes), DEC-25-10 (corrected binding), DEC-25-11 (L1 floor policy-owned), DEC-25-12 (catalogue universe), DEC-25-13 (truthful inert controls, L3 maxDepth), DEC-25-14 (catalogue-derived defaults)",
+          "text": "Decisions recorded: DEC-25-08 (fluid column), DEC-25-09 (Owner: implement profile writes), DEC-25-10 (corrected binding), DEC-25-11 (L1 floor policy-owned), DEC-25-12 (catalogue universe), DEC-25-13 (truthful inert controls, L3 maxDepth), DEC-25-14 (catalogue-derived defaults)",
           "status": "done"
         },
         {
           "id": "S5-3",
-          "text": "Scope/deviation record: no acceptance item parked; F-25-06 spec re-binding and DEC-25-08/10/13/14 await Erik",
+          "text": "Scope/deviation record: no acceptance item parked; F-25-06 spec re-binding and DEC-25-08/10/13/14 await Owner",
           "status": "done"
         }
       ]
@@ -406,7 +406,7 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik's decisions: DEC-25-08/10/13/14 plus approval replacing DEC-25-09; then closeout and card to Done",
+          "text": "Owner's decisions: DEC-25-08/10/13/14 plus approval replacing DEC-25-09; then closeout and card to Done",
           "status": "pending"
         }
       ]
@@ -420,24 +420,24 @@
     {
       "id": "DEC-25-01",
       "decision": "The pruning budget lives in the policy and is edited on a sixth Context tab; plugin config does not hold it.",
-      "rationale": "Erik, 2026-11-29, consistent with DEC-23-01: the policy is the only runtime-writable object with rev-checked patches. A sixth tab follows the pattern of the other four being evidence about router behaviour.",
+      "rationale": "Owner, 2026-11-29, consistent with DEC-23-01: the policy is the only runtime-writable object with rev-checked patches. A sixth tab follows the pattern of the other four being evidence about router behaviour.",
       "alternatives": [
         "plugin config",
         "a Settings sheet section",
         "read-only display"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-11-29"
     },
     {
       "id": "DEC-25-02",
       "decision": "The budget bounds the context a subagent inherits at spawn, so the prefill on spawn stays small.",
-      "rationale": "Erik, 2026-11-29: subagents were spawned with ~100k tokens and oMLX spent minutes prefilling; the page exists to make that bound visible and adjustable.",
+      "rationale": "Owner, 2026-11-29: subagents were spawned with ~100k tokens and oMLX spent minutes prefilling; the page exists to make that bound visible and adjustable.",
       "alternatives": [
         "budget applies only to tool results inside a running subagent (the lead's earlier reading)",
         "both: prune inherited context at spawn and tool results at append"
       ],
-      "decidedBy": "Erik (copy on the artboard)",
+      "decidedBy": "Owner (copy on the artboard)",
       "decidedAt": "2026-11-29",
       "openQuestion": null
     },
@@ -445,7 +445,7 @@
       "id": "DEC-25-03",
       "status": "proposed",
       "decision": "The Context tab configures only the three levers the plugin owns: spawn tool subset, append-time prune, pre-step lazy summary. DSH's own session compaction and spawn history inheritance are not shown as cards - one is the harness's configuration, the other is not built and has nothing to act on.",
-      "rationale": "Erik 2026-12-01: cards for types that are not part of the plugin do not belong on this page. Their architecture context stays on the run 24 proposal figure (p-18-0, YPC-0), where they are labelled as not-ours and not-built."
+      "rationale": "Owner 2026-12-01: cards for types that are not part of the plugin do not belong on this page. Their architecture context stays on the run 24 proposal figure (p-18-0, YPC-0), where they are labelled as not-ours and not-built."
     },
     {
       "id": "DEC-25-04",
@@ -457,19 +457,19 @@
       "id": "DEC-25-05",
       "status": "proposed",
       "decision": "Add a Roles tab: maximum depth (1-3) plus, per level, a model and an ordered fallback list. Levels are Controller (L1, main agent), Worker (L2, first-level subagent, reports to the Controller) and Assistant (L3, spawned by a Worker, reports to that Worker). Depth maps to DSH's profile-level maxDepth; the per-level model and fallback list are policy entries.",
-      "rationale": "Erik 2026-12-01. Measured in E-24-33: the build refuses depth 2 until maxDepth is raised, so depth is a real, user-facing switch; and E-24-30 shows the model at each level is worth choosing deliberately (87% of a child's first prompt is the tool catalogue, and local vs remote changes residency rules). Keep depth in the profile because DSH owns it; keep models/fallbacks in the policy because the router owns them and the ledger records which candidate answered."
+      "rationale": "Owner 2026-12-01. Measured in E-24-33: the build refuses depth 2 until maxDepth is raised, so depth is a real, user-facing switch; and E-24-30 shows the model at each level is worth choosing deliberately (87% of a child's first prompt is the tool catalogue, and local vs remote changes residency rules). Keep depth in the profile because DSH owns it; keep models/fallbacks in the policy because the router owns them and the ledger records which candidate answered."
     },
     {
       "id": "DEC-25-06",
       "status": "proposed",
       "decision": "The Roles tab writes the existing DSH profile directly: the level toggles resolve to '- id: subagent' maxDepth (2 or 3) and Save applies it to the profile in use. Level 1 and Level 2 are locked on; only Level 3 (Assistant) has an on/off toggle. Models and ordered fallbacks remain policy entries.",
-      "rationale": "Erik 2026-12-01: the config may edit the existing dsh profile, L3 needs a toggle, L2 is on by default and cannot be turned off. Measured background: DSH refuses depth 2 until maxDepth is raised (E-24-33), so the page must write the profile for the setting to have any effect; leaving it read-only would have shown a switch that does nothing."
+      "rationale": "Owner 2026-12-01: the config may edit the existing dsh profile, L3 needs a toggle, L2 is on by default and cannot be turned off. Measured background: DSH refuses depth 2 until maxDepth is raised (E-24-33), so the page must write the profile for the setting to have any effect; leaving it read-only would have shown a switch that does nothing."
     },
     {
       "id": "DEC-25-07",
       "status": "accepted",
       "decision": "Router pages do not carry a page header block (no title + subtitle band above the content). Content starts at the top of the content area, and the page is identified by the active tab. Columns that hold an ordered list are labelled with what they are and how they are used (for example FALLBACK ORDER - tried top to bottom).",
-      "rationale": "Erik, three Paper comments on p-10-0 (E-25-03). The rule applies to every Router page: Roles and Context were both changed, and future pages must be built without the header band."
+      "rationale": "Owner, three Paper comments on p-10-0 (E-25-03). The rule applies to every Router page: Roles and Context were both changed, and future pages must be built without the header band."
     },
     {
       "id": "DEC-25-08",
@@ -480,22 +480,22 @@
         "ask DSH to widen the dialog (not our surface)",
         "compress the rows to 559px fixed"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-02",
       "reversalCost": "low — one container style plus the two spec boards' column note",
       "needsApproval": false,
-      "note": "Both spec boards (12L3-0 / 12L4-0) still say a fixed 620 px column at x 278 and need the same correction once Erik approves.",
-      "approvalNote": "Erik: 'yes fluid' — the fluid 620-max column is approved; the spec boards' fixed-620 note is corrected under DEC-25-08."
+      "note": "Both spec boards (12L3-0 / 12L4-0) still say a fixed 620 px column at x 278 and need the same correction once Owner approves.",
+      "approvalNote": "Owner: 'yes fluid' — the fluid 620-max column is approved; the spec boards' fixed-620 note is corrected under DEC-25-08."
     },
     {
       "id": "DEC-25-09",
       "decision": "Roles edits must take effect in this run: implement the DSH agent-profile write (dsh.agents.<role>.model/.fallbacks[]/.enabled, dsh.advisor.parent) and per-role floors (policy.roles.<role>.floorTps) instead of recording a scope cut.",
-      "rationale": "Erik, 2026-12-02, answering the reviewer's BLK-3 directly: a Roles page whose edits change nothing is not acceptable, and AGENTS.md forbids parking an acceptance item behind an unapproved cut.",
+      "rationale": "Owner, 2026-12-02, answering the reviewer's BLK-3 directly: a Roles page whose edits change nothing is not acceptable, and AGENTS.md forbids parking an acceptance item behind an unapproved cut.",
       "alternatives": [
-        "approve a recorded scope cut with a follow-up run (rejected by Erik)",
-        "make the Roles page read-only until the write exists (rejected by Erik)"
+        "approve a recorded scope cut with a follow-up run (rejected by Owner)",
+        "make the Roles page read-only until the write exists (rejected by Owner)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-02",
       "reversalCost": "high — this adds a profile write path, per-role floors in the policy and a new verification surface",
       "needsApproval": false
@@ -507,14 +507,14 @@
       "alternatives": [
         "keep the spec keys and do nothing (rejected: leaves acceptance #2 unmet)",
         "write cordis.patch.yml anyway (rejected as unsafe by the analysis)",
-        "make the Roles page read-only (rejected by Erik earlier)"
+        "make the Roles page read-only (rejected by Owner earlier)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-02",
       "reversalCost": "low — routing mapping; no persisted DSH profile changes",
       "needsApproval": false,
-      "note": "Spec board 12L3-0's binding table must be corrected to these fields once Erik approves; the paper analysis carries the proposed replacement table.",
-      "approvalNote": "Erik: 'ok' — the corrected binding (roles take effect through the router, no dsh.agents.* profile write) is approved, replacing DEC-25-09."
+      "note": "Spec board 12L3-0's binding table must be corrected to these fields once Owner approves; the paper analysis carries the proposed replacement table.",
+      "approvalNote": "Owner: 'ok' — the corrected binding (roles take effect through the router, no dsh.agents.* profile write) is approved, replacing DEC-25-09."
     },
     {
       "id": "DEC-25-11",
@@ -545,18 +545,18 @@
     {
       "id": "DEC-25-13",
       "decision": "Make every Roles control truthful instead of inert: L2 and L3 keep fully functional model, fallbacks and floor; the L1 model and fallbacks become read-only pointing at the policy main model (beside the already read-only L1 floor); the L3 active switch writes subagent.maxDepth through ctx.settings.update so it really removes L3 from spawning; the Advisor block stays visible but read-only marked planned until a spawn path exists.",
-      "rationale": "The final reviewer proved three of the four blocks were inert under the corrected binding: depth 0 uses the policy main model so roles.l1.model/fallbacks never apply, the Advisor is not a delegation depth so nothing spawns it, and the L3 switch only changed the global model path. Two attempts to ask Erik timed out, so this is the smallest honest scope that keeps every visible control connected to something real, and it needs his approval at review.",
+      "rationale": "The final reviewer proved three of the four blocks were inert under the corrected binding: depth 0 uses the policy main model so roles.l1.model/fallbacks never apply, the Advisor is not a delegation depth so nothing spawns it, and the L3 switch only changed the global model path. Two attempts to ask Owner timed out, so this is the smallest honest scope that keeps every visible control connected to something real, and it needs his approval at review.",
       "alternatives": [
         "build an Advisor spawn tool in this run (recording #2, larger surface)",
         "ship the page as designed with three inert blocks (reviewer treats that as blocking)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-02",
       "reversalCost": "medium — UI rows plus a maxDepth write",
       "needsApproval": false,
-      "approvalNote": "Erik: 'yes l1 controller and advisor are permanently on. l2 is always on, l3 is user configurable on/off' — correction recorded as DEC-25-15: L1, L2 and the Advisor are permanently on and carry no switch; only L3 is user-configurable.",
+      "approvalNote": "Owner: 'yes l1 controller and advisor are permanently on. l2 is always on, l3 is user configurable on/off' — correction recorded as DEC-25-15: L1, L2 and the Advisor are permanently on and carry no switch; only L3 is user-configurable.",
       "supersededBy": "DEC-25-17 (the read-only half only: L1 model/fallbacks/floor and the Advisor block become editable; the always-on rule stands)",
-      "note": "Erik, 2026-12-03: L1 and the Advisor must be user configurable; only their on/off is fixed."
+      "note": "Owner, 2026-12-03: L1 and the Advisor must be user configurable; only their on/off is fixed."
     },
     {
       "id": "DEC-25-14",
@@ -566,21 +566,21 @@
         "keep fixed ids and require the user to fix them after an unsaveable first boot (rejected: the page cannot even save)",
         "widen validation to accept ids the host does not serve (rejected: it would let the router select a model that cannot run)"
       ],
-      "decidedBy": "lead, pending Erik's approval (visual deviation from the approved boards)",
+      "decidedBy": "lead, pending Owner's approval (visual deviation from the approved boards)",
       "decidedAt": "2026-12-02",
       "reversalCost": "low",
       "needsApproval": true,
-      "approvalNote": "Erik (2026-12-02): 'what is the catalogue' — answered in session: the router's model universe = engine local ids + configured local ids + discovered remote ids + the policy main model, unioned every read, null only when all sources fail; role models must resolve it (save refuses unknown models) and first-boot defaults derive from it. Awaiting Erik's confirmation; not yet approved."
+      "approvalNote": "Owner (2026-12-02): 'what is the catalogue' — answered in session: the router's model universe = engine local ids + configured local ids + discovered remote ids + the policy main model, unioned every read, null only when all sources fail; role models must resolve it (save refuses unknown models) and first-boot defaults derive from it. Awaiting Owner's confirmation; not yet approved."
     },
     {
       "id": "DEC-25-15",
       "decision": "L1 Controller, L2 Worker and the Advisor are permanently on and carry no on/off switch; only L3 Assistant is user-configurable (its switch writes subagent.maxDepth).",
-      "rationale": "Erik, 2026-12-02, correcting the earlier read-only-active treatment: the Advisor was rendered with a disabled active switch, but it is permanently on like L1 and L2. The Advisor still has no spawn path in the router, so its model/fallbacks/floor stay read-only and marked, while its switch is removed rather than disabled.",
+      "rationale": "Owner, 2026-12-02, correcting the earlier read-only-active treatment: the Advisor was rendered with a disabled active switch, but it is permanently on like L1 and L2. The Advisor still has no spawn path in the router, so its model/fallbacks/floor stay read-only and marked, while its switch is removed rather than disabled.",
       "alternatives": [
-        "keep a disabled active switch as a placeholder (rejected by Erik: permanently on means no switch)",
+        "keep a disabled active switch as a placeholder (rejected by Owner: permanently on means no switch)",
         "make the Advisor fully editable (rejected for now: no spawn path, edits would do nothing)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-02",
       "reversalCost": "low",
       "needsApproval": false
@@ -588,36 +588,36 @@
     {
       "id": "DEC-25-16",
       "decision": "Context and Roles are Router main-page tabs (sixth and seventh), not DSH Settings pages. The settings.section slot keeps only Connection (ledger/retention/poll/advisory). Browser shortcuts 1-7.",
-      "rationale": "Erik (2026-12-02): the Context/Roles pages must be tabs in the tab bar next to the other pages, not under DSH Settings - 'you just duplicated the artboards they look identical', 'the rails are not adding anything just taking up space', 'why does this look at auto routing', 'just fucking look at paper, obviously it should be in the tab bar next to the other pages'. The DSH Settings section remains for Connection only.",
+      "rationale": "Owner (2026-12-02): the Context/Roles pages must be tabs in the tab bar next to the other pages, not under DSH Settings - 'you just duplicated the artboards they look identical', 'the rails are not adding anything just taking up space', 'why does this look at auto routing', 'just fucking look at paper, obviously it should be in the tab bar next to the other pages'. The DSH Settings section remains for Connection only.",
       "alternatives": [
         "Keep Context/Roles in the DSH Settings section (the previous placement)",
         "Move Context/Roles to a separate top-level page"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-02",
       "needsApproval": false
     },
     {
       "id": "DEC-25-17",
       "decision": "L1 and the Advisor are fully user configurable (model, fallbacks, floor); their on/off is fixed - no switch, and a dispatched toggle is refused. The Advisor is an always-on role (enabled true, hasSwitch false) that the Controller spawns on demand outside the levels.",
-      "rationale": "Erik, 2026-12-03: 'the l1 section needs to be user configurable, as does the advisor block. you just cant toggle these two off'. The previous read-only treatment (DEC-25-13) hid the two blocks behind a policy-owned claim that was only ever true of the floor.",
+      "rationale": "Owner, 2026-12-03: 'the l1 section needs to be user configurable, as does the advisor block. you just cant toggle these two off'. The previous read-only treatment (DEC-25-13) hid the two blocks behind a policy-owned claim that was only ever true of the floor.",
       "alternatives": [
-        "Keep L1/Advisor read-only and point at the Overview policy (DEC-25-13) - rejected by Erik",
-        "Give L1/Advisor an on/off switch - rejected by Erik: they cannot be turned off"
+        "Keep L1/Advisor read-only and point at the Overview policy (DEC-25-13) - rejected by Owner",
+        "Give L1/Advisor an on/off switch - rejected by Owner: they cannot be turned off"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     },
     {
       "id": "DEC-25-18",
       "decision": "policy.mainModel is the single source for the L1 model: the Overview main-model selector and the Roles L1 model row are one slot. The settings document mirrors the policy on read and a changed roles.l1.model is written through to the policy on save.",
-      "rationale": "Erik, 2026-12-03: both selectors set the same slot and must reflect the same policy; two independent fields let them disagree.",
+      "rationale": "Owner, 2026-12-03: both selectors set the same slot and must reflect the same policy; two independent fields let them disagree.",
       "alternatives": [
         "Leave roles.l1.model independent and let the router prefer the policy (two fields, one fact)",
         "Make the Roles row read-only again (rejected earlier as an inert control)"
       ],
-      "decidedBy": "Erik",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-03",
       "needsApproval": false
     }
@@ -650,7 +650,7 @@
       "id": "E-25-04",
       "kind": "review",
       "by": "lead",
-      "value": "Paper comment c-nnk8fr (Erik, on the E2 card ZAE-0): 'the toggle is not positioned in consistency with the other cards'. The E2 'Prune at append' card was the only one with its toggle on the right of the control row; E1 and E4 carry theirs at the left edge. The spill toggle + 'tool-results/' label was moved to the first position in the E2 flex row (move_nodes ZB9-0 before ZAN-0); the five fields flow right of it. Verified by screenshot; thread resolved. Note: Paper drops x styles on flex children, so absolute positioning cannot reflow this row - DOM order is the layout control."
+      "value": "Paper comment c-nnk8fr (Owner, on the E2 card ZAE-0): 'the toggle is not positioned in consistency with the other cards'. The E2 'Prune at append' card was the only one with its toggle on the right of the control row; E1 and E4 carry theirs at the left edge. The spill toggle + 'tool-results/' label was moved to the first position in the E2 flex row (move_nodes ZB9-0 before ZAN-0); the five fields flow right of it. Verified by screenshot; thread resolved. Note: Paper drops x styles on flex children, so absolute positioning cannot reflow this row - DOM order is the layout control."
     },
     {
       "id": "E-25-05",
@@ -662,19 +662,19 @@
       "id": "E-25-06",
       "kind": "design",
       "by": "lead",
-      "value": "Toggles pinned flush right to the card edge on all three Context cards: margin-left:auto on the toggle nodes (E1 Z9N-0, E2 ZB9-0, E4 ZBR-0). Paper drops x/y styles on flex children, so DOM order + auto-margin is the layout control. Erik removed eyebrow/subtitle/measured lines and the resolve strip from the cards; board re-captured and verified consistent - titles top-left, control rows, toggle flush right at x=1034, ON chip top-right."
+      "value": "Toggles pinned flush right to the card edge on all three Context cards: margin-left:auto on the toggle nodes (E1 Z9N-0, E2 ZB9-0, E4 ZBR-0). Paper drops x/y styles on flex children, so DOM order + auto-margin is the layout control. Owner removed eyebrow/subtitle/measured lines and the resolve strip from the cards; board re-captured and verified consistent - titles top-left, control rows, toggle flush right at x=1034, ON chip top-right."
     },
     {
       "id": "E-25-07",
       "kind": "design",
       "by": "lead",
-      "value": "Erik asked for a description and the measured results on each card after he removed the redundant text. Each card now carries a one-line 'what it does' description plus a measured line. E1 (Tool subset): 'Children start with only the tools their role needs — subagent included so a child can spawn its own child, subagent_fork excluded; the main session keeps the full catalogue' + 'first request 6,814→2,970 tokens (−56%) · nesting +332 over the 8-tool set · maxDepth 3 required (default 1 blocks children)'. E2 (Prune at append): 'Runs at tools/post-execute on subagent results above the trigger; only the pinned head and tail is kept and the body is preserved on disk' + '54,321-char read→246-char pointer · −44% session prompt · −40% uncached · peak −49% (v13)'. E4 (Lazy local summary): 'Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model' + 'warm 0.6 s · 20,242/20,265 cached · 12/12 identifiers (v14)'. Cards resized to 124px (description+measured lines added), E1 y=96, E2 y=236, E4 y=376, footer y=516; spacing verified by screenshot. Note: absolute children in this board use top/left (the y style is inert) - this was the cause of the reflow bug caught and fixed in-session."
+      "value": "Owner asked for a description and the measured results on each card after he removed the redundant text. Each card now carries a one-line 'what it does' description plus a measured line. E1 (Tool subset): 'Children start with only the tools their role needs — subagent included so a child can spawn its own child, subagent_fork excluded; the main session keeps the full catalogue' + 'first request 6,814→2,970 tokens (−56%) · nesting +332 over the 8-tool set · maxDepth 3 required (default 1 blocks children)'. E2 (Prune at append): 'Runs at tools/post-execute on subagent results above the trigger; only the pinned head and tail is kept and the body is preserved on disk' + '54,321-char read→246-char pointer · −44% session prompt · −40% uncached · peak −49% (v13)'. E4 (Lazy local summary): 'Only when the window is tight and the body is already in context, so the summary is warm; the identifier index is built by the plugin, not the model' + 'warm 0.6 s · 20,242/20,265 cached · 12/12 identifiers (v14)'. Cards resized to 124px (description+measured lines added), E1 y=96, E2 y=236, E4 y=376, footer y=516; spacing verified by screenshot. Note: absolute children in this board use top/left (the y style is inert) - this was the cause of the reflow bug caught and fixed in-session."
     },
     {
       "id": "E-25-08",
       "kind": "design",
       "by": "lead",
-      "value": "E1 subset: code_run added to the lean subset (9 → 10 tools). Chip inserted between subagent and the toggle; count updated to 10 of 26; description rewritten to match Erik's one-line pattern (inline measured info, no separate measured node). Measured line left honest: first request 6,814 → 2,970 tokens (−56%) is for the 9-tool set; code_run delta unmeasured. Discovery answer: code_run itself is the discovery mechanism — a child with code_run can enumerate and invoke the rest of the catalogue through one tool instead of paying for every schema in the prompt."
+      "value": "E1 subset: code_run added to the lean subset (9 → 10 tools). Chip inserted between subagent and the toggle; count updated to 10 of 26; description rewritten to match Owner's one-line pattern (inline measured info, no separate measured node). Measured line left honest: first request 6,814 → 2,970 tokens (−56%) is for the 9-tool set; code_run delta unmeasured. Discovery answer: code_run itself is the discovery mechanism — a child with code_run can enumerate and invoke the rest of the catalogue through one tool instead of paying for every schema in the prompt."
     },
     {
       "id": "E-25-09",
@@ -698,25 +698,25 @@
       "id": "E-25-13",
       "kind": "design",
       "by": "lead",
-      "value": "Erik feedback on the variants: some off layout and selects looked disabled. Fixes on both variants: selects/fields switched to white fill + #DFDFDD border + 11px #111 values + #666 9px chevrons (gray #FAFAF9 fill read disabled); the '11 of 26 tools · Edit subset' pill moved out of the wrapping chip row onto the TOOLS label row, right-aligned; E4 description duplicated chip text removed; Roles footer typo 'Saves writes' → 'Save writes'. Paper lesson: Text nodes cannot host child elements — the pill was rebuilt with absolute positioning instead."
+      "value": "Owner feedback on the variants: some off layout and selects looked disabled. Fixes on both variants: selects/fields switched to white fill + #DFDFDD border + 11px #111 values + #666 9px chevrons (gray #FAFAF9 fill read disabled); the '11 of 26 tools · Edit subset' pill moved out of the wrapping chip row onto the TOOLS label row, right-aligned; E4 description duplicated chip text removed; Roles footer typo 'Saves writes' → 'Save writes'. Paper lesson: Text nodes cannot host child elements — the pill was rebuilt with absolute positioning instead."
     },
     {
       "id": "E-25-14",
       "kind": "design",
       "by": "lead",
-      "value": "Erik: rails add nothing, styling still not canonical. Removed the measured/resolution rails and the bordered content cards from both variants; rebuilt both as flat canonical-D8 pages read directly on the white canvas: section title 15px/500 #111 + intro 11.5px #777, then hairline rows (borderTop #F0F0F0, paddingBlock 16) — label 12px/500 #111, hint 10.5px #999, right-aligned canonical toggle (32x18 #111, white 14px knob), canonical select pills (white, border #E6E6E6, radius 6, Geist Mono 10.5 #333 + 8px SVG chevron #B0B0B0), canonical fields (#FAFAFA/#E6E6E6 h32), micro-labels mono 8.5 uppercase #999, footer hairline + 10.5 #999 hint + Reset + black Save changes pill — copied from the saved D8 (31Y-0) JSX, not re-invented. Context: E1 (count + Edit subset + 11 tool chips), E2 (mode/trigger selects, trim/keep fields, spill toggle), E4 (model select, reserve, per-result, identifiers). Roles: intro names spawn-depth rule; Controller/Worker/Assistant rows with LEVEL chip + toggle, MODEL select, FALLBACK ORDER — tried top to bottom numbered rows + dashed empty slots + add fallback + fire-condition note; footer Save writes subagent maxDepth. 10IO-0/10LR-0/10NY-0/10QM-0 deleted (my own nodes only)."
+      "value": "Owner: rails add nothing, styling still not canonical. Removed the measured/resolution rails and the bordered content cards from both variants; rebuilt both as flat canonical-D8 pages read directly on the white canvas: section title 15px/500 #111 + intro 11.5px #777, then hairline rows (borderTop #F0F0F0, paddingBlock 16) — label 12px/500 #111, hint 10.5px #999, right-aligned canonical toggle (32x18 #111, white 14px knob), canonical select pills (white, border #E6E6E6, radius 6, Geist Mono 10.5 #333 + 8px SVG chevron #B0B0B0), canonical fields (#FAFAFA/#E6E6E6 h32), micro-labels mono 8.5 uppercase #999, footer hairline + 10.5 #999 hint + Reset + black Save changes pill — copied from the saved D8 (31Y-0) JSX, not re-invented. Context: E1 (count + Edit subset + 11 tool chips), E2 (mode/trigger selects, trim/keep fields, spill toggle), E4 (model select, reserve, per-result, identifiers). Roles: intro names spawn-depth rule; Controller/Worker/Assistant rows with LEVEL chip + toggle, MODEL select, FALLBACK ORDER — tried top to bottom numbered rows + dashed empty slots + add fallback + fire-condition note; footer Save writes subagent maxDepth. 10IO-0/10LR-0/10NY-0/10QM-0 deleted (my own nodes only)."
     },
     {
       "id": "E-25-15",
       "kind": "design",
       "by": "lead",
-      "value": "Erik: (1) no header section, (2) wrong tokens — canonical example TL-0 (Models page, p-1-0). Rebuilt both variants as siblings of TL-0: TL-0 chrome (⊙ router sidebar wordmark, WORKSPACE mono eyebrow, nav rows Geist 13 with #F5F5F5 radius-6 active Settings pill, all-systems-healthy + erik/DSH footer), TL-0 header section (mono 10/500 ls .12em #888 eyebrow, Geist 26/600 ls -0.03em title, Geist 12.5 #666 155% 560px description, full-width #EAEAEA hairline) and TL-0 top-right status (omlx 0.5.14 · connected / apple m3 max · 64 gb, mono 10 #666). Tokens read from TL-0 JSX palette (#111111/#666666/#A3A3A3/#888888/#EAEAEA/#F5F5F5), fonts switched Inter→Geist + Geist Mono, greyscale (blue chips removed). Root cause of earlier broken render found: double quotes inside style font-family break Paper's HTML style-attribute parsing and drop the whole style block — fixed with unquoted 'Geist, system-ui, sans-serif'; text-transform also unsupported → uppercase baked into text. Content unchanged: Context E1/E2/E4, Roles L1/L2/L3, footers, all measured numbers identical. Both boards screenshot-verified as TL-0 siblings. 23+23 of my own nodes deleted and rewritten; no Erik-owned node touched."
+      "value": "Owner: (1) no header section, (2) wrong tokens — canonical example TL-0 (Models page, p-1-0). Rebuilt both variants as siblings of TL-0: TL-0 chrome (⊙ router sidebar wordmark, WORKSPACE mono eyebrow, nav rows Geist 13 with #F5F5F5 radius-6 active Settings pill, all-systems-healthy + erik/DSH footer), TL-0 header section (mono 10/500 ls .12em #888 eyebrow, Geist 26/600 ls -0.03em title, Geist 12.5 #666 155% 560px description, full-width #EAEAEA hairline) and TL-0 top-right status (omlx 0.5.14 · connected / apple m3 max · 64 gb, mono 10 #666). Tokens read from TL-0 JSX palette (#111111/#666666/#A3A3A3/#888888/#EAEAEA/#F5F5F5), fonts switched Inter→Geist + Geist Mono, greyscale (blue chips removed). Root cause of earlier broken render found: double quotes inside style font-family break Paper's HTML style-attribute parsing and drop the whole style block — fixed with unquoted 'Geist, system-ui, sans-serif'; text-transform also unsupported → uppercase baked into text. Content unchanged: Context E1/E2/E4, Roles L1/L2/L3, footers, all measured numbers identical. Both boards screenshot-verified as TL-0 siblings. 23+23 of my own nodes deleted and rewritten; no Owner-owned node touched."
     },
     {
       "id": "E-25-16",
       "at": "2026-12-01T15:20:48.734Z",
       "what": "Header section removed; both variants (10H6-0 Roles, 10H7-0 Context) rebuilt in the exact 08-Settings (1A9-0) row language",
-      "detail": "Erik: 'yes you should remove the header section. but also you still didnt style the new page variants consistently with the canonical pages'. Both artboards cleared (children deleted) and rewritten 08-Settings-style: section eyebrows mono 9 #B4B4B4 ls .1em with the section toggle on the right; rows borderTop 1px #EAEAEA, paddingBlock 10, baseline, label Geist 11/500 #111, values mono 10.5 #111 marginLeft auto; notes Geist 10.5 #A3A3A3; controls h26 (selects white/#EAEAEA border, mono 10 with chevron, num fields #FAFAFA); chips #F5F5F5 mono 10; footer borderTop with mono-10 hint, Reset link, black Save changes pill h26; two columns x278 w620 + x936 w464 exactly like 1A9-0. No header band anywhere (DEC-25-07). The TL-0 top-right status block overlapped the right column without a header, so it was removed from both boards (nodes 11CD-0, 11GK-0 deleted — my own nodes only). All functionality preserved: E1 11 chips + honest 9-tool measurement note, E2 six controls + metrics, E4 four controls + 0.6s note + profile fragment; Roles keeps L1/L2/L3 selects, numbered fallbacks, dashed none, + add fallback, depth rows, fire-condition note. Lesson recorded: quoted font names inside style attributes silently drop the whole style block — always unquoted Geist/Geist Mono; text-transform unsupported, uppercase baked in.",
+      "detail": "Owner: 'yes you should remove the header section. but also you still didnt style the new page variants consistently with the canonical pages'. Both artboards cleared (children deleted) and rewritten 08-Settings-style: section eyebrows mono 9 #B4B4B4 ls .1em with the section toggle on the right; rows borderTop 1px #EAEAEA, paddingBlock 10, baseline, label Geist 11/500 #111, values mono 10.5 #111 marginLeft auto; notes Geist 10.5 #A3A3A3; controls h26 (selects white/#EAEAEA border, mono 10 with chevron, num fields #FAFAFA); chips #F5F5F5 mono 10; footer borderTop with mono-10 hint, Reset link, black Save changes pill h26; two columns x278 w620 + x936 w464 exactly like 1A9-0. No header band anywhere (DEC-25-07). The TL-0 top-right status block overlapped the right column without a header, so it was removed from both boards (nodes 11CD-0, 11GK-0 deleted — my own nodes only). All functionality preserved: E1 11 chips + honest 9-tool measurement note, E2 six controls + metrics, E4 four controls + 0.6s note + profile fragment; Roles keeps L1/L2/L3 selects, numbered fallbacks, dashed none, + add fallback, depth rows, fire-condition note. Lesson recorded: quoted font names inside style attributes silently drop the whole style block — always unquoted Geist/Geist Mono; text-transform unsupported, uppercase baked in.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0 artboards 11 Roles — canonical variant (10H6-0) and 12 Context — canonical variant (10H7-0)"
       ],
@@ -726,7 +726,7 @@
       "id": "E-25-17",
       "at": "2026-12-01T22:26:38.606Z",
       "what": "Both variants reflowed to a single 620px column; the side blocks moved below the two main sections",
-      "detail": "Erik: 'keep both pages single column. move the side rails below the other two options.' Both artboards rebuilt: one column at x278 w620 holding the two main sections first (Context: TOOL SUBSET, PRUNE; Roles: L1, L2), then the former right-column blocks below them (Context: LAZY LOCAL SUMMARY, PROFILE FRAGMENT; Roles: L3, DEPTH). Same 08-Settings tokens throughout: mono-9 #B4B4B4 eyebrows with the section toggle at the right, borderTop #EAEAEA baseline rows (Geist 11/500 #111 label, mono 10.5 #111 value marginLeft auto), Geist 10.5 #A3A3A3 notes, h26 controls, #F5F5F5 chips, footer with mono hint + Reset + black Save pill. Because the content no longer fits 900px in one column, the artboards were set to fit their content rather than clip: Context 1440x1097 (stack 1017), Roles 1440x934 (stack 805.5) with the sidebar chrome parameterised to the board height so the 'all systems healthy' block stays pinned to the bottom edge. Roles note copy tightened: the 'fallbacks tried top to bottom' hint appears once on the controller, where the ordering matters, instead of three times.",
+      "detail": "Owner: 'keep both pages single column. move the side rails below the other two options.' Both artboards rebuilt: one column at x278 w620 holding the two main sections first (Context: TOOL SUBSET, PRUNE; Roles: L1, L2), then the former right-column blocks below them (Context: LAZY LOCAL SUMMARY, PROFILE FRAGMENT; Roles: L3, DEPTH). Same 08-Settings tokens throughout: mono-9 #B4B4B4 eyebrows with the section toggle at the right, borderTop #EAEAEA baseline rows (Geist 11/500 #111 label, mono 10.5 #111 value marginLeft auto), Geist 10.5 #A3A3A3 notes, h26 controls, #F5F5F5 chips, footer with mono hint + Reset + black Save pill. Because the content no longer fits 900px in one column, the artboards were set to fit their content rather than clip: Context 1440x1097 (stack 1017), Roles 1440x934 (stack 805.5) with the sidebar chrome parameterised to the board height so the 'all systems healthy' block stays pinned to the bottom edge. Roles note copy tightened: the 'fallbacks tried top to bottom' hint appears once on the controller, where the ordering matters, instead of three times.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0 artboards 10H6-0 (11 Roles) and 10H7-0 (12 Context)"
       ],
@@ -736,7 +736,7 @@
       "id": "E-25-18",
       "at": "2026-12-01T22:30:00.988Z",
       "what": "Section switches moved off the eyebrow line into labelled rows (canonical D8 grammar)",
-      "detail": "Erik: 'the toggles are placed awkwardly.' The switches had been the right-hand item of the section eyebrow row, so a 32x18 black pill floated at the end of a 620px band next to a 9px whisper-weight label. Checked the canonical boards: 08 Settings has no switches at all (its header-row right action is a bordered button), and the canonical D8 lists a switch as the value of a normal row — label plus sub-line on the left, 32x18 pill pushed right by space-between (Advisory agent / 'Allow an advisory model to observe and suggest.'). Rebuilt both pages to that grammar: every switch is now the value of a hairline row whose label names what it turns on — Context: 'restrict child tools', 'prune at append', 'summarise locally'; Roles: 'active' on each of L1/L2/L3. Eyebrow rows carry only the section label, exactly like 08's read-only eyebrows. Board heights refit: Context 1440x1196, Roles 1440x985, chrome parameterised to each height.",
+      "detail": "Owner: 'the toggles are placed awkwardly.' The switches had been the right-hand item of the section eyebrow row, so a 32x18 black pill floated at the end of a 620px band next to a 9px whisper-weight label. Checked the canonical boards: 08 Settings has no switches at all (its header-row right action is a bordered button), and the canonical D8 lists a switch as the value of a normal row — label plus sub-line on the left, 32x18 pill pushed right by space-between (Advisory agent / 'Allow an advisory model to observe and suggest.'). Rebuilt both pages to that grammar: every switch is now the value of a hairline row whose label names what it turns on — Context: 'restrict child tools', 'prune at append', 'summarise locally'; Roles: 'active' on each of L1/L2/L3. Eyebrow rows carry only the section label, exactly like 08's read-only eyebrows. Board heights refit: Context 1440x1196, Roles 1440x985, chrome parameterised to each height.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles), 10H7-0 (12 Context)"
       ],
@@ -745,7 +745,7 @@
     {
       "id": "E-25-19",
       "at": "2026-12-01T22:34:09.886Z",
-      "what": "Erik's three review comments on the variant boards implemented (Edit subset button, per-role floor slider, L1/L2 toggles removed)",
+      "what": "Owner's three review comments on the variant boards implemented (Edit subset button, per-role floor slider, L1/L2 toggles removed)",
       "detail": "1) 'there needs to be an Edit subset button like on the other variant' — the original 10 Context page pairs '11 of 26 tools' with an Edit subset button (h26, padding-inline 10, radius 5, 1px #D9D6D1 border). Added the same control to the variant, attached to the 'given tools' row so it labels the thing it edits rather than floating in a header slot; button uses the 08 token border #D4D4D4, radius 5, h26, Geist 11.5 #111. 2) 'there needs to be a fallback floor slider to set the minimum decode for each agent's model, from 0 to 100 tps' — added a 'floor' row per role (L1 35 tps, L2 45 tps, L3 40 tps): sub-label 'min decode · 0–100 tps', 200px track (#EAEAEA 3px, filled #111 to the value), 12px white knob with #111 ring, mono value at the right. This maps onto the router_policy floorTps field (integer 0..100), so the control has a real backend counterpart. 3) 'l1 and l2 are always active they dont need the toggle' — dropped the switch rows from L1 and L2 (their eyebrows already say ALWAYS ON); L3 keeps 'active'. All three threads resolved in Paper. Both boards refit: Context 1440x1208, Roles 1440x1028, chrome parameterised to each height.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H7-0 (12 Context), 10H6-0 (11 Roles)"
@@ -756,7 +756,7 @@
       "id": "E-25-20",
       "at": "2026-12-01T22:37:36.439Z",
       "what": "Advisor role added to the Roles variant as a peer outside the level hierarchy",
-      "detail": "Erik: 'on the roles page I also want another role added: Advisor. however this is outside the level hierarchy so dont add L4 in the title.' Added a fourth role block between L3 and DEPTH, titled 'ADVISOR — OUTSIDE THE LEVEL HIERARCHY' (no L4 prefix, so it does not read as the next rung). It carries the same row grammar as the levels: an 'active' switch (off by default in the note), model select (deepseek-v4-pro · remote), fallback 1 (none), '+ add fallback', and a floor slider (30 tps), plus a note stating what makes it different — it watches routing, reads the ledger and suggests changes but owns no task, spawns nothing and is never counted as subagent depth. Mirrors the canonical D8 'Advisory agent / Allow an advisory model to observe and suggest.' block and the router_policy advisoryModel field. DEPTH section gained an 'advisor — does not count towards depth — advisory' row so the depth arithmetic is explicit, and the footer now reads 'Save writes the roles and subagent: maxDepth to the DSH profile.' Roles board refit to 1440x1334.",
+      "detail": "Owner: 'on the roles page I also want another role added: Advisor. however this is outside the level hierarchy so dont add L4 in the title.' Added a fourth role block between L3 and DEPTH, titled 'ADVISOR — OUTSIDE THE LEVEL HIERARCHY' (no L4 prefix, so it does not read as the next rung). It carries the same row grammar as the levels: an 'active' switch (off by default in the note), model select (deepseek-v4-pro · remote), fallback 1 (none), '+ add fallback', and a floor slider (30 tps), plus a note stating what makes it different — it watches routing, reads the ledger and suggests changes but owns no task, spawns nothing and is never counted as subagent depth. Mirrors the canonical D8 'Advisory agent / Allow an advisory model to observe and suggest.' block and the router_policy advisoryModel field. DEPTH section gained an 'advisor — does not count towards depth — advisory' row so the depth arithmetic is explicit, and the footer now reads 'Save writes the roles and subagent: maxDepth to the DSH profile.' Roles board refit to 1440x1334.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
       ],
@@ -766,7 +766,7 @@
       "id": "E-25-21",
       "at": "2026-12-01T22:38:19.577Z",
       "what": "DEPTH section removed from the Roles variant",
-      "detail": "Erik: 'remove the depth component.' Deleted the whole DEPTH — WRITES TO DSH PROFILE block from 11 Roles: its eyebrow, the 'subagent maxDepth 3 with L3 on, 2 with L3 off → 3' row and the 'advisor — does not count towards depth → advisory' row. The block's closing sentence described fallback behaviour rather than depth, so it was not dropped with it: the rule now reads at the end of the L1 note ('Fallbacks are tried top to bottom and fire only when the primary is resident-blocked, over headroom or below its floor'), keeping the firing condition next to the controls it governs. Footer changed from 'Save writes the roles and subagent: maxDepth…' to 'Save writes the roles to the DSH profile.' since maxDepth is no longer on this page. Board refit 1440x1187.",
+      "detail": "Owner: 'remove the depth component.' Deleted the whole DEPTH — WRITES TO DSH PROFILE block from 11 Roles: its eyebrow, the 'subagent maxDepth 3 with L3 on, 2 with L3 off → 3' row and the 'advisor — does not count towards depth → advisory' row. The block's closing sentence described fallback behaviour rather than depth, so it was not dropped with it: the rule now reads at the end of the L1 note ('Fallbacks are tried top to bottom and fire only when the primary is resident-blocked, over headroom or below its floor'), keeping the firing condition next to the controls it governs. Footer changed from 'Save writes the roles and subagent: maxDepth…' to 'Save writes the roles to the DSH profile.' since maxDepth is no longer on this page. Board refit 1440x1187.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
       ],
@@ -776,7 +776,7 @@
       "id": "E-25-22",
       "at": "2026-12-01T22:39:42.476Z",
       "what": "Advisor reframed as a Controller-spawned subagent with a strong model, still outside the levels",
-      "detail": "Erik: 'The advisor is a subagent with a strong model that the Controller agent is supposed to ask for advice, review, etc when needed.' The block previously read as a passive observer ('a peer, not a level') which understated it. Rewritten: eyebrow 'ADVISOR — OUTSIDE THE LEVELS' (still no L4); model row now states 'strong — the best you have' beside the select so the model strength is the point; a new 'called by / spawned on demand / Controller' row makes the spawn relationship explicit in the row language rather than only in prose; the note now says it is a subagent the Controller summons for advice, a review or a second opinion, that it answers only to the Controller, and that it sits outside the L1/L2/L3 chain — nothing delegates to it and it delegates nothing. Board refit 1440x1223.",
+      "detail": "Owner: 'The advisor is a subagent with a strong model that the Controller agent is supposed to ask for advice, review, etc when needed.' The block previously read as a passive observer ('a peer, not a level') which understated it. Rewritten: eyebrow 'ADVISOR — OUTSIDE THE LEVELS' (still no L4); model row now states 'strong — the best you have' beside the select so the model strength is the point; a new 'called by / spawned on demand / Controller' row makes the spawn relationship explicit in the row language rather than only in prose; the note now says it is a subagent the Controller summons for advice, a review or a second opinion, that it answers only to the Controller, and that it sits outside the L1/L2/L3 chain — nothing delegates to it and it delegates nothing. Board refit 1440x1223.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 10H6-0 (11 Roles)"
       ],
@@ -786,7 +786,7 @@
       "id": "E-25-23",
       "at": "2026-12-01T22:50:07.965Z",
       "what": "Canonical spec pages created for the Context and Roles pages (p-1-0 artboards 13 and 14)",
-      "detail": "Erik approved both pages and asked for a spec page per page, 'a canonical doc to document the app'. Built two spec boards below the pages on p-1-0 in the existing 00 · Spec grammar (mono eyebrow 10 + version line, Geist 38/600 title ls -0.035em, 14/160% #666 description, 1312px content at 64px margins, numbered cards in a 3 x 400px grid, 1px #EAEAEA band rules, mono footer). 14 · Context — spec (1440x2034): purpose/placement/row grammar, a 14-row control -> field -> type -> behaviour table, states (off/on/dirty/saving/saved/error), no-telemetry behaviour, interactions incl. the 409 conflict path, validation, persistence fragment, Story/Scene acceptance. 13 · Roles — spec (1440x1844): the four role blocks and the spawn graph, who may be switched, an 8-row binding table, fallback order and floor semantics, states, interactions, validation, the roles profile fragment, acceptance. Both boards declare the page/field contract rather than restating the screenshot, and docs/DSH-UI.md gained a 'Page specs (Run 25)' section linking them and stating the grammar rule that a control with no row in the binding table does not belong on the page. Paper lesson recorded: an angle-bracket placeholder inside body text (`dsh.agents.<role>.model`) is parsed as an HTML tag by write_html, which split the cell into two text nodes and wrapped the path — escape as &lt;role&gt; (or write the cell as plain text) when a field path needs a placeholder.",
+      "detail": "Owner approved both pages and asked for a spec page per page, 'a canonical doc to document the app'. Built two spec boards below the pages on p-1-0 in the existing 00 · Spec grammar (mono eyebrow 10 + version line, Geist 38/600 title ls -0.035em, 14/160% #666 description, 1312px content at 64px margins, numbered cards in a 3 x 400px grid, 1px #EAEAEA band rules, mono footer). 14 · Context — spec (1440x2034): purpose/placement/row grammar, a 14-row control -> field -> type -> behaviour table, states (off/on/dirty/saving/saved/error), no-telemetry behaviour, interactions incl. the 409 conflict path, validation, persistence fragment, Story/Scene acceptance. 13 · Roles — spec (1440x1844): the four role blocks and the spawn graph, who may be switched, an 8-row binding table, fallback order and floor semantics, states, interactions, validation, the roles profile fragment, acceptance. Both boards declare the page/field contract rather than restating the screenshot, and docs/DSH-UI.md gained a 'Page specs (Run 25)' section linking them and stating the grammar rule that a control with no row in the binding table does not belong on the page. Paper lesson recorded: an angle-bracket placeholder inside body text (`dsh.agents.<role>.model`) is parsed as an HTML tag by write_html, which split the cell into two text nodes and wrapped the path — escape as &lt;role&gt; (or write the cell as plain text) when a field path needs a placeholder.",
       "artifacts": [
         "paper 01M886MM65ERCVH3JBN3RP81N8 p-1-0: 12L4-0 (14 Context spec), 12L3-0 (13 Roles spec)",
         "docs/DSH-UI.md#L146"
@@ -825,7 +825,7 @@
       "id": "E-25-26",
       "at": "2026-12-01T23:09:50.872Z",
       "what": "Cycle 3: the settings document (context + roles) with a rev/If-Match guard, TDD red-to-green",
-      "detail": "Resolution recorded rather than assumed: the Policy aggregate keeps its five routing fields (the sentence, decide(), telemetry and ledger depend on it), and the two page fragments live in one settings document with its own rev — which is what /api/router/settings already served. The spec card 08 wording says 'the context fragment of the policy'; the implementation stores it in the settings document with the same If-Match semantics, and the wording needs Erik's confirmation at review. packages/plugin/host/settings-api.test.ts was written first and failed on the missing module, then settings-api.ts: RouterSettingsSchema (context, roles, rev), SettingsPatchSchema (both optional), PATCH_KEYS allow-list, createSettingsApi with SettingsConflict (carries the current document) and SettingsInvalid (names the field the page must mark, prefixed context.* / roles.*). It reuses the domain validators, so an invalid context or roles write cannot reach the store: 7/7 green.",
+      "detail": "Resolution recorded rather than assumed: the Policy aggregate keeps its five routing fields (the sentence, decide(), telemetry and ledger depend on it), and the two page fragments live in one settings document with its own rev — which is what /api/router/settings already served. The spec card 08 wording says 'the context fragment of the policy'; the implementation stores it in the settings document with the same If-Match semantics, and the wording needs Owner's confirmation at review. packages/plugin/host/settings-api.test.ts was written first and failed on the missing module, then settings-api.ts: RouterSettingsSchema (context, roles, rev), SettingsPatchSchema (both optional), PATCH_KEYS allow-list, createSettingsApi with SettingsConflict (carries the current document) and SettingsInvalid (names the field the page must mark, prefixed context.* / roles.*). It reuses the domain validators, so an invalid context or roles write cannot reach the store: 7/7 green.",
       "artifacts": [
         "packages/plugin/host/settings-api.ts",
         "packages/plugin/host/settings-api.test.ts"
@@ -947,7 +947,7 @@
       "id": "E-25-35",
       "at": "2026-12-02T00:55:13.961Z",
       "what": "Run page resynced to the repaired truth: requirement texts, next action and a review register board",
-      "detail": "The Paper run page had drifted from run.json again after five repair waves. Updated: the seven requirement texts now describe what was actually built (labelled switch + 11 chips + working editor; per-entry fallback slots with the empty-slot rule; no-telemetry and catalogue-stale states; the Advisor as a Controller-spawned subagent; the fluid column with DEC-25-08 named; states including disabled controls that cannot mutate), pushed onto the mapped R1c nodes. Added a new board on p-10-0, R6b · Review register, decisions and repairs (13C2-0), which records every verdict including the failures — R6b-1 reviewer CHANGES REQUESTED, R6b-2 verifier FAIL (unreachable), R6b-3 FAIL (partial), R6b-4 FAIL (narrow), R6b-5 CHANGES REQUESTED (the three current blockers) — plus DEC-25-08 (fluid column, pending Erik), DEC-25-09 (implement the profile write, no cut), the nine repairs and the four open follow-ups. The R1 next-action card was mapped so it can no longer say 'S3 cycle 5b'. paper-sync check reports 45 nodes matched (was 43), run-state valid.",
+      "detail": "The Paper run page had drifted from run.json again after five repair waves. Updated: the seven requirement texts now describe what was actually built (labelled switch + 11 chips + working editor; per-entry fallback slots with the empty-slot rule; no-telemetry and catalogue-stale states; the Advisor as a Controller-spawned subagent; the fluid column with DEC-25-08 named; states including disabled controls that cannot mutate), pushed onto the mapped R1c nodes. Added a new board on p-10-0, R6b · Review register, decisions and repairs (13C2-0), which records every verdict including the failures — R6b-1 reviewer CHANGES REQUESTED, R6b-2 verifier FAIL (unreachable), R6b-3 FAIL (partial), R6b-4 FAIL (narrow), R6b-5 CHANGES REQUESTED (the three current blockers) — plus DEC-25-08 (fluid column, pending Owner), DEC-25-09 (implement the profile write, no cut), the nine repairs and the four open follow-ups. The R1 next-action card was mapped so it can no longer say 'S3 cycle 5b'. paper-sync check reports 45 nodes matched (was 43), run-state valid.",
       "artifacts": [
         "paper p-10-0: 13AC-0 (requirements), 13C2-0 (R6b review register), TQA-0 (RT1)",
         "runs/25-context-page/paper-map.json",
@@ -1043,7 +1043,7 @@
       "date": "2026-12-02",
       "commit": "0b2394f",
       "verdict": "revise",
-      "findings": "Gates green at the reviewed commit (tsc both, 606/604/0, paper-sync 45, run-state valid) and the wave-2 repairs are real. Three blockers: (1) the engine-only catalogue makes every Save a 400 including Context-only (fixed after the review by the live union, committed 2d7618f); (2) acceptance #2 is not met and the corrected binding sat on a decision pending Erik's approval, with DEC-25-09 still saying 'implement the profile write'; (3) three of the four role blocks are inert — L1 model/fallbacks never apply, the Advisor is never spawned, the L3 switch only changes the global path and no maxDepth write exists — and docs/DSH-UI.md claims effects the code lacks. Should-fix: Reset is a no-op after a 400/500, a saved prune budget applies only after restart, prune enabled/mode/trigger unconsumed and mode vocabulary differs (summary vs summarise), saving only changes the label, typed mirror parity absent, no last-sample in the no-window note, hint shows settings rev, DEC-25-08 unapproved, Save fetch parsing untested, run.json traceability stale, loadSettingsOr silently resets.",
+      "findings": "Gates green at the reviewed commit (tsc both, 606/604/0, paper-sync 45, run-state valid) and the wave-2 repairs are real. Three blockers: (1) the engine-only catalogue makes every Save a 400 including Context-only (fixed after the review by the live union, committed 2d7618f); (2) acceptance #2 is not met and the corrected binding sat on a decision pending Owner's approval, with DEC-25-09 still saying 'implement the profile write'; (3) three of the four role blocks are inert — L1 model/fallbacks never apply, the Advisor is never spawned, the L3 switch only changes the global path and no maxDepth write exists — and docs/DSH-UI.md claims effects the code lacks. Should-fix: Reset is a no-op after a 400/500, a saved prune budget applies only after restart, prune enabled/mode/trigger unconsumed and mode vocabulary differs (summary vs summarise), saving only changes the label, typed mirror parity absent, no last-sample in the no-window note, hint shows settings rev, DEC-25-08 unapproved, Save fetch parsing untested, run.json traceability stale, loadSettingsOr silently resets.",
       "report": "runs/25-context-page/review/reviewer.md"
     },
     {
@@ -1073,7 +1073,7 @@
       "date": "2026-12-02",
       "commit": "b48a26d",
       "verdict": "approve",
-      "findings": "PASS R-25-01..07. Decisive check: PUT of the served default document unchanged -> 200 with the rev unchanged, every default model and fallback a member of the 9-id catalogue (host-real ids, no flash-next). Re-confirmed: offending-entry naming (roles.l2.fallbacks.0 / roles.l2.model), L3 depth (profile 1 when off, 2 when on, untouched by a Context-only save), Reset after a failed save returns to the committed document while keeping the draft, saving barrier under a paused PUT (one request, disabled button, saved rev+1), prune enabled with windowTokens 1048576 and the reserve cap refused in #B4261A, L1/Advisor read-only rows, 390 column 353 no overflow, Connection keeps the S5 panel, no console errors. Pending Erik: DEC-25-08/10/13/14.",
+      "findings": "PASS R-25-01..07. Decisive check: PUT of the served default document unchanged -> 200 with the rev unchanged, every default model and fallback a member of the 9-id catalogue (host-real ids, no flash-next). Re-confirmed: offending-entry naming (roles.l2.fallbacks.0 / roles.l2.model), L3 depth (profile 1 when off, 2 when on, untouched by a Context-only save), Reset after a failed save returns to the committed document while keeping the draft, saving barrier under a paused PUT (one request, disabled button, saved rev+1), prune enabled with windowTokens 1048576 and the reserve cap refused in #B4261A, L1/Advisor read-only rows, 390 column 353 no overflow, Connection keeps the S5 panel, no console errors. Pending Owner: DEC-25-08/10/13/14.",
       "report": "runs/25-context-page/review/verifier.md"
     },
     {
@@ -1083,7 +1083,7 @@
       "date": "2026-12-02",
       "commit": "2cac99b",
       "verdict": "approve",
-      "findings": "APPROVE. Confirmed at 2cac99b with a clean tree: tsc both 0 errors, suite 645/643/0/2, paper-sync 45 nodes, run-state valid. The two gates that blocked the record now pass and their artifacts were verified (verification.uiEvidence with the verifier report and instancePort 52280, paper-coverage.json 490 nodes / 445 waived, paper-content.json S1..S7 traceable), per-requirement traceability cites R6b-10/R6b-11, docs corrections landed, follow-ups completed. The code at b48a26d is unchanged and was verified there: catalogue-derived defaults with the live-shape saveable regression, L3 maxDepth 2/1 from the DSH depth rule with no write on unrelated saves, Reset-to-committed after failed saves, saving barrier, catalogue-stale/no-window states, tokens and column, L1/Advisor read-only. Outstanding for Erik: DEC-25-08/10/13/14 and his explicit approval of the replacement against DEC-25-09, then F-25-06 closes the spec re-binding.",
+      "findings": "APPROVE. Confirmed at 2cac99b with a clean tree: tsc both 0 errors, suite 645/643/0/2, paper-sync 45 nodes, run-state valid. The two gates that blocked the record now pass and their artifacts were verified (verification.uiEvidence with the verifier report and instancePort 52280, paper-coverage.json 490 nodes / 445 waived, paper-content.json S1..S7 traceable), per-requirement traceability cites R6b-10/R6b-11, docs corrections landed, follow-ups completed. The code at b48a26d is unchanged and was verified there: catalogue-derived defaults with the live-shape saveable regression, L3 maxDepth 2/1 from the DSH depth rule with no write on unrelated saves, Reset-to-committed after failed saves, saving barrier, catalogue-stale/no-window states, tokens and column, L1/Advisor read-only. Outstanding for Owner: DEC-25-08/10/13/14 and his explicit approval of the replacement against DEC-25-09, then F-25-06 closes the spec re-binding.",
       "report": "runs/25-context-page/review/reviewer.md"
     }
   ],
@@ -1108,7 +1108,7 @@
     },
     {
       "id": "F-25-06",
-      "text": "Spec board 12L3-0 binding table must be corrected to the real DSH surface (DEC-25-10) and the L1 floor row marked read-only (DEC-25-11) once Erik approves; docs/DSH-UI.md carries a matching note.",
+      "text": "Spec board 12L3-0 binding table must be corrected to the real DSH surface (DEC-25-10) and the L1 floor row marked read-only (DEC-25-11) once Owner approves; docs/DSH-UI.md carries a matching note.",
       "status": "covered"
     },
     {
@@ -1137,7 +1137,7 @@
   "notes": [
     "Depends on run 24 (T-029): the effect section needs that run's instrument and audit."
   ],
-  "nextAction": "At Review. DEC-25-16 landed and verified: Context/Roles are main-page tabs; verify-ui settings pass PASS with tab-bar captures at 1440 and 390. Erik's decisions DEC-25-08/10/13/14 decide closeout; on approval, F-25-06 corrects the spec board binding table and the run can be marked Done.",
+  "nextAction": "At Review. DEC-25-16 landed and verified: Context/Roles are main-page tabs; verify-ui settings pass PASS with tab-bar captures at 1440 and 390. Owner's decisions DEC-25-08/10/13/14 decide closeout; on approval, F-25-06 corrects the spec board binding table and the run can be marked Done.",
   "links": {
     "page": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-10-0",
     "card": "U49-0"
@@ -1164,7 +1164,7 @@
     },
     "tokens": "08 Settings (1A9-0) row grammar + TL-0 chrome; single 620 px column; no header band",
     "notes": [
-      "Approved by Erik after five review rounds: functionality preserved, header band removed, rails removed, switches moved into labelled rows, single column, side blocks below the main sections.",
+      "Approved by Owner after five review rounds: functionality preserved, header band removed, rails removed, switches moved into labelled rows, single column, side blocks below the main sections.",
       "The spec boards are the contract: control -> field -> type -> behaviour, states, validation, persistence fragment and acceptance tests.",
       "The Advisor is a Controller-spawned subagent with a strong model, outside the level chain; L1/L2 carry no switch."
     ],
@@ -1192,20 +1192,20 @@
     "R6b-9 verifier · FAIL · a3c6bf3 · defaults named an id no live source advertises (flash-next)",
     "R6b-11 reviewer · APPROVE · 2cac99b · record gates pass; code unchanged since the verifier's PASS at b48a26d",
     "R6b-10 verifier · PASS · b48a26d · R-25-01..07; PUT of the served default document unchanged -> 200; L3 1/2 live; Reset; saving barrier; captures 1440+390",
-    "DECISIONS · DEC-25-08 fluid column · DEC-25-09 Erik: implement profile writes · DEC-25-10 binding through the router · DEC-25-11 L1 floor policy-owned · DEC-25-12 catalogue universe · DEC-25-13 L1/Advisor read-only, L3 maxDepth · DEC-25-14 catalogue-derived defaults — the last four await Erik",
+    "DECISIONS · DEC-25-08 fluid column · DEC-25-09 Owner: implement profile writes · DEC-25-10 binding through the router · DEC-25-11 L1 floor policy-owned · DEC-25-12 catalogue universe · DEC-25-13 L1/Advisor read-only, L3 maxDepth · DEC-25-14 catalogue-derived defaults — the last four await Owner",
     "FOLLOW-UPS · F-25-01 build id ignores UI · F-25-02 unconsumed fragments · F-25-03 parseInt If-Match · F-25-04 canonical --danger · F-25-05 harness opener · F-25-06 spec re-binding · F-25-07 live-profile test · F-25-08 L3 initial state · F-25-09 doc rows",
-    "R6b-12 implementer · PASS · DEC-25-16 · Erik: Context/Roles move from DSH Settings to main-page tabs (6th/7th). Shell TABS+fetch+fill extended; SettingsSection keeps Connection; status card serves both; verify-ui settings pass PASS via the tab bar (dirty/Reset, 1440+390, no overflow); five->seven tabs copy across pages/tests/docs.",
-    "R6b-13 Erik review · FAIL (narrow) · 3d46063 · Context/Roles content sat flush on the sidebar divider (first ink x=280 at 1440, x=0 at 390; every other tab starts panel+32): SettingsPage has no PageFrame and gained no shell gutter as a main-page tab.",
+    "R6b-12 implementer · PASS · DEC-25-16 · Owner: Context/Roles move from DSH Settings to main-page tabs (6th/7th). Shell TABS+fetch+fill extended; SettingsSection keeps Connection; status card serves both; verify-ui settings pass PASS via the tab bar (dirty/Reset, 1440+390, no overflow); five->seven tabs copy across pages/tests/docs.",
+    "R6b-13 Owner review · FAIL (narrow) · 3d46063 · Context/Roles content sat flush on the sidebar divider (first ink x=280 at 1440, x=0 at 390; every other tab starts panel+32): SettingsPage has no PageFrame and gained no shell gutter as a main-page tab.",
     "R6b-14 implementer · PASS · gutter fix · red guard test (shell-gutter.test.ts) then shell hosts the settings mount in .router-settings-host with the canonical 32/20 gutters; harness re-PASS: labels x=313 (panel+33) at 1440, x=21 at 390, dirty/Reset re-verified, no overflow; suite 646/648.",
-    "R6b-15 Erik review · verify the pages with DevTools, not only captures",
+    "R6b-15 Owner review · verify the pages with DevTools, not only captures",
     "R6b-16 implementer · PASS · verify-ui --settings now drives both tabs through the DevTools MCP (get_state → dispatch → wait → diff_state) and asserts the Model, the Command chain and the DOM: Context Toggled prune.enabled → diff [draft.context.prune.enabled, dirty] → rows inert → RequestedSave → SaveSettings Command → status saved, rev 1→2; Roles adds an empty fallback slot → status blocked, no Command runs, read-only advisor.floorTps dispatch refused (empty diff). Evidence: docs/assets/runs/25-context-page/verify-ui/devtools/*.json",
-    "R6b-17 Erik review · the Context/Roles tabs must be centred and the same width as the other tabs (they were a 620px left column)",
+    "R6b-17 Owner review · the Context/Roles tabs must be centred and the same width as the other tabs (they were a 620px left column)",
     "R6b-18 implementer · PASS · centered frame: .router-settings-host carries PageFrame geometry (1180 centred, 32/20 gutter), the 620px column is gone; harness asserts geometry parity with .page-frame and a 1728 capture (width 1180, margins 134/134); captures refreshed",
     "R6b-19 delegation · team of 4 (coord-25 + visual-reviewer, verifier, record-keeper, disjoint scopes). Verdicts: desktop centring/width PASS (hairlines 312..1407 identical to Routing's content box; 1728 = 1180 with 134/135 gutters); verifier PASS on six-value parity; record-keeper kept run.json + Paper in sync (45 nodes). Visual-reviewer FAIL on the 390 leg: settings-context-390.png was byte-identical to settings-roles-390.png, and enabled selects painted to x=411 inside a 350px box.",
     "R6b-20 implementer · PASS · mobile repair: the harness now opens Context before the 390 capture, hashes both captures and fails when they match, and asserts no control paints past the 20px gutter; rows wrap (ROWBAR flexWrap) and the native select caps at its column (minWidth 0 / maxWidth 100%), so a long model id no longer overflows. 390 report: contextCaptured true, distinct true, offenders 0, failures [].",
-    "R6b-21 Erik review · FAIL · L1 and the Advisor must be user configurable; only their on/off is fixed",
+    "R6b-21 Owner review · FAIL · L1 and the Advisor must be user configurable; only their on/off is fixed",
     "R6b-22 implementer · PASS · DEC-25-17: readOnlyPath keeps only the three enabled flags, L1/Advisor model+fallbacks+floor are writable, the Advisor becomes always-on (enabled true, hasSwitch false, validateRoles refuses off). Tests: rows editable, dispatch applies floors, toggles refused; DevTools: editableApplied (l1 35->44, advisor 30->25), l1Enabled/advisorEnabled true after a toggle attempt, readOnlyRefused; docs binding table rewritten; Paper board 13 labels updated.",
-    "R6b-23 Erik review · FAIL · the Overview main-model selector and the Roles L1 model row were two independent fields for one slot",
+    "R6b-23 Owner review · FAIL · the Overview main-model selector and the Roles L1 model row were two independent fields for one slot",
     "R6b-24 implementer · PASS · DEC-25-18: policy.mainModel is the single source; the settings GET mirrors it into roles.l1.model, a changed L1 model on save writes the policy through (only when the value changed), and an id no catalogue knows is refused by the store with 400 roles.l1.model. DevTools proof: picking Qwen3.8-27B-oQ4e-mtp on Roles saved and moved policy.mainModel to the same id; document mirrors it. Tests: settings-l1-policy.test.js 3/3; suite 652/654.",
     "R6b-25 verifier · PASS · DEC-25-18 independently checked: GET mirrors policy.mainModel (index.js withPolicyMainModel), the write-through fires only on a changed L1 model, the catalogue refuses an unknown id, and the DevTools assertion is real (policyModel === picked === documentModel). Evidence: runs/25-context-page/review/verify-l1-slot.md. Two findings: a 409 handed the page an unmirrored current document, and the write-through labelled the policy with the raw id.",
     "R6b-26 implementer · PASS · both findings repaired: the 409 payload now applies the same mirror to current (test 4/4), and resolveRoleModel carries the model label (remote entry label, else the id) so the Overview shows the real name after a Roles-driven change. Suite 653/655."

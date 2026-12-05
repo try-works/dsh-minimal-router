@@ -1,11 +1,11 @@
-// Migration (R-35-04 / DEC-35-02): boot with a COPY of Erik's real settings document.
+// Migration (R-35-04 / DEC-35-02): boot with a COPY of Owner's real settings document.
 import fs from "node:fs"
 import { createHash } from "node:crypto"
 import {
   bootHost, settingsRoute, invokeRoute, tempDir, settle, defaultSettings
 } from "./boot.mjs"
 
-const REAL = "/Users/erik/.dsh/storages/dsh-local-router/settings-pages.json"
+const REAL = "~/.dsh/storages/dsh-local-router/settings-pages.json"
 const sha = (file) => createHash("sha256").update(fs.readFileSync(file)).digest("hex")
 const out = { source: { path: REAL, sha256: sha(REAL), mtime: fs.statSync(REAL).mtime.toISOString() } }
 

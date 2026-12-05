@@ -21,7 +21,7 @@
         },
         {
           "node": "1AR0-0",
-          "text": "R-36-01, R-36-02, R-36-03, R-36-04, R-36-05, R-36-06, R-36-07, R-36-08, R-36-09, R-36-10 and acceptance 1–5 in run.json; DEC-36-01…21 approved by Erik 2026-12-04 before implementation."
+          "text": "R-36-01, R-36-02, R-36-03, R-36-04, R-36-05, R-36-06, R-36-07, R-36-08, R-36-09, R-36-10 and acceptance 1–5 in run.json; DEC-36-01…21 approved by Owner 2026-12-04 before implementation."
         }
       ]
     },
@@ -131,7 +131,7 @@
         },
         {
           "node": "1ARU-0",
-          "text": "The R2c summary is written, but run.json stages.S5 is still pending: open closeout items are the p-3-0 blueprint, the p-G-0 mirror for Erik, and F-36-06 (per-model tpsSource is a proxy)."
+          "text": "The R2c summary is written, but run.json stages.S5 is still pending: open closeout items are the p-3-0 blueprint, the p-G-0 mirror for Owner, and F-36-06 (per-model tpsSource is a proxy)."
         }
       ]
     },
@@ -175,7 +175,7 @@
         },
         {
           "node": "1AS6-0",
-          "text": "R6b records REVISE and run.json reviewer is null: a second independent review of b452024 and Erik's explicit approval are still open, so the run stays at Review."
+          "text": "R6b records REVISE and run.json reviewer is null: a second independent review of b452024 and Owner's explicit approval are still open, so the run stays at Review."
         }
       ]
     }

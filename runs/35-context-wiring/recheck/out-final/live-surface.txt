@@ -16,7 +16,7 @@ DeepSeek  15280 erik   27u  IPv4 0xccc94c9a7e942cab      0t0  TCP 127.0.0.1:5810
 total 0
 drwxr-xr-x@  3 erik  staff   96 Nov 27 13:42 .
 drwxr-xr-x@ 26 erik  staff  832 Nov 27 13:42 ..
-lrwxr-xr-x@  1 erik  staff   48 Nov 27 13:42 plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin
+lrwxr-xr-x@  1 erik  staff   48 Nov 27 13:42 plugin -> ./packages/plugin
 
 --- newest audit rows, written by this running host AFTER 42eefb3 ---
 {"at":"2026-12-04T15:34:03.845Z","tool":"run_code","sessionId":"3a317893-12ae-49a5-a754-c0841f2d619e","subagent":true,"charsBefore":390,"charsAfter":390,"mode":"off"}

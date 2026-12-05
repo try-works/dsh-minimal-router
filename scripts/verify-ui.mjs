@@ -581,7 +581,7 @@ if (args.includes("--settings")) {
         const invalidEntries = await dtCall("list_entries", { session: rolesSession, limit: 20 })
         const invalidRows = invalidEntries?.result?.rows ?? []
         const commandsRan = invalidRows.filter((row) => row.tag === "CommandStarted").length
-        // Erik (2026-12-03): L1 and the Advisor are user configurable, so a model
+        // Owner (2026-12-03): L1 and the Advisor are user configurable, so a model
         // or floor edit must land; only their on/off is refused.
         const editableEdit = await dtCall("dispatch", { session: rolesSession, instance: 0, messages: [{ _tag: "ChangedNumber", path: "roles.l1.floorTps", value: 44 }, { _tag: "ChangedNumber", path: "roles.advisor.floorTps", value: 25 }] })
         const editableSeq = Array.isArray(editableEdit?.result?.outcomes) ? editableEdit.result.outcomes[0]?.seq : null

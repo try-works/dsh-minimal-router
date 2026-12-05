@@ -9,7 +9,7 @@ import { defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
 import type { SettingsDoc } from "./settings-save.ts"
 
-// DEC-34-13 (Erik, 2026-12-03): the Overview's role sentences and the Roles
+// DEC-34-13 (Owner, 2026-12-03): the Overview's role sentences and the Roles
 // page's four blocks read and write ONE settings document. The Overview writes
 // roles.l1.model, .l2.model, .l3.enabled, .l3.model and .advisor.model with the
 // same If-Match/PUT and 409-adopt discipline the Roles page uses; the host

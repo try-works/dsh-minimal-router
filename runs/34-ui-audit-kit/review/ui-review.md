@@ -1,7 +1,7 @@
 # Run 34 — visual UI review (ui34)
 
 Reviewer: **ui34** — independent visual reviewer, not the author of any Run 34 phase.
-Date: 2026-12-04. Repo: /Users/erik/DEV/dsh-local-router.
+Date: 2026-12-04. Repo: ..
 Design target: Paper file 01M886MM65ERCVH3JBN3RP81N8, page p-1B-0 **DSH router — pages v2** (the seven pages at 1440 and 390) and page p-1A-0 **DSH router — design system v2** (tokens 13RR-0, components 13RS-0, skeleton 13RT-0, states 13RU-0).
 Code under review: commits 4beadf5 (P6 repair), 3b2b28b (frame hugs content), da2f080 (P7 parity pass one), built as 7b76274b.
 
@@ -416,7 +416,7 @@ Severity: **blocker** = the page is not the approved page at the reviewed width;
 
 ### Blockers
 
-1. **390 · all seven pages · the page frame is a raised card.** Paper 16XY-0 (Overview), 181R-0 (Models), 16HU-0 (Routing), 16Z0-0 (Activity), 17W9-0 (Engine), 19C4-0 (Context), 19LC-0 (Roles) are flat: #FFFFFF ground, padding 20, gap 20, no border, no radius. Live .page-frame at 390 has border 1px solid #DFDFDD and border-radius 8px. This is the first thing visible in every 390 composite. Change the page-frame surface at 760 and below in packages/ui/src/PageFrame.ts (or its CSS) to be flat. Paper: 16XY-0 computed; live: .page-frame (getBoundingClientRect 390/385 x 513...1410; getComputedStyle border 1px #DFDFDD, radius 8). Note the boards themselves switch: the 1440 frame is a card, the 390 frame is flat. Matching the approved boards means flat at 390; if the one-panel rule is meant to hold at both widths, that is a board change for Erik, not a silent live deviation.
+1. **390 · all seven pages · the page frame is a raised card.** Paper 16XY-0 (Overview), 181R-0 (Models), 16HU-0 (Routing), 16Z0-0 (Activity), 17W9-0 (Engine), 19C4-0 (Context), 19LC-0 (Roles) are flat: #FFFFFF ground, padding 20, gap 20, no border, no radius. Live .page-frame at 390 has border 1px solid #DFDFDD and border-radius 8px. This is the first thing visible in every 390 composite. Change the page-frame surface at 760 and below in packages/ui/src/PageFrame.ts (or its CSS) to be flat. Paper: 16XY-0 computed; live: .page-frame (getBoundingClientRect 390/385 x 513...1410; getComputedStyle border 1px #DFDFDD, radius 8). Note the boards themselves switch: the 1440 frame is a card, the 390 frame is flat. Matching the approved boards means flat at 390; if the one-panel rule is meant to hold at both widths, that is a board change for Owner, not a silent live deviation.
 2. **390 · all seven pages · the plugin shell bar is a different composition.** Paper 16X7-0: padding-inline 12, gap 2; 16X8-0: 28px high, padding 8px; 16X9-0: Inter 12/16; status and actions on their own 44px row (16XM-0, gap 12, right-aligned, padding-inline 12). Live ui-tabs-list: padding 0 20, gap 12, min-height 115; .router-shell-tab: 32px high, no horizontal padding, Inter 13/18; .router-shell-status at x=206 and .router-shell-actions at x=278 on the wrapped tab line, not on a status row. The board wraps 5+2 tabs and puts the status below; the live wraps 6+1 and puts the status beside Roles. Change the 760-and-below rules in packages/plugin/client/ShellCss.ts and re-measure --shell-header (DEC-34-05's 115 is a measurement of the current composition, not of the board's).
 3. **1440 · Overview · Recent calls is capped at 840px.** Paper 166M-0, 166N-0 and 166R-0 span the full content width (1114px measured in the 1180 frame). Live .router-recent-row and .router-recent-empty have max-width: 840px; the rows end at 1153px while the rule and meter end at 1407px. Change: remove max-width 840px (or bind it to the frame width) in packages/ui/src/Overview.ts lines 63-64. The board shows no measure cap and the 720 measure token was deleted in P6.
 4. **Models · both widths · the page hierarchy is not the board's.** Paper 17RB-0 note body: Inter 13/18 #333; live .router-note: Geist Mono 9.5/12 #5F5F5F. Paper 17UD-0 KPI label: Geist Mono 9.5/12 caps #5F5F5F; live .router-kpi-label: Inter 13/18 #5F5F5F. Paper 17UE-0 KPI value: Geist Mono 18/22; live .router-kpi-value: Geist 18/22 (proportional). Paper 17V2-0 Catalogue: Geist 20/24 500 #111; live .router-detail-label: Inter 13/18 #5F5F5F. These four roles are the page's hierarchy and all are one to three steps off. Change in packages/ui/src/EvidencePages.ts (the Models sheet) to the T3/T4/T5/D4 roles; the exact values are in this table.
@@ -489,7 +489,7 @@ Build check, from the live page:
 
 Evidence capture (already current; this is the command that produced the P7 files):
 
-    export PATH="/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
+    export PATH="~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
     node runs/34-ui-audit-kit/phases/P7/capture.mjs --tabs --widths
 
 Live computed-style dump (the method used here; a fresh CDP connection per width):

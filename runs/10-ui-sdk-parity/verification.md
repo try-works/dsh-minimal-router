@@ -4,7 +4,7 @@ Date: 2026-11-28. Verifier: run10-verifier (independent).
 
 ## Commands and results
 
-1. Tests: `NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node; "$NODE" --experimental-strip-types --test <scripts.test>` (repo's primary runtime node): PASS — full suite exit 0.
+1. Tests: `NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node; "$NODE" --experimental-strip-types --test <scripts.test>` (repo's primary runtime node): PASS — full suite exit 0.
 2. `"$NODE" node_modules/typescript/bin/tsc -p tsconfig.json`: PASS (TSC1-OK)
 3. `"$NODE" node_modules/typescript/bin/tsc -p tsconfig.test.json`: PASS (TSC2-OK)
 4. Isolated boot: `rm -rf /tmp/router-verify-run10b; export DSH_ROUTER_DATA_DIR=/tmp/router-verify-run10b; unset OMLX_API_KEY DSH_ROUTER_OMLX_API_KEY OMLX_BASE_URL DSH_ROUTER_OMLX_URL; "/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/dsh" --profile router-test --no-open --port 52218`

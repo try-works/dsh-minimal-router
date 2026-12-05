@@ -1,6 +1,6 @@
 # AGENTS.md — dsh-local-router (project guide)
 
-Read /Users/erik/DEV/AGENTS.md first: it owns the ecosystem vision, stack rules,
+Read ~/DEV/AGENTS.md first: it owns the ecosystem vision, stack rules,
 knowledge plugins and conventions. This file only adds project-local facts.
 
 ## What this repo is
@@ -198,18 +198,18 @@ setup pages are **Process 01–04** (archived reference, not runs).
   even for a small UI slice.
 - **Review:** native DSH subagent first (`subagent` by default; `subagent_fork`
   only when the child needs the parent's turns, with the spawn bound checked); named
-  `self-audit` + Erik approval only when no independent child is available.
+  `self-audit` + Owner approval only when no independent child is available.
   **No external CLI tier.** A parked child is not approval; fail closed.
-- **Approval gate:** reviewer APPROVE is not Erik approval. A run stays in Review
-  and T1 stays out of Done until Erik explicitly approves. Never write a final
+- **Approval gate:** reviewer APPROVE is not Owner approval. A run stays in Review
+  and T1 stays out of Done until Owner explicitly approves. Never write a final
   “approved”/Done state before that.
-- **Canonical pages are Erik-owned:** p-2-0/p-4-0/p-G-0 are read-only for agents
+- **Canonical pages are Owner-owned:** p-2-0/p-4-0/p-G-0 are read-only for agents
   and subagents during a run. UI work goes on the run page only. Unauthorized
   canonical edits: stop, report created/modified/deleted nodes, delete created
   nodes, and restore only from Paper history/approved capture — never reconstruct
   by guessing. The run is blocked until restored/reviewed.
 - **Paper UI gate:** build every UI on the **current run page** first, never on
-  canonical p-2-0/p-4-0. Canonical design pages are read-only unless Erik approves
+  canonical p-2-0/p-4-0. Canonical design pages are read-only unless Owner approves
   a canonical change. Verify the run design against R1c and the p-2-0 artboards,
   then have a separate ui-reviewer visually review it. Only an APPROVEd run design
   may be implemented; promote to canonical only in a later approved step.

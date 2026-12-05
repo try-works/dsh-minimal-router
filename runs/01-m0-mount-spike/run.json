@@ -184,10 +184,10 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done",
           "evidence": [
-            "Erik approved 2026-11-27"
+            "Owner approved 2026-11-27"
           ]
         },
         {
@@ -211,13 +211,13 @@
     ],
     "userApproval": "approved",
     "approvedAt": "2026-11-27",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "closeout": {
     "status": "done",
     "commit": "4773e0d",
     "frozenAt": "2026-11-27",
-    "receipt": "Erik approved 2026-11-27; Run 01 and T-002 Done; captures frozen."
+    "receipt": "Owner approved 2026-11-27; Run 01 and T-002 Done; captures frozen."
   },
   "evidence": [
     "docs/assets/runs/01-m0-mount-spike/ui/live-reading-1440.png",

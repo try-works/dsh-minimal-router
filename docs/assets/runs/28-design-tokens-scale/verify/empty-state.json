@@ -14,7 +14,7 @@
       "height": 20,
       "scrollHeight": 20,
       "clientHeight": 20,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-routing-1440.png"
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/empty-routing-1440.png"
     },
     "Activity": {
       "found": true,
@@ -27,7 +27,7 @@
       "height": 20,
       "scrollHeight": 20,
       "clientHeight": 20,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-activity-1440.png"
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/empty-activity-1440.png"
     }
   },
   "at390": {
@@ -42,7 +42,7 @@
       "height": 20,
       "scrollHeight": 20,
       "clientHeight": 20,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-routing-390.png"
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/empty-routing-390.png"
     },
     "Activity": {
       "found": true,
@@ -55,7 +55,7 @@
       "height": 20,
       "scrollHeight": 20,
       "clientHeight": 20,
-      "file": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/28-design-tokens-scale/verify/empty-activity-390.png"
+      "file": "./docs/assets/runs/28-design-tokens-scale/verify/empty-activity-390.png"
     }
   }
 }

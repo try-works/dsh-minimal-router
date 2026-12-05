@@ -26,7 +26,7 @@ Scope: `packages/plugin/lib/tool-result-pruner.js` and its wiring in
 - Web arm profile: `r24-web`, created fresh from the shipped web template, then the plugin installed into it:
   ```
   dsh --profile r24-web --from-default-profile web --dump-config
-  dsh plugin --profile r24-web add file:/Users/erik/DEV/dsh-local-router/packages/plugin
+  dsh plugin --profile r24-web add file:./packages/plugin
   ```
   (`dsh --profile r24-web --patch <overlay> --dump-config` then shows `id: router / name: '@dsh-local-router/plugin'` at line 1312 with the patched `config.prune`.)
 - Model for the arm runs: **TensorFold local** `provider: tensorfold, model: inkling-exl3` at `http://127.0.0.1:8080/v1` (`Authorization: Bearer local`), configured by the overlay because the launcher environment has no `DEEPSEEK_API_KEY`:
@@ -156,7 +156,7 @@ Eight audit files were checked and every count is zero: `/tmp/r24-headtail`, `/t
 `/tmp/r24-mainref`, `/tmp/r24-off`, `/tmp/r24-probe1`, `/tmp/r24-reference`, `/tmp/r24-summarise`, `/tmp/r24-webcheck`. The row key set is exactly
 `["at","tool","sessionId","subagent","charsBefore","charsAfter","mode","spillPath"]`; no body text, no excerpt.
 
-## 7. DevTools on separate instances (Erik's added requirement)
+## 7. DevTools on separate instances (Owner's added requirement)
 
 **Server.** Port 4774 was already bound when this verification began, by an Effect UI DevTools server started
 **before every instance below**:
@@ -183,7 +183,7 @@ Each instance was `dsh --profile r24-web --patch <overlay> --no-open --port <por
 the overlay set `router.enabled: true`, `policy {subagentScope: remoteOnly, mainScope: remoteOnly, floorTps: 0,
 mainModel: null}` and the arm's `prune.mode`. The token URL printed by the instance is not reproduced here
 (it is a capability URL). The summarise fail-open arm was exercised headless only (no web instance); it is not
-one of the three modes Erik named for a fresh instance.
+one of the three modes Owner named for a fresh instance.
 
 **Page under test.** Playwright (chromium-1255, viewport **1440×900**), headless:
 open the instance URL → `localStorage.routerDevtools = "1"` → reload → dismiss the preview notice →
@@ -282,7 +282,7 @@ verified is the pruner's own five behaviours in §2–§6.
 - **Activity tab could not show the pruned call** (§7): the pruner is host-side and the arms' session routing
   was never enabled, so the ledger has 0 rows. The DevTools loop itself (get_state → dispatch → wait →
   diff_state, session id + diff) is verified on all three fresh instances.
-- The summarise fail-open arm had no web instance (headless only); Erik's fresh-instance-per-arm instruction
+- The summarise fail-open arm had no web instance (headless only); Owner's fresh-instance-per-arm instruction
   named off/headTail/reference.
 - The `read` tool caps a single result at ~51 KB, so the 298 KB fixture reaches the model as 51,112 chars.
   That is still > 2.5× the trigger and is the real body the pruner saw; the spill file is exactly that body.
@@ -294,7 +294,7 @@ verified is the pruner's own five behaviours in §2–§6.
 ## 10. Live verification on mlx-serve (2026-12-01, lead + independent verifier)
 
 TensorFold (:8090) was stopped, so the whole surface was re-verified against the mlx-serve
-endpoint Erik has running: `http://127.0.0.1:11234/v1`, model
+endpoint Owner has running: `http://127.0.0.1:11234/v1`, model
 `Qwen3.8-Flash-Next-MLX-Serve-iQ-MLX-4.7bpw`, context 262,144, input text/image/video.
 The `router-verify` profile now points there through a profile-layer provider named `mlx`
 (`apiKeyEnv: MLX_API_KEY`, always exported as `local`); a `--patch` overlay still cannot
@@ -395,7 +395,7 @@ Live proof after the repair (`mode: nonsense`, real subagent boot):
 
 ## 11. Spawn-time bound and spawn prefill — measured (2026-12-01)
 
-Erik asked for R-24-02 and R-24-04 to be tested rather than assumed. The instrument is a
+Owner asked for R-24-02 and R-24-04 to be tested rather than assumed. The instrument is a
 proxy on **:11235** in front of mlx-serve **:11234** that forwards every request and records
 its `prompt_tokens` from the model's own SSE usage (`/tmp/llm-proxy.mjs`, log
 `/tmp/llm-proxy.jsonl`). The router-verify profile was pointed at the proxy for the duration.

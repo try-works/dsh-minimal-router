@@ -14,7 +14,7 @@
   "THR-0": "In progress",
   "THL-0": "Cut the prefill a spawned subagent costs. Today a child can start with ~100k tokens of inherited context, which oMLX spends minutes prefilling before the first token; the budget in the Context page (20000/10000/4000 chars) must bound what a child inherits, so the first request is small.",
   "THI-0": "The instrument exists first: tokens added per tool result, by tool name and session origin, in a JSONL audit that is the evidence for everything after it.\nA three-arm measurement on an idle oMLX (A today, B pruning at 20000/10000/4000 chars, C fork) records prompt tokens per turn, reused vs re-prefilled, tail growth and gate results.\nPruning happens on tool/result at append time only, and only when the session origin is subagent; the main session's tool output is untouched.\nReduction follows the documented order: dedupe by hash, then error-line extraction plus head, then structural summary with a spill pointer.\nThe original result stays reachable (spill path or session log) so the model can ask again; nothing is silently lost.\nGates pass with pruning on (both tsc, full suite, build) and the comparison shows a materially smaller tail, otherwise the cap does not ship.",
-  "THF-0": "Blocked on Erik's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction",
+  "THF-0": "Blocked on Owner's scope decision (F-24-03): re-scope Run 24 to append-time pruning, or open a run for spawn-time compaction",
   "TH7-0": "✓ S1 Requirement",
   "TH6-0": "✓ S2 Analysis & impact",
   "TH5-0": "✓ S3 Implementation",

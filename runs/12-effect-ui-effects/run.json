@@ -101,7 +101,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "Erik approval recorded",
+          "text": "Owner approval recorded",
           "status": "done"
         }
       ]
@@ -315,12 +315,12 @@
     "reviewer": "run12-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28"
   },
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-28",
     "commits": [
       "dc8b979",
@@ -328,6 +328,6 @@
       "9ff0c15",
       "4335707"
     ],
-    "receipt": "T-017 closed Done 2026-11-28 by Erik approval; policy writes are Commands with typed success/failure, 409 recovery and pending guard; 258/258 tests; verifier PASS."
+    "receipt": "T-017 closed Done 2026-11-28 by Owner approval; policy writes are Commands with typed success/failure, 409 recovery and pending guard; 258/258 tests; verifier PASS."
   }
 }

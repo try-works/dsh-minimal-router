@@ -27,7 +27,7 @@ read only to name the selector responsible. Numbers below are CSS px (the 390 ca
 
 ## Verdict
 
-**Erik's complaint is visible, not just measurable.** Flipping tabs changes the page
+**Owner's complaint is visible, not just measurable.** Flipping tabs changes the page
 skeleton, the gutter, the card language and the heading size. The pages look like five
 tickets implemented by five people who each had the same palette and nothing else.
 
@@ -122,7 +122,7 @@ Measured, same viewport: Overview gutter 44/44, content 1072 px, no max-width; e
 32/32, content 1096 px. Overview has **no footer** (`Overview.ts` contains no `Footer`; it is
 rendered on all four evidence pages and visible at y 841–850 there). Overview has no header
 band at all. Its rows, chips, radii, mono usage and table width are its own. This is the
-largest single cause of Erik's "not reusing components", bigger than F-22-03/04/05.
+largest single cause of Owner's "not reusing components", bigger than F-22-03/04/05.
 
 ### F-22-11 — no type scale · **confirmed as an effect, count needs correcting**
 
@@ -281,7 +281,7 @@ the KPI grid becomes 2-up; the Filters row gains `margin-left:0; width:100%` for
 
 ---
 
-## 7. Top-5 for Erik
+## 7. Top-5 for Owner
 
 1. **Overview still looks like another app.** 44 px gutter (45 on the phone, because its
    mobile padding rule is overridden by an inline style), no footer, no header band, and its

@@ -3,7 +3,7 @@
   "date": "2026-11-27",
   "run": "05-m3-evidence-pages",
   "summary": "Subagent run5-ui-designer edited canonical p-2-0 during Run 05 despite the source-of-truth rule.",
-  "policy": "Canonical p-2-0/p-4-0/p-G-0 are Erik-owned and read-only during a run.",
+  "policy": "Canonical p-2-0/p-4-0/p-G-0 are Owner-owned and read-only during a run.",
   "touchedArtboards": [
     "D0 365-0",
     "D1 2VD-0",

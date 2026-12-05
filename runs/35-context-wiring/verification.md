@@ -2,7 +2,7 @@
 
 - Verified code: `db42e1c` (run 35 S3: the Context page drives the runtime, 2026-12-04 22:57:53 +0800).
   `git diff --stat db42e1c HEAD -- packages scripts` is empty, so HEAD `c2b8f1d` (run page / Paper evidence only) tests the same code.
-- Verified at: 2026-12-04 22:59–23:07 +0800. Node v24.21.0 (`/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
+- Verified at: 2026-12-04 22:59–23:07 +0800. Node v24.21.0 (`~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
 - Independence: I did not write Run 35 and did not edit `packages/**`, `scripts/**` or `docs/**`. Everything below was run against
   the shipped files. I added this file and the harness under `runs/35-context-wiring/verify/`.
 - Method: every host check boots the SHIPPED plugin entry (`packages/plugin/lib/index.js`) through a stub cordis context
@@ -175,7 +175,7 @@ An empty stream yields the same shape with summarySkipped "empty-summary".
 
 ### 3d. The block is inert outside prune mode summary — the defect
 
-With the block enabled and prune mode `reference` (exactly Erik's saved document) there are 0 model calls and the result is
+With the block enabled and prune mode `reference` (exactly Owner's saved document) there are 0 model calls and the result is
 pruned by reference; the served effective block still reports `summary:{supported:true, model:"agent"}`. Only changing
 `prune.mode` to summary (one PUT) produces the call. The page's summary line ("per-result summary · model agent") does not say
 the mode must be summary. This directly contradicts R-35-03 acceptance bullet "enabled=true + model=agent means the summariser
@@ -224,7 +224,7 @@ mirror and shows `EFFECTIVE_MISSING`. I did not see it render live (item 7).
 
 ## 5. MIGRATION — PASS
 
-Command: `node s5-migration.mjs` (`verify/out/s5.json`). Source was Erik's real file, copied read-only:
+Command: `node s5-migration.mjs` (`verify/out/s5.json`). Source was Owner's real file, copied read-only:
 `~/.dsh/storages/dsh-local-router/settings-pages.json` (sha256 9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199,
 mtime 2026-12-04T10:31:13Z). The source sha256 and mtime are identical before and after the run.
 
@@ -249,7 +249,7 @@ subagent, and against a realistic global view it masks `skill`, `ask_user_questi
 
 ## 6. GATES — PASS
 
-All commands with `PATH=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH`.
+All commands with `PATH=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH`.
 
 - `node node_modules/typescript/bin/tsc -p tsconfig.json` gave exit 0.
 - `node node_modules/typescript/bin/tsc -p tsconfig.test.json` gave exit 0.
@@ -290,7 +290,7 @@ Evidence: `verify/out/live-surface.txt`.
 - `db42e1c` was committed at 2026-12-04 22:57:53 +0800; the plugin files were last written 22:35–22:46. The host process is
   about 5h 49m older than the code.
 - The desktop profile loads the plugin from the repo through a symlink
-  (`~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> /Users/erik/DEV/dsh-local-router/packages/plugin`), so the
+  (`~/.dsh/profiles/desktop/node_modules/@dsh-local-router/plugin -> ./packages/plugin`), so the
   process holds the pre-22:35 ESM modules in memory; nothing re-reads `lib/index.js` at request time.
 - Direct proof rather than inference: every tool result this session made is still appended by the running host as
   `{"mode":"off", "subagent":true}` with no `effectiveMode` or `modeSource` field (latest rows 2026-12-04T15:06:03Z; for example
@@ -304,14 +304,14 @@ Evidence: `verify/out/live-surface.txt`.
 
 What a restart would change (all derived from the code, not observed live):
 
-1. The boot migration rewrites Erik's settings-pages.json: rev 15 kept, code_run and list_tools dropped, one warning logged.
+1. The boot migration rewrites Owner's settings-pages.json: rev 15 kept, code_run and list_tools dropped, one warning logged.
 2. The pruner starts running with the document's enabled/reference/auto — subagent tool results over 20,000 chars are replaced
    by a reference pointer with a spill path; rows start carrying effectiveMode/trigger/modeSource instead of mode "off".
    This is the first time reference pruning would actually be exercised on this install.
 3. The saved 9-id subset becomes enforced on every newly created subagent (see the risk).
 4. GET /api/router/settings/pages starts returning effective, and the Context tab renders the host block instead of its document
    mirror.
-5. Lazy summaries still will not run, because Erik's saved prune mode is reference (finding 3d), even though the page reports
+5. Lazy summaries still will not run, because Owner's saved prune mode is reference (finding 3d), even though the page reports
    summary.supported true.
 
 No process was restarted or stopped, and no dsh instance was started.
@@ -320,7 +320,7 @@ No process was restarted or stopped, and no dsh instance was started.
 
 ## The single most important risk
 
-The first subagent created after the restart will be restricted to Erik's saved 9-id subset, which masks `skill`, `ask_user_question`, every `mcp_*` tool (Paper MCP included) and the agent-team tools. Verified with a copy of the real document (s7-real-subset.mjs): the hook calls `restrict({allow:["read","write","edit","bash","grep","glob","todo_write","working_directory","subagent"]})` and the masked set includes every MCP/team/skill tool in the global view. No test exercises the real saved document, and the page shows the nine chips without saying that the Paper MCP disappears for subagents. This is the first live effect of the run and it is the one most likely to break the Run 34/35/36 agent workflows.
+The first subagent created after the restart will be restricted to Owner's saved 9-id subset, which masks `skill`, `ask_user_question`, every `mcp_*` tool (Paper MCP included) and the agent-team tools. Verified with a copy of the real document (s7-real-subset.mjs): the hook calls `restrict({allow:["read","write","edit","bash","grep","glob","todo_write","working_directory","subagent"]})` and the masked set includes every MCP/team/skill tool in the global view. No test exercises the real saved document, and the page shows the nine chips without saying that the Paper MCP disappears for subagents. This is the first live effect of the run and it is the one most likely to break the Run 34/35/36 agent workflows.
 
 The two acceptance edges that should be repaired or explicitly accepted before Review are the lazy-summary switch being inert outside prune mode `summary` while the page reports `summary.supported` (3d), and an unknown mode in the stored document silently resetting the whole document to pruning defaults instead of warning and disabling (1c/1d).
 
@@ -333,7 +333,7 @@ The two acceptance edges that should be repaired or explicitly accepted before R
   not config.prune, decide; no boot path reads config.prune.mode/trigger/enabled for a value the document lacks (defaults always
   carry all three). resolvePrunePlan supports it; the loader prevents it.
 - **C. The lazy-summary switch does nothing outside prune mode summary**, while the served effective block says
-  summary.supported true and the page line says "per-result summary · model agent". Erik's saved document is exactly this shape.
+  summary.supported true and the page line says "per-result summary · model agent". Owner's saved document is exactly this shape.
   This is the inert-switch failure R-35-04 was meant to remove, reappearing between two blocks.
 - **D. The stored subset will mask MCP/Paper/team tools from subagents after restart.** The migrated saved subset is
   [read, write, edit, bash, grep, glob, todo_write, working_directory, subagent]. Used as allow, that removes skill,
@@ -358,7 +358,7 @@ The two acceptance edges that should be repaired or explicitly accepted before R
   messages), but no test or observation in this run executes a real model.
 - The effective-block tests assert hardcoded expectations; I recomputed them from the document independently and they match, so
   this one is not merely self-consistent.
-- The migration test in the repo uses a synthetic document; my run repeats it with Erik's real file, so that claim is real.
+- The migration test in the repo uses a synthetic document; my run repeats it with Owner's real file, so that claim is real.
 - The tool-subset tests use a synthetic agent view; the plugin calls view(agent) exactly as DSH's own tools.resolve does
   (dsh-tools view(scope), cited from the asar), and a real child's restrictable set is the inherited global tools — but the exact
   set on this machine is not observed.
@@ -366,7 +366,7 @@ The two acceptance edges that should be repaired or explicitly accepted before R
 ## What I could not verify and why
 
 1. **The new code running in a live DSH host.** That needs the desktop app restarted (explicitly out of scope) or another dsh
-   profile; a new profile would load the repo plugin, but its default dataDir is Erik's real storage directory, so it would run
+   profile; a new profile would load the repo plugin, but its default dataDir is Owner's real storage directory, so it would run
    the migration and start pruning against his real state. I would not do that unasked. Everything host-side above is the
    shipped plugin booted in-process with a stub cordis context.
 2. **The browser rendering of the effective block.** The new client bundle is served by the host; without a restart I can

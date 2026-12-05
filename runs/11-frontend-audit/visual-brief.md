@@ -1,6 +1,6 @@
 # Run 11 — visual/design-system audit brief
 
-Repo: /Users/erik/DEV/dsh-local-router. Independent auditor; do NOT change code.
+Repo: .. Independent auditor; do NOT change code.
 
 A live instance is running: http://127.0.0.1:52220/?token=oq3DjXomhwGMsqjpu0oE5LLpTPAhIUJ9z3V9wBqxrdg
 Chrome DevTools is on http://127.0.0.1:9333. Helper scripts: /tmp/capture-route.mjs <url> <out> <w> <h> <tab> and /tmp/capture-ui-select.mjs <url> <out> <w> <h> <eval>. If Chrome is not reachable, start headless Chrome with --remote-debugging-port=9333.

@@ -34,7 +34,7 @@ The repo cites the same version (`packages/plugin/lib/route-application.js:3-9`)
    row. Writing another plugin's row (`tool-subagent.agentOptions`) is possible but **unsafe**
    (sections 2.6 and 7) — it sets ONE route for ALL children and freezes that row's ordinary fields.
 4. **Recommendation: implement roles as router state plus runtime selection now; do not write the
-   profile in this run.** Amend the binding table on 12L3-0 (Erik-owned) to the real targets and carry
+   profile in this run.** Amend the binding table on 12L3-0 (Owner-owned) to the real targets and carry
    an optional, narrow profile mirror (own row / `agent-default-model`) as a second run with a decision.
    Fallbacks need their own decision because DSH has no fallback chain at all.
 
@@ -292,7 +292,7 @@ Per-cycle verification: the two `tsc` projects (`tsconfig.json`, `tsconfig.test.
 | T4 | L3-off delegation gate through `tools/pre-execute`; test 7 | M | T1 |
 | T5 | Honest persistence (persist then commit) plus the storage field; tests 8-9 | S | — |
 | T6 | UI: per-role applies-as and reaches rows, catalogue wiring (BLK-2), dirty on storage failure; test 10 | M | T3, T5 |
-| T7 | Docs and spec re-binding: amend the 12L3-0 binding table, note it in `docs/DSH-UI.md`, record followUps | S | Erik approval |
+| T7 | Docs and spec re-binding: amend the 12L3-0 binding table, note it in `docs/DSH-UI.md`, record followUps | S | Owner approval |
 | T8 | *(deferred)* profile mirror: own `router` row with volatile `roles`, or an `agent-default-model` L1 mirror, or `subagent.maxDepth`; tests 11 | L | decision |
 
 T1 and T2 alone make per-role floors real. T3 and T4 make model, fallback and enabled real. T8 is the
@@ -326,7 +326,7 @@ only task that writes the DSH profile, and it is separable.
 - **Unsafe and not implementable as specified: the literal `dsh.agents.<role>.*` and `dsh.advisor.parent`
   binding.** There is no such schema in DSH 0.2.2-rc.5 (0 grep hits), so implementing it would mean
   inventing keys DSH ignores and calling that "the profile". Spec board 12L3-0 has to be amended to the
-  real targets below, by Erik, before this is claimed as done.
+  real targets below, by Owner, before this is claimed as done.
 - **Needs a different shape, defer with a decision (T8):** DSH-visible persistence of role choices. The
   honest options are (a) the plugin's **own** `router` row with a Schemastery Config exposing volatile
   `roles` — durable in the profile, revision-checked, hot, and pinning no foreign field; (b) a narrow
@@ -336,7 +336,7 @@ only task that writes the DSH profile, and it is separable.
   router decision chain, because DSH has no fallback list, and must be named distinctly from the existing
   remote-fallback gate.
 
-### Proposed binding-table correction (for 12L3-0, Erik-owned)
+### Proposed binding-table correction (for 12L3-0, Owner-owned)
 
 | Page control | Real target | Mechanism |
 |---|---|---|

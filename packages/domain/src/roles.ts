@@ -60,14 +60,14 @@ export const defaultRoleChain: RoleChain = {
 /**
  * L1, L2 and the Advisor run on every request: no switch, no off state. The
  * advisor is spawned on demand by the Controller, not by depth, but it is
- * always available (Erik, 2026-12-03) - only L3 carries a switch.
+ * always available (Owner, 2026-12-03) - only L3 carries a switch.
  */
 export const alwaysOn = (role: RoleId): boolean => role === "l1" || role === "l2" || role === "advisor"
 
 export const hasSwitch = (role: RoleId): boolean => !alwaysOn(role)
 
 /**
- * L1, L2 and the Advisor cannot be off (Erik, 2026-12-03). A document served by
+ * L1, L2 and the Advisor cannot be off (Owner, 2026-12-03). A document served by
  * an older host - or stored before the rule existed - can still say otherwise,
  * and the page has no control to fix it, so it would be permanently unsaveable.
  * Repair such a chain before it reaches the Model or the validator.

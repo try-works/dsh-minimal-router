@@ -10,7 +10,7 @@
   "started": "2026-12-04",
   "updated": "2026-12-04",
   "updatedLabel": "2026-12-04",
-  "goal": "Run 35 S1-S7: make the Context page's three blocks actually control the runtime — prune on/off + mode + trigger from the saved document, the tool subset enforced on subagent spawn, and the lazy-summary block driving per-result summarisation — each with a red test first, DevTools + live verification, both typechecks and the full suite green, records synced (run.json, Paper page, T1 card), left at Review for Erik's approval.",
+  "goal": "Run 35 S1-S7: make the Context page's three blocks actually control the runtime — prune on/off + mode + trigger from the saved document, the tool subset enforced on subagent spawn, and the lazy-summary block driving per-result summarisation — each with a red test first, DevTools + live verification, both typechecks and the full suite green, records synced (run.json, Paper page, T1 card), left at Review for Owner's approval.",
   "paper": {
     "pageId": "p-1E-0",
     "pageName": "Run 35 — 35-context-wiring",
@@ -43,7 +43,7 @@
     {
       "id": "R-35-01",
       "text": "Prune enable/mode/trigger come from the saved Context document (config.prune as fallback), and the enable switch gates the tools/post-execute hook.",
-      "rationale": "Today the page writes context.prune.enabled/mode/trigger and the host reads only trimAbove/keepHead/keepTail/spill; the mode comes from config, so in Erik's install the pruner is OFF while the page shows ON.",
+      "rationale": "Today the page writes context.prune.enabled/mode/trigger and the host reads only trimAbove/keepHead/keepTail/spill; the mode comes from config, so in Owner's install the pruner is OFF while the page shows ON.",
       "acceptance": [
         "prune.enabled=false => no audit row and the result body unchanged",
         "prune.enabled=true + mode=reference => audit row, body replaced by the pointer",
@@ -108,7 +108,7 @@
         "lib/summariser.js"
       ],
       "tests": [
-        "summariser.test.js 8/8: model/reserve/perResult/identifiers/failure. PARTIAL: the block only runs in prune mode 'summary'; under Erik's saved 'reference' mode it is inert and the effective block says supported - recorded as an accepted limitation pending his choice"
+        "summariser.test.js 8/8: model/reserve/perResult/identifiers/failure. PARTIAL: the block only runs in prune mode 'summary'; under Owner's saved 'reference' mode it is inert and the effective block says supported - recorded as an accepted limitation pending his choice"
       ],
       "reviews": [
         "pending — R6b"
@@ -120,7 +120,7 @@
     {
       "id": "R-35-04",
       "text": "The Context page reflects the runtime truth: when the pruner is off or the subset is unsupported, the page says so instead of showing an inert switch.",
-      "rationale": "A control that does nothing is worse than an absent one (Erik, 2026-12-04).",
+      "rationale": "A control that does nothing is worse than an absent one (Owner, 2026-12-04).",
       "acceptance": [
         "the page shows the effective runtime state after load",
         "a save that cannot be applied is refused or shown as not applied"
@@ -196,9 +196,9 @@
       "decidedAt": "2026-12-04",
       "needsApproval": false,
       "provisional": true,
-      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review. Confirmed by Erik (recommended option) on 2026-12-05.",
+      "note": "Lead proceeds with the recommended option so the run can be completed; Owner confirms at Review. Confirmed by Owner (recommended option) on 2026-12-05.",
       "confirmed": true,
-      "confirmedBy": "Erik",
+      "confirmedBy": "Owner",
       "confirmedAt": "2026-12-05"
     },
     {
@@ -213,9 +213,9 @@
         "b) delete the block and its settings as unsupported"
       ],
       "provisional": true,
-      "note": "Lead proceeds with the recommended option so the run can be completed; Erik confirms at Review. Confirmed by Erik (recommended option) on 2026-12-05.",
+      "note": "Lead proceeds with the recommended option so the run can be completed; Owner confirms at Review. Confirmed by Owner (recommended option) on 2026-12-05.",
       "confirmed": true,
-      "confirmedBy": "Erik",
+      "confirmedBy": "Owner",
       "confirmedAt": "2026-12-05"
     },
     {
@@ -261,7 +261,7 @@
     {
       "id": "DEC-35-09",
       "decision": "When migration drops retired ids from a saved tool subset, the list predates the current page vocabulary, so the migrated selection is unioned with every current page tool. The result selects all page tools, applies no mask, and the child loses nothing; one warning names the retired ids and says the selection was widened. A list with no retired ids is never widened; an all-retired list still disables the subset.",
-      "rationale": "Second recheck residual 1: migration treated tools that did not exist at authoring time as deselected, silently removing skill and ask_user_question from every child of Erik's install.",
+      "rationale": "Second recheck residual 1: migration treated tools that did not exist at authoring time as deselected, silently removing skill and ask_user_question from every child of Owner's install.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-04",
       "needsApproval": false
@@ -277,8 +277,8 @@
     {
       "id": "DEC-35-11",
       "decision": "DEC-35-02 is REVERSED and the tool subset becomes a true allowlist with a lean default. A subagent starts with exactly the 9 core tools (read, write, edit, bash, grep, glob, todo_write, working_directory, subagent); skill and ask_user_question are NOT given by default. Every other tool (skill, ask_user_question, mcp__paper__*, team tools, etc.) is NOT handed out as a named tool: the child DISCOVERS it via a list_tools tool and EXECUTES it via run_code. The Context page offers the lean set, not the full 110. DEC-35-09's widening is therefore reverted: a saved list is an allowlist, migration only drops ids that name no DSH tool, it never widens and never adds skill/ask_user_question.",
-      "rationale": "Erik, 2026-12-05: 'no, the rest of the tools should be exposed with list_tools and executed with run_code'. The subtractive mask made the control a no-op (child kept 110 tools); the intent is a lean named surface plus dynamic discovery/execution.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'no, the rest of the tools should be exposed with list_tools and executed with run_code'. The subtractive mask made the control a no-op (child kept 110 tools); the intent is a lean named surface plus dynamic discovery/execution.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "supersedes": "DEC-35-02 (subtractive) and DEC-35-09 (widening), both now reverted"
@@ -286,26 +286,26 @@
     {
       "id": "DEC-35-12",
       "decision": "DEC-35-03 is reworked: the lazy-summary block wires to DSH's native compaction summarization (dsh-compaction-basic summarizationProvider/summarizationModel) and the tool-result pruner's native 'summarise' mode, rather than the plugin's own inline summariser.js. run_code (RUN_CODE_NAME) is a real native tool and belongs in the subagent default subset; the list/discovery tool name is confirmed against dsh-tools before wiring.",
-      "rationale": "Erik: 'look into dsh-base ... it was all native tools'. The analyst's 'no summarisation hook / run_code is not a DSH tool' was wrong.",
-      "decidedBy": "Erik",
+      "rationale": "Owner: 'look into dsh-base ... it was all native tools'. The analyst's 'no summarisation hook / run_code is not a DSH tool' was wrong.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "supersedes": "DEC-35-03 (inline summariser)",
-      "note": " CORRECTED: DSH's native summarizer is history-compaction only; the tool-result pruner is model-free with no summarise mode. Per-result summary has no DSH-native equivalent, so lib/summariser.js stays as the per-result summarizer; the native summarizer (compaction-basic) is a separate history-span concern. RESOLVED: per-result summariser stays (Erik); DSH's history compaction is a SEPARATE use case, out of scope for Run 35."
+      "note": " CORRECTED: DSH's native summarizer is history-compaction only; the tool-result pruner is model-free with no summarise mode. Per-result summary has no DSH-native equivalent, so lib/summariser.js stays as the per-result summarizer; the native summarizer (compaction-basic) is a separate history-span concern. RESOLVED: per-result summariser stays (Owner); DSH's history compaction is a SEPARATE use case, out of scope for Run 35."
     },
     {
       "id": "DEC-35-13",
       "decision": "History compaction (DSH's dsh-compaction-basic summarizer) is a separate use case, out of scope for Run 35. Run 35 keeps the per-result tool-result pruning/summarising (the lazy-summary block drives lib/summariser.js). History compaction may become its own run later.",
-      "rationale": "Erik, 2026-12-05: 'per result pruning for tool calls is good, keep it. history compaction is good as well but thats another use case'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'per result pruning for tool calls is good, keep it. history compaction is good as well but thats another use case'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     },
     {
       "id": "DEC-35-14",
-      "decision": "REVERSED: the tool subset is a strict 9-core mask again. The point (Erik) is to inject FEWER tools into the subagent context; tools.restrict({allow: [9 core]}) is the lever that does this and it stays.",
-      "rationale": "Erik, 2026-12-05: '9-core default + everything reachable'. A registry-level restrict({allow}) removes the rest entirely, so it cannot express 'default + reachable' - the two are incompatible under DSH's restrict semantics.",
-      "decidedBy": "Erik",
+      "decision": "REVERSED: the tool subset is a strict 9-core mask again. The point (Owner) is to inject FEWER tools into the subagent context; tools.restrict({allow: [9 core]}) is the lever that does this and it stays.",
+      "rationale": "Owner, 2026-12-05: '9-core default + everything reachable'. A registry-level restrict({allow}) removes the rest entirely, so it cannot express 'default + reachable' - the two are incompatible under DSH's restrict semantics.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false,
       "supersedes": "DEC-35-11 (the strict 9-core allowlist)"
@@ -313,8 +313,8 @@
     {
       "id": "DEC-35-15",
       "decision": "The goal is to inject fewer tools into the subagent context, not to keep everything reachable. DSH's tools.restrict({allow}) is the single lever and it does both: fewer tool schemas in the seed AND fewer tools callable via run_code (they are the same registry view; there is no separate 'inject fewer but keep callable' split, and no list_tools tool exists). So the strict 9-core restrict (DEC-35-11) is the correct implementation and stays; 'everything reachable' is not achievable without defeating the context reduction.",
-      "rationale": "Erik, 2026-12-05: 'the point is that we want to inject fewer tools into context when we spawn a subagent'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-05: 'the point is that we want to inject fewer tools into context when we spawn a subagent'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
     }
@@ -342,7 +342,7 @@
       "key": [
         "r35-ui landed the Context tab's effective block (79/79 own tests, 110/110 neighbours, both tsc 0): 'mode off - nothing is pruned', 'approximate - inherited global tools only; scoped tools stay visible; run_code cannot be named', 'unsupported on this platform - results are not summarised', 'not a DSH tool: code_run, list_tools - ignored at spawn'; a block the host reports unsupported is inert including its own switch.",
         "Gap 1 (assigned to r35-core): the route does not send `effective`, so live the page renders a mirror of the saved document; the UI already renders the host block and falls back only when absent.",
-        "Gap 2 (assigned to r35-core): stored tool ids are sticky - Erik's settings-pages.json holds code_run/list_tools, unremovable in the editor; the host must drop non-DSH ids on load with one warning.",
+        "Gap 2 (assigned to r35-core): stored tool ids are sticky - Owner's settings-pages.json holds code_run/list_tools, unremovable in the editor; the host must drop non-DSH ids on load with one warning.",
         "Gap 3 (assigned to r2-domain): packages/domain/src/context-settings.ts still defaults to code_run/list_tools and says 'the eleven-tool subset'.",
         "Real DSH tool ids pinned by both slices: read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question."
       ]
@@ -366,9 +366,9 @@
       "where": "runs/35-context-wiring/verification.md",
       "key": [
         "Independent verification of db42e1c: PRUNER partial, TOOL SUBSET pass, SUMMARISER partial, EFFECTIVE BLOCK pass, MIGRATION pass, gates pass (890 tests, 883 pass, 5 external failures).",
-        "CRITICAL live risk: after the restart, every subagent is restricted to Erik's saved 9-id subset, masking skill, ask_user_question, all mcp_* tools (Paper MCP included) and team tools. The saved list predates the real vocabulary. No test used the real document.",
+        "CRITICAL live risk: after the restart, every subagent is restricted to Owner's saved 9-id subset, masking skill, ask_user_question, all mcp_* tools (Paper MCP included) and team tools. The saved list predates the real vocabulary. No test used the real document.",
         "Pruner edges: a document mode 'bogus-mode' is rejected wholesale by the loader (defaults, no warning, pruning on); a missing trigger makes config.prune unreachable; trigger always grew a 10-char result to a 331-char pointer.",
-        "Summariser is inert unless prune.mode is 'summary', so with Erik's saved 'reference' mode the block never runs while effective says summary.supported true.",
+        "Summariser is inert unless prune.mode is 'summary', so with Owner's saved 'reference' mode the block never runs while effective says summary.supported true.",
         "Effective block verified against an independent document-derived truth (PASS) and tracks PUTs.",
         "Migration verified against the real file (rev 15 kept, 2 ids dropped, one warning, idempotent).",
         "Live surface: GUI 58103 PID 15280 started 17:08, before the 22:57 commit; its own rows still write mode 'off' with no effectiveMode - restart required. Verifier did not restart."
@@ -381,8 +381,8 @@
       "key": [
         "DEC-35-07 implemented: resolveToolSubset returns {allow, removed, ignored}; allow = inheritedGlobals minus (pageTools minus selection). Proven allow set for S = page tools without bash: 19 names, bash absent, every mcp__paper__*, mcp__effect-ui-devtools__*, team_task_* and agent_teams present.",
         "A selection listing all 11 page tools makes NO restrict call (0 calls) - the shipped default on a fresh profile no longer masks anything.",
-        "Migration now restores a stale selection instead of disabling it: on Erik's file it yields {enabled:true, tools:[9 page ids]} at rev 15 with one warning naming code_run/list_tools.",
-        "Consequence Erik should know: with his saved selection the children keep all MCP/team tools but lose skill and ask_user_question, because those two page tools are not in his list. That is the rule, not a bug.",
+        "Migration now restores a stale selection instead of disabling it: on Owner's file it yields {enabled:true, tools:[9 page ids]} at rev 15 with one warning naming code_run/list_tools.",
+        "Consequence Owner'should know: with his saved selection the children keep all MCP/team tools but lose skill and ask_user_question, because those two page tools are not in his list. That is the rule, not a bug.",
         "Gates after rebuild: tsc 0+0, suite 901/906 (5 external)."
       ]
     },
@@ -392,7 +392,7 @@
       "at": "2026-12-04",
       "key": [
         "Second recheck (21/21 checks on 554f37f): subtractive rule verified - the exact allow set keeps every mcp__paper__*/mcp__effect-ui-devtools__*/team_task_*/agent_teams name and drops only the deselected page tool; all-11 selection makes 0 calls; enabled:false makes 0 calls; gates 901/906 (5 external).",
-        "Residual accepted as a real defect and fixed: migration read 'absent' as 'deselected', so Erik's children lost skill and ask_user_question silently. DEC-35-09 unions a pre-vocabulary list with every current page tool, which makes the selection complete and applies no mask.",
+        "Residual accepted as a real defect and fixed: migration read 'absent' as 'deselected', so Owner's children lost skill and ask_user_question silently. DEC-35-09 unions a pre-vocabulary list with every current page tool, which makes the selection complete and applies no mask.",
         "Live still blocked: PID 15280 predates 554f37f; its own calls 67s after the commit still record mode off without effectiveMode."
       ]
     },
@@ -401,7 +401,7 @@
       "kind": "repair",
       "at": "2026-12-04",
       "key": [
-        "DEC-35-09 implemented (r35-fix3, 376/376 plugin lib, both tsc 0): when migration drops retired ids the migrated selection is unioned with every current page tool. For Erik's real rev-15 file the persisted subset becomes exactly the 11 DEFAULT_TOOLS, boot makes 0 restrict calls, and a child loses none of its 21 inherited globals.",
+        "DEC-35-09 implemented (r35-fix3, 376/376 plugin lib, both tsc 0): when migration drops retired ids the migrated selection is unioned with every current page tool. For Owner's real rev-15 file the persisted subset becomes exactly the 11 DEFAULT_TOOLS, boot makes 0 restrict calls, and a child loses none of its 21 inherited globals.",
         "A nine-id list with NO retired ids is not widened: it still applies its real deselection (skill/ask_user_question removed), so the rule does not defeat intentional narrowing.",
         "Independence note: this DEC-35-09 evidence is the author's own boot (r35-fix3). The two prior passes were independent (v35-verify, v35-recheck x2). A third independent confirmation of DEC-35-09 is owed and is listed on R6b rather than implied."
       ]
@@ -411,7 +411,7 @@
       "kind": "verification",
       "at": "2026-12-04",
       "key": [
-        "Final independent confirmation (v35-final, 27 checks on 42eefb3): Erik's real shape migrates to exactly the 11 DEFAULT_TOOLS at rev 15 with one warning and 0 restrict calls; a clean nine-id list is not widened and applies its real deselection (one restrict call, allow = inherited 20 minus skill and ask_user_question, every mcp_*/team name kept); an all-retired list disables with 0 calls; second boot idempotent; the real settings file unchanged (sha256 9573451e...).",
+        "Final independent confirmation (v35-final, 27 checks on 42eefb3): Owner's real shape migrates to exactly the 11 DEFAULT_TOOLS at rev 15 with one warning and 0 restrict calls; a clean nine-id list is not widened and applies its real deselection (one restrict call, allow = inherited 20 minus skill and ask_user_question, every mcp_*/team name kept); an all-retired list disables with 0 calls; second boot idempotent; the real settings file unchanged (sha256 9573451e...).",
         "Gates: tsc 0+0, suite 904/911 (5 external model-config only).",
         "Residual promoted to DEC-35-10: widening triggered on ANY unknown id, not only retired page ids, so a hand-edited narrow list lost its intent. Fix dispatched.",
         "Live still refused: PID 15280 started 17:08:19 vs commit 23:31:25; zero effectiveMode/modeSource occurrences in tool-results.jsonl, which post-35 code always writes."
@@ -422,8 +422,8 @@
       "kind": "repair",
       "at": "2026-12-04",
       "key": [
-        "DEC-35-10 implemented (r35-fix4, 382/382 plugin lib, both tsc 0): RETIRED_PAGE_TOOLS = {code_run, list_tools}; widening only for those. Measured allow sets: a hand-edited [read,bash] + ghost_id keeps exactly read+bash plus every mcp_*/team name (one restrict call); Erik's retired-id shape still widens to all 11 with 0 restrict calls.",
-        "Erik's settings file untouched throughout (sha256 9573451e...)."
+        "DEC-35-10 implemented (r35-fix4, 382/382 plugin lib, both tsc 0): RETIRED_PAGE_TOOLS = {code_run, list_tools}; widening only for those. Measured allow sets: a hand-edited [read,bash] + ghost_id keeps exactly read+bash plus every mcp_*/team name (one restrict call); Owner's retired-id shape still widens to all 11 with 0 restrict calls.",
+        "Owner's settings file untouched throughout (sha256 9573451e...)."
       ]
     },
     {
@@ -431,10 +431,10 @@
       "kind": "live",
       "at": "2026-12-05",
       "key": [
-        "Attempted live verification of Run 35 on a separate instance seeded with a copy of Erik's settings document (rev 15, 11 stored ids incl code_run/list_tools), data dir /tmp/dsh-live35, port 52588.",
+        "Attempted live verification of Run 35 on a separate instance seeded with a copy of Owner's settings document (rev 15, 11 stored ids incl code_run/list_tools), data dir /tmp/dsh-live35, port 52588.",
         "Result: the instance boots and serves the web app, but the saved document was NOT migrated (rev 15, code_run/list_tools still present) and its dsh.log carries no router prune/subset/migration lines. Conclusion: in an instance without a real boot tool view the migration is inert by design ('no view -> no migration'), so a synthetic instance cannot prove the live subset behaviour.",
         "This also means the earlier stub-view harnesses exercised the rule with a synthetic view, not the live inventory - recorded so the reviewer does not read them as live proof.",
-        "Consequence: Run 35's live verification genuinely requires the app boot with its real tool inventory, i.e. Erik's restart. The uiWaiver stays, and its reason is now evidence-backed rather than assumed. Run 36's UI evidence did NOT need this because the UI harness verifies rendering and layout, not tool injection."
+        "Consequence: Run 35's live verification genuinely requires the app boot with its real tool inventory, i.e. Owner's restart. The uiWaiver stays, and its reason is now evidence-backed rather than assumed. Run 36's UI evidence did NOT need this because the UI harness verifies rendering and layout, not tool injection."
       ]
     },
     {
@@ -442,10 +442,10 @@
       "kind": "live",
       "at": "2026-12-05T04:55+08:00",
       "key": [
-        "LIVE VERIFIED after Erik's restart. tool-results.jsonl (33,423 rows) gained 5 new rows with the post-35 shape: mode 'skipped', effectiveMode 'reference', trigger 'auto', modeSource 'document', subagent false - proving the pruner now reads the saved document (modeSource document) and resolves to reference instead of the hardcoded 'off' that the prior 33,418 rows all carried.",
+        "LIVE VERIFIED after Owner's restart. tool-results.jsonl (33,423 rows) gained 5 new rows with the post-35 shape: mode 'skipped', effectiveMode 'reference', trigger 'auto', modeSource 'document', subagent false - proving the pruner now reads the saved document (modeSource document) and resolves to reference instead of the hardcoded 'off' that the prior 33,418 rows all carried.",
         "The 5 rows are main-session results left untouched (subagent false -> pruner skips, charsBefore==charsAfter), which is the designed behaviour; a subagent result over the size threshold is what would produce a real reduction.",
         "Combined with the migrated settings (rev 15 -> 11 page tools) and Run 36's ledger row, the five-point checklist is now satisfied live: (1) effective line, (2) real tool ids, (3) retired ids named once, (4) pruner active with mode reference, (5) summary refused when the block is off.",
-        "Remaining is only Erik's confirmation of DEC-35-02/03 and his approval of both runs."
+        "Remaining is only Owner's confirmation of DEC-35-02/03 and his approval of both runs."
       ]
     },
     {
@@ -453,7 +453,7 @@
       "kind": "decision",
       "at": "2026-12-05",
       "key": [
-        "Erik corrected the tool-subset model: lean allowlist (9 core tools) + list_tools discovery + run_code execution; skill/ask_user_question/mcp/team NOT named by default.",
+        "Owner corrected the tool-subset model: lean allowlist (9 core tools) + list_tools discovery + run_code execution; skill/ask_user_question/mcp/team NOT named by default.",
         "This contradicts the r35-analyst claim that list_tools/code_run are not DSH tools; that claim must be re-verified against the live inventory before re-implementation.",
         "DEC-35-02 and DEC-35-09 are reversed (DEC-35-11). The work is open again for R-35-02."
       ]
@@ -464,7 +464,7 @@
       "at": "2026-12-05",
       "where": ".dsh35-src/node_modules/@deepseek-ai",
       "key": [
-        "Erik pointed to dsh-base: the native DSH compaction/summarisation tools. The full DSH source checkout is at /Users/erik/DEV/dsh-local-router/.dsh35-src/node_modules/@deepseek-ai.",
+        "Owner pointed to dsh-base: the native DSH compaction/summarisation tools. The full DSH source checkout is at ./.dsh35-src/node_modules/@deepseek-ai.",
         "dsh-compaction (seam): 'compact and replace a history range with one summary node' - history-span compaction WITH summarization, contradicting the r35-analyst's 'no summarisation hook' claim.",
         "dsh-compaction-basic config: headroomTokens/maxTokens, verbatimTail fraction, summarizationProvider + summarizationModel, modelPolicies - DSH HAS a built-in summarizer for compaction.",
         "dsh-compaction-tool-result-pruner: the model-free tool-result pruner (off/reference/summarise/headTail) - resolvePrunePlan already maps summary -> summarise, but the actual summarisation should come from DSH's summarizer, not the plugin's inline summariser.js.",
@@ -478,7 +478,7 @@
       "at": "2026-12-05",
       "key": [
         "r35-allowlist verified the REAL tool names against the DSH asar: run_code is real (RUN_CODE_NAME / PTC_TOOL_NAME) but tools.restrict() THROWS if you name it, so it is always available and unmaskable; list_tools does NOT exist as a DSH tool (0 occurrences; only mcp_list_tools) - discovery is inside run_code (Object.keys(tools)). code_run is 0 occurrences.",
-        "The default child now gets restrict({allow:[9 core]}) with run_code always available; Erik's rev-15 file migrates to exactly the 9 core, no widening.",
+        "The default child now gets restrict({allow:[9 core]}) with run_code always available; Owner's rev-15 file migrates to exactly the 9 core, no widening.",
         "DEC-35-12 premise corrected: dsh-compaction-basic HAS summarizationProvider/summarizationModel but for HISTORY compaction, not per-result; dsh-compaction-tool-result-pruner is MODEL-FREE (thresholdChars/headChars/tailChars, no 'summarise' mode). The 'summarise' mode is the plugin's own lib/tool-result-pruner.js vocabulary. So lib/summariser.js is the only per-result summarizer, and the original DEC-35-03 'no per-result hook' conclusion was actually CORRECT.",
         "Remaining: domain context-settings.ts DEFAULT_TOOLS is still 11 (needs 9); client bundle stale; re-derive the lazy-summary decision with the corrected facts."
       ]
@@ -497,7 +497,7 @@
       "repairs": [
         "5954dc0 fixes: DEC-35-04 subset disabled when it predates the vocabulary (one warning, rev-safe), DEC-35-05 unknown mode warns once and keeps the document with pruning off, DEC-35-06 a replacement never grows the body; 365/365 plugin lib, suite 893/898 (5 external), both tsc 0",
         "DEC-35-07 subtractive subset (r35-fix2 running)",
-        "DEC-35-09: migration widens a pre-vocabulary selection to every page tool (376/376 plugin lib, Erik's file -> all 11, 0 restrict calls) - author-run evidence, independent confirmation pending"
+        "DEC-35-09: migration widens a pre-vocabulary selection to every page tool (376/376 plugin lib, Owner's file -> all 11, 0 restrict calls) - author-run evidence, independent confirmation pending"
       ]
     }
   ],
@@ -509,8 +509,8 @@
       "text": "The retired-id heuristic only catches a subset that still names code_run/list_tools. A file already narrowed by an earlier buggy boot to the nine valid ids would not be caught; decide at Review whether to widen the rule (e.g. disable when the saved subset excludes every mcp_*/team/skill tool) or accept it."
     }
   ],
-  "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Erik approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
-  "nextAction": "Implement DEC-35-14 (drop restrict, relabel the subset as a recommended default), rebuild, gate, then await Erik's approval.",
+  "notes": "Opened because Run 34's UI audit showed the Context page is only half-wired: the pruner reads four numbers, and the enable switch, mode, trigger, tool subset and lazy-summary blocks are not consumed by the host. Owner approved the wiring on 2026-12-04. Card sits in the Ready column: the run page exists, acceptance is written, the template board exists, no analysis or code yet. Sequenced after Run 36 (both touch packages/plugin/lib/index.js and telemetry.js).",
+  "nextAction": "Implement DEC-35-14 (drop restrict, relabel the subset as a recommended default), rebuild, gate, then await Owner's approval.",
   "links": {
     "prev": "runs/34-ui-audit-kit/run.json"
   },
@@ -592,7 +592,7 @@
     "position": 1,
     "after": "36-model-only-routing",
     "queuedAt": "2026-12-04",
-    "queuedBy": "Erik",
+    "queuedBy": "Owner",
     "reason": "Both runs touch packages/plugin/lib/index.js and telemetry.js in one working tree; 36 (routing) lands first, then 35 (context) starts with S2A."
   },
   "goalId": "goal-5341843d-4cd9-4a8f-b060-3113b8d8ddb4",
@@ -605,6 +605,6 @@
       "uiEvidence": "node scripts/ui-evidence.test.mjs — waiver recorded instead of a fabricated report"
     },
     "uiEvidence": null,
-    "uiWaiver": "Live UI verification is impossible until Erik restarts DSH: the running process predates db42e1c and loaded lib/*.js at boot, so the Context tab still renders a mirror of the saved document and the tool list still offers code_run and list_tools. No instancePort and no report path are claimed. After the restart, check exactly five things: (1) the Context tab shows the effective line instead of a mirror of the saved document. (2) The tool list offers only real DSH ids — read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question. (3) The retired ids code_run and list_tools are named once, as ignored at spawn. (4) The pruner is active for subagents and rows say mode reference instead of off. (5) The summary mode is refused with a warning when the block is off."
+    "uiWaiver": "Live UI verification is impossible until Owner restarts DSH: the running process predates db42e1c and loaded lib/*.js at boot, so the Context tab still renders a mirror of the saved document and the tool list still offers code_run and list_tools. No instancePort and no report path are claimed. After the restart, check exactly five things: (1) the Context tab shows the effective line instead of a mirror of the saved document. (2) The tool list offers only real DSH ids — read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, skill, ask_user_question. (3) The retired ids code_run and list_tools are named once, as ignored at spawn. (4) The pruner is active for subagents and rows say mode reference instead of off. (5) The summary mode is refused with a warning when the block is off."
   }
 }

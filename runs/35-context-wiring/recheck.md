@@ -4,7 +4,7 @@
   committed 2026-12-04 23:13:56 +0800). `git diff --stat HEAD -- packages scripts` is empty
   (HEAD is 0c8aa3c); only `runs/35-context-wiring/recheck.md` and `recheck/` are new in the worktree.
 - Verified at: 2026-12-04 23:14–23:22 +0800. Node v24.21.0
-  (`/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
+  (`~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
 - Independence: the first verification is `runs/35-context-wiring/verification.md` (v35-verify);
   its author did not write this file. I did not write Run 35, did not write the repairs, and I
   did not edit `packages/**`, `scripts/**`, `docs/**` or `run.json`. I read the plugin's boot
@@ -14,7 +14,7 @@
   `apply`) against a stub cordis context (`tools`, `agents`, `llm`, `on`, `inject` plus a stub
   `webServer`; no network, no dsh process) and drives the real `apply()`, `tools/post-execute`,
   `agent/created` and the real `GET /api/router/settings/pages` handler. Every document under
-  test is a COPY of Erik's real `~/.dsh/storages/dsh-local-router/settings-pages.json` in a fresh
+  test is a COPY of Owner's real `~/.dsh/storages/dsh-local-router/settings-pages.json` in a fresh
   temp dataDir; the source file is read-only here (sha256 9573451e…199, mtime 2026-12-04T10:31:13Z,
   identical before and after all runs).
 - Evidence: `recheck/out/r1-subset.json`, `r2-unknown-mode.json`, `r3-kept-smaller.json`,
@@ -40,7 +40,7 @@ Command (from the repo root; PATH prefix on the node binary for every command be
 
     node runs/35-context-wiring/recheck/r1-subset.mjs      # raw: recheck/out/r1-subset.json
 
-### 1a. Erik's real document, copied, booted through the shipped entry
+### 1a. Owner's real document, copied, booted through the shipped entry
 
 Source: `~/.dsh/storages/dsh-local-router/settings-pages.json` (sha256 `9573451e…199`, rev 15,
 subset `[read, write, edit, bash, grep, glob, todo_write, working_directory, subagent, code_run, list_tools]`).
@@ -67,7 +67,7 @@ Boot output:
   **0 `restrict()` calls**, and the warning count stays 1. Nothing is masked, so the child keeps
   `skill`, `ask_user_question`, every `mcp_*` tool and the agent-team tools.
 - a second boot on the migrated copy: **0 warnings, byte-identical file** (idempotent).
-- Erik's source file: sha256 and mtime identical after the run.
+- Owner's source file: sha256 and mtime identical after the run.
 
 ### 1b. An already-valid subset is still enforced (not disabled)
 
@@ -116,7 +116,7 @@ todo_write, working_directory, subagent]}` (the nine ids an earlier narrowing wo
    tools:[…11 page ids]}` and the first subagent gets `restrict({allow:[11]})`, masking all
    MCP/team tools (measured: `recheck/out/r1-subset.json`, section D). That means a fresh profile,
    or a reset document, reproduces finding D by default.
-4. For Erik's actual file the repair removes the danger completely (the subset is now OFF), so
+4. For Owner's actual file the repair removes the danger completely (the subset is now OFF), so
    this is not a blocker for *this* document — it is a rule that is only safe until someone
    re-enables the switch.
 
@@ -255,7 +255,7 @@ Evidence: `recheck/out/live-surface.txt`.
   "reference"`/`modeSource "document"`.
 - I did not restart or stop any process and did not start a dsh instance.
 
-What a restart would do (still derived, not observed): run the boot migration on Erik's real file
+What a restart would do (still derived, not observed): run the boot migration on Owner's real file
 (one warning, subset `{enabled:false,tools:[]}`, rev 15 kept), start reference pruning with
 `trimAbove 20000`, serve `effective` to the Context tab, and enforce no tool subset on children.
 The repair cannot be observed live until then.
@@ -290,13 +290,13 @@ The repair cannot be observed live until then.
 ## The single most important residual risk
 
 The tool-subset rule is still an allow-list over **all** inherited globals. The repair is right
-for the one document that names a retired id (Erik's file is now disabled), but a schema-valid
+for the one document that names a retired id (Owner's file is now disabled), but a schema-valid
 subset — including the shipped default `{enabled:true, tools:[11 page ids]}` on any fresh profile,
 and any re-enabling from the Context tab — silently masks `skill`, `ask_user_question`, every
 `mcp_*` tool (Paper included) and the agent-team tools from every child, with no warning and no
 served field that names them. That is finding D / F-35-01 moving from "stale file" to "the feature
 itself"; it needs the wider rule described in §1c before the subset is considered safe beyond
-Erik's current document.
+Owner's current document.
 
 ---
 
@@ -306,7 +306,7 @@ Erik's current document.
   2026-12-04 23:26:41 +0800). HEAD; only `runs/35-context-wiring/recheck*` is new in the worktree.
 - Verified at: 2026-12-04 23:26–23:30 +0800. Node v24.21.0. Same harness and method as the first
   pass: the shipped `packages/plugin/lib/index.js` booted in-process with a stub cordis context,
-  every document a COPY of Erik's real `settings-pages.json` in a fresh temp dataDir. Erik's
+  every document a COPY of Owner's real `settings-pages.json` in a fresh temp dataDir. Owner's
   source file sha256 `9573451e…199` is identical before and after all runs.
 - Command:
 
@@ -321,7 +321,7 @@ Erik's current document.
 |---|---|---|
 | 1 | selection deselecting `bash` → exact allow set contains every mcp__paper__*/mcp__effect-ui-devtools__*/team_task_*/agent_teams name and not `bash` | **PASS** |
 | 2 | selection listing all 11 page tools → 0 `restrict()` calls | **PASS** |
-| 3 | Erik's real file → `{enabled:true, tools:[9]}` at rev 15, one warning; child keeps MCP/team, loses `skill` and `ask_user_question` | **PASS** (behavior exactly as stated); **judgement: not acceptable as the migrated live state** — see 3c |
+| 3 | Owner's real file → `{enabled:true, tools:[9]}` at rev 15, one warning; child keeps MCP/team, loses `skill` and `ask_user_question` | **PASS** (behavior exactly as stated); **judgement: not acceptable as the migrated live state** — see 3c |
 | 4 | `enabled:false` → no call | **PASS** |
 | 5 | both tsc configs + full suite | **PASS** — tsc 0+0; suite 908 tests / 901 pass / 5 fail / 2 skipped |
 
@@ -349,7 +349,7 @@ warnings. The served `effective.subset` is `{supported:true, limitation:"…", a
 "in force, removes nothing". The shipped default document (a fresh dataDir) is the same selection
 and also makes **0** calls. So the old "default masks MCP/team" harm is gone.
 
-## 3. Erik's real document — PASS on behavior, and the judgement
+## 3. Owner's real document — PASS on behavior, and the judgement
 
 ### 3a. Migration
 
@@ -380,7 +380,7 @@ Copy of the real file (rev 15, stored subset `[nine real + code_run, list_tools]
 The subtractive mechanism is right and the critical Paper/MCP/team masking is fixed. The migration
 outcome is a smaller version of the same class of problem:
 
-1. **Erik never deselected `skill` or `ask_user_question`; they did not exist when the list was
+1. **Owner never deselected `skill` or `ask_user_question`; they did not exist when the list was
    authored.** The page vocabulary before Run 35 S3 was exactly `[nine real, code_run, list_tools]`
    (git: `6e77c80:packages/domain/src/context-settings.ts`); `skill` and `ask_user_question` were
    added to the page in `db42e1c`. His rev-15 list (file written 18:31) selects every real page
@@ -398,7 +398,7 @@ outcome is a smaller version of the same class of problem:
 What I would do instead — any one of these closes it:
 
 - **On migration, treat page tools that postdate the saved vocabulary as kept** (union the kept
-  nine with the page tools that were not offered when the list was authored). Erik's file then
+  nine with the page tools that were not offered when the list was authored). Owner's file then
   migrates to all 11, which under subtraction is a no-op: **0 restrict calls**, and the user can
   still deselect deliberately on the page afterward. This also makes the migration honest: the
   shipped default is not silently overridden by a list that predates it.
@@ -446,7 +446,7 @@ and cause; 554f37f touches no `scripts/` file (test file last changed by 6fc4c2a
 
 ## Residuals after this pass
 
-1. **The single residual: the migration drops `skill` and `ask_user_question` for Erik's file**
+1. **The single residual: the migration drops `skill` and `ask_user_question` for Owner's file**
    (§3c). Everything else in DEC-35-07 verified cleanly. This is a one-line policy decision
    (widen the kept set on migration, or warn/name what the migrated selection removes) rather than
    a new mechanism.
@@ -474,7 +474,7 @@ and cause; 554f37f touches no `scripts/` file (test file last changed by 6fc4c2a
   worktree is clean apart from this pass's untracked `recheck/final-*.mjs` and `recheck/out-final/`.
   `packages/plugin/lib/index.js` mtime 23:30:20, `build-id.js` 23:31.
 - Verified at: 2026-12-04 23:31–23:35 +0800. Node v24.21.0
-  (`/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
+  (`~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node`).
 - Independence: I did not write Run 35, its repairs or DEC-35-09, and I did not edit
   `packages/**`, `scripts/**`, `docs/**` or `run.json`. I read both passes of this file and
   DEC-35-07/DEC-35-09 in `run.json`, then wrote my own harness
@@ -483,7 +483,7 @@ and cause; 554f37f touches no `scripts/` file (test file last changed by 6fc4c2a
   (`recheck/out-final/final-confirm.json`).
 - Method: the SHIPPED entry `packages/plugin/lib/index.js` (import of `apply`) is booted in-process
   against a stub cordis context (`tools`, `agents`, `llm`, `on`, `effect`, `inject` + stub
-  `webServer`; no network). Every document under test is a COPY of Erik's real
+  `webServer`; no network). Every document under test is a COPY of Owner's real
   `~/.dsh/storages/dsh-local-router/settings-pages.json` in a fresh temp dataDir and the real
   GET route is driven. The real file was only read: sha256
   `9573451e34bd03a834ad442adb238bdf19ddbf711fe6487b908aeae49a2ab199`, 1374 bytes, mtime
@@ -494,13 +494,13 @@ and cause; 554f37f touches no `scripts/` file (test file last changed by 6fc4c2a
 
 | # | Item | Verdict |
 |---|---|---|
-| 1 | Erik's real shape (9 valid + `code_run` + `list_tools`, rev 15) → exactly the 11 `DEFAULT_TOOLS` on disk, rev 15, one warning naming both retired ids **and** the widening, 0 `restrict()`, child keeps every inherited global | **PASS** |
+| 1 | Owner's real shape (9 valid + `code_run` + `list_tools`, rev 15) → exactly the 11 `DEFAULT_TOOLS` on disk, rev 15, one warning naming both retired ids **and** the widening, 0 `restrict()`, child keeps every inherited global | **PASS** |
 | 2 | Nine-id subset with no retired ids → not widened, file byte-identical, exactly one `restrict()` whose allow set drops only the unselected page tools and keeps every `mcp_*`/team name | **PASS** |
 | 3 | Subset of only retired ids → `enabled:false`, `tools:[]`, 0 `restrict()` | **PASS** |
 | 4 | Both tsc configs + full suite | **PASS** — tsc 0+0; suite 911 tests / 904 pass / 5 fail / 2 skipped |
 | 5 | Can the running DSH serve this commit? | **NO — restart required** (PID 15280 started 17:08:19, 6 h 23 m before the 23:31:25 code commit) |
 
-## 1. Erik's real shape — PASS
+## 1. Owner's real shape — PASS
 
 Command (PATH prefix on the node binary for every command):
 
@@ -627,7 +627,7 @@ Evidence: `recheck/out-final/live-surface.txt`.
 - I did not restart or stop any process and did not start a dsh instance.
 
 Consequence (derived, not observed): the first restart after this review will boot `42eefb3`, run
-the migration on Erik's real file (one warning, subset becomes all 11, rev 15 kept), and from then
+the migration on Owner's real file (one warning, subset becomes all 11, rev 15 kept), and from then
 on enforce no mask for children. Until that restart none of this is live.
 
 ## Residuals

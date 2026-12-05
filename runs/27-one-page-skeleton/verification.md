@@ -41,8 +41,8 @@ lead's instances showed an empty Routing page (see F-V27-03).
 ## Commands
 
 ```bash
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
-cd /Users/erik/DEV/dsh-local-router
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+cd .
 rm -rf /tmp/r27v
 $NODE docs/assets/runs/27-one-page-skeleton/verify/boot.mjs --port 52330 --cdp 9390
 $NODE docs/assets/runs/27-one-page-skeleton/verify/measure.mjs            # 1440 + 390, report.json
@@ -258,7 +258,7 @@ CDP 9390, `OMLX_*` unset, DevTools 4774 `--dispatch`, 4 schema-valid seeded
 rows. Commands:
 
 ```bash
-NODE=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
+NODE=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node
 rm -rf /tmp/r27v
 $NODE docs/assets/runs/27-one-page-skeleton/verify/boot.mjs --port 52330 --cdp 9390
 $NODE docs/assets/runs/27-one-page-skeleton/verify/measure.mjs              # five tabs, 1440 + 390
@@ -267,7 +267,7 @@ $NODE scripts/verify-ui.mjs --run runs/27-one-page-skeleton/run.json --port 5234
 $NODE node_modules/typescript/bin/tsc -p tsconfig.json && $NODE node_modules/typescript/bin/tsc -p tsconfig.test.json
 $NODE scripts/build-client.mjs
 # the exact package.json test body (pnpm is not on this agent's PATH):
-export PATH=/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH
+export PATH=~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH
 sh -c "$(python3 -c 'import json;print(json.load(open("package.json"))["scripts"]["test"])')"
 ```
 

@@ -12,7 +12,7 @@
     {
       "width": 1440,
       "tab": "Overview",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/overview-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/overview-1440.png",
       "height": 912,
       "fit": {
         "columnScroll": 853,
@@ -24,7 +24,7 @@
     {
       "width": 1440,
       "tab": "Models",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/models-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/models-1440.png",
       "height": 912,
       "fit": {
         "columnScroll": 853,
@@ -36,7 +36,7 @@
     {
       "width": 1440,
       "tab": "Routing",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/routing-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/routing-1440.png",
       "height": 1020,
       "fit": {
         "columnScroll": 961,
@@ -48,7 +48,7 @@
     {
       "width": 1440,
       "tab": "Activity",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/activity-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/activity-1440.png",
       "height": 912,
       "fit": {
         "columnScroll": 853,
@@ -60,7 +60,7 @@
     {
       "width": 1440,
       "tab": "Engine",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/engine-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/engine-1440.png",
       "height": 912,
       "fit": {
         "columnScroll": 853,
@@ -72,7 +72,7 @@
     {
       "width": 1440,
       "tab": "Context",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/context-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/context-1440.png",
       "height": 1111,
       "fit": {
         "columnScroll": 1052,
@@ -84,7 +84,7 @@
     {
       "width": 1440,
       "tab": "Roles",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/roles-1440.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/roles-1440.png",
       "height": 1205,
       "fit": {
         "columnScroll": 1146,
@@ -96,7 +96,7 @@
     {
       "width": 390,
       "tab": "Overview",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/overview-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/overview-390.png",
       "height": 900,
       "fit": {
         "columnScroll": 737,
@@ -108,7 +108,7 @@
     {
       "width": 390,
       "tab": "Models",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/models-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/models-390.png",
       "height": 1221,
       "fit": {
         "columnScroll": 1058,
@@ -120,7 +120,7 @@
     {
       "width": 390,
       "tab": "Routing",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/routing-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/routing-390.png",
       "height": 1677,
       "fit": {
         "columnScroll": 1514,
@@ -132,7 +132,7 @@
     {
       "width": 390,
       "tab": "Activity",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/activity-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/activity-390.png",
       "height": 1005,
       "fit": {
         "columnScroll": 842,
@@ -144,7 +144,7 @@
     {
       "width": 390,
       "tab": "Engine",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/engine-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/engine-390.png",
       "height": 900,
       "fit": {
         "columnScroll": 737,
@@ -156,7 +156,7 @@
     {
       "width": 390,
       "tab": "Context",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/context-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/context-390.png",
       "height": 1285,
       "fit": {
         "columnScroll": 1122,
@@ -168,7 +168,7 @@
     {
       "width": 390,
       "tab": "Roles",
-      "file": "/Users/erik/DEV/dsh-local-router/runs/34-ui-audit-kit/phases/P5/roles-390.png",
+      "file": "./runs/34-ui-audit-kit/phases/P5/roles-390.png",
       "height": 1389,
       "fit": {
         "columnScroll": 1226,

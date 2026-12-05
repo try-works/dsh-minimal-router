@@ -11,7 +11,7 @@ import path from "node:path"
 import { createHash } from "node:crypto"
 import { pathToFileURL } from "node:url"
 
-export const REPO = "/Users/erik/DEV/dsh-local-router"
+export const REPO = "."
 export const REAL_SETTINGS = path.join(os.homedir(), ".dsh", "storages", "dsh-local-router", "settings-pages.json")
 export const OUT = path.join(REPO, "runs", "35-context-wiring", "recheck", "out")
 

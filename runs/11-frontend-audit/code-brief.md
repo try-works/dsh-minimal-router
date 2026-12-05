@@ -1,6 +1,6 @@
 # Run 11 — Effect UI code audit brief
 
-Repo: /Users/erik/DEV/dsh-local-router. Independent auditor; do NOT change code or tests.
+Repo: .. Independent auditor; do NOT change code or tests.
 
 Audit every frontend component for Effect UI correctness:
 - packages/ui/src/Overview.ts, EvidencePages.ts

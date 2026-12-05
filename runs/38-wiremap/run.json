@@ -95,7 +95,7 @@
     {
       "id": "R-38-04",
       "text": "The model stays in step with Paper: every wiremap node maps to a Paper architecture row on p-3-0, and the mapping is checked.",
-      "rationale": "Paper p-3-0 is the canonical blueprint (Erik-owned); the repo model must not drift from it.",
+      "rationale": "Paper p-3-0 is the canonical blueprint (Owner-owned); the repo model must not drift from it.",
       "acceptance": [
         "wiremap/paper-map.json maps every node to a p-3-0 node id",
         "a check fails when a node has no Paper mapping or a mapping is stale"
@@ -117,8 +117,8 @@
     {
       "id": "DEC-38-01",
       "decision": "wiremap is installed from its GitHub release (0.1.0) into ~/.local/bin; the model lives in wiremap/ at the repo root; `wiremap check` becomes a suite gate. Paper p-3-0 stays the canonical blueprint and the model is kept in step by a mapping file, not by hand-drawn exports.",
-      "rationale": "Erik, 2026-12-04: 'install wiremap and use it to document the plugins architecture in the repo, and keep it synced with paper'.",
-      "decidedBy": "Erik",
+      "rationale": "Owner, 2026-12-04: 'install wiremap and use it to document the plugins architecture in the repo, and keep it synced with paper'.",
+      "decidedBy": "Owner",
       "decidedAt": "2026-12-04"
     },
     {

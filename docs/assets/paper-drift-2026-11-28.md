@@ -32,7 +32,7 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 ## p-G-0 — state machines
 - SM5 "Engine capability states" board N12-0 created (run 09 gap) — see run 09 stateMachines evidence.
 - SM3 addendum added for Run 08 persistence states.
-- SM1 / SM2 / SM4 not audited row-by-row in this pass; no edits made (canonical, Erik approval needed).
+- SM1 / SM2 / SM4 not audited row-by-row in this pass; no edits made (canonical, Owner approval needed).
 
 ## Remaining (needs decision or approval)
 - T-003 card has no visible description (only title); T-011/T-012 are undefined stubs — define or delete.
@@ -58,13 +58,13 @@ Canonical pages p-2-0 / p-4-0 were not touched.
 
 ## p-G-0 audit
 - SM1/SM2/SM4 audited against routing.ts / route-application.js / policy-api.ts; no semantic drift found.
-- Proposed canonical edits (need Erik approval): docs/assets/paper-g0-audit-2026-11-28.md
+- Proposed canonical edits (need Owner approval): docs/assets/paper-g0-audit-2026-11-28.md
 
-## p-G-0 applied (Erik approved 2026-11-28)
+## p-G-0 applied (Owner approved 2026-11-28)
 - SM1 GKG-0, SM2 GND-0, SM4 GSI-0 header notes updated with the 2026-11-28 audit.
 - SM1 floor row GMI-0 collapsed back to 27px; its detail nodes moved to frame N3K-0 below the table.
 
-## Correction (2026-11-28, after Erik asked)
+## Correction (2026-11-28, after Owner asked)
 T-003 / T-011 / T-012 were mislabeled as T5 intents in the first pass. Node ancestry:
 - EYS-0 (T-003) -> EYR-0 -> E4C-0 -> E47-0 (T1 Done). Run 02's record names T-003 as its Done task.
 - E5V-0 (T-011) -> E5U-0 -> E47-0: nested task chip inside the Done Process 03 card ("Integrate agent team…").
@@ -72,6 +72,6 @@ T-003 / T-011 / T-012 were mislabeled as T5 intents in the first pass. Node ance
 They are not backlog intents and have no descriptions anywhere in Paper or the repo; the "M" text is an original placeholder inside those chips. The earlier "Undefined intent" text was reverted to "M".
 
 
-## Dismissed (Erik, 2026-11-28)
+## Dismissed (Owner, 2026-11-28)
 T-003 / T-011 / T-012 and the bare "M" chips are artifacts of the early, flawed task-board process. No action: ignored. Do not treat them as backlog or drift.
 

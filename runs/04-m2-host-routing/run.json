@@ -922,10 +922,10 @@
         },
         {
           "id": "S7-2",
-          "text": "Erik approval",
+          "text": "Owner approval",
           "status": "done",
           "evidence": [
-            "Erik approved 2026-11-27"
+            "Owner approved 2026-11-27"
           ]
         },
         {
@@ -1062,7 +1062,7 @@
     ],
     "userApproval": "approved",
     "approvedAt": "2026-11-27",
-    "approvedBy": "Erik"
+    "approvedBy": "Owner"
   },
   "verification": {
     "subagent": "run4-verifier",
@@ -1089,7 +1089,7 @@
     "status": "done",
     "commit": "efb432a",
     "frozenAt": "2026-11-27",
-    "receipt": "Erik approved 2026-11-27; R-04-01..05 covered; real oMLX + local mtplx selection verified; 125/125 tests; REV-04 APPROVE; T-005 Done.",
+    "receipt": "Owner approved 2026-11-27; R-04-01..05 covered; real oMLX + local mtplx selection verified; 125/125 tests; REV-04 APPROVE; T-005 Done.",
     "architectureBoard": "GBG-0",
     "stateMachineBoard": "FZM-0",
     "architectureUpdatedAt": "2026-11-27"
@@ -1102,10 +1102,10 @@
     "Verifier confirmed B remote/main selection live; local path remains unverified (F4).",
     "F2 fixed de7cc41; test suite 123/123.",
     "B local mtplx and remote/main selection verified; R-04-01 real endpoint gap.",
-    "REV-02 APPROVE at 7c53eed; awaiting Erik approval.",
+    "REV-02 APPROVE at 7c53eed; awaiting Owner approval.",
     "REV-03 APPROVE backend-agnostic boundary at 96d1829; 125/125.",
     "Real oMLX /admin/api snapshot verified session e9a45100; cold first-turn fallback noted.",
-    "Erik approved 2026-11-27; closeout complete."
+    "Owner approved 2026-11-27; closeout complete."
   ],
   "stageAudits": [
     {
@@ -1165,7 +1165,7 @@
       "repairRound": 2,
       "commit": "efb432a",
       "status": "closed",
-      "note": "REV-04 APPROVE; Erik approved 2026-11-27."
+      "note": "REV-04 APPROVE; Owner approved 2026-11-27."
     }
   ],
   "blockers": [
@@ -1173,7 +1173,7 @@
       "id": "B-04-01",
       "requirement": "R-04-03",
       "summary": "DSH 0.2.2-rc.5 agent/pre-step cannot change provider/model; selection captured before hook; PreStepDecision has no model field.",
-      "needed": "DSH model-selection hook/API or policy\u2192DSH route mapping before step preparation; Erik decision on waiver/redesign.",
+      "needed": "DSH model-selection hook/API or policy\u2192DSH route mapping before step preparation; Owner decision on waiver/redesign.",
       "paperBoard": "G33-0",
       "screenshot": "docs/assets/runs/04-m2-host-routing/decisions/open-decisions.png",
       "status": "resolved",

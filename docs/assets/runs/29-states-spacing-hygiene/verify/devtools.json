@@ -59,7 +59,7 @@
     "applied": 1,
     "of": 1
   },
-  "screenshot": "/Users/erik/DEV/dsh-local-router/docs/assets/runs/29-states-spacing-hygiene/verify/devtools-editor-1440.png",
+  "screenshot": "./docs/assets/runs/29-states-spacing-hygiene/verify/devtools-editor-1440.png",
   "sessionsBefore": [
     "mx2495dl-k1",
     "mx2498gs-k5",

@@ -6,7 +6,7 @@ All 27 P1 findings are now traced to a follow-up task (`0c13470`), the severity 
 `FINDINGS.md` and `run.json`, task G is P1 with its type/column items explicitly blocked on the recorded
 open decision, and the evidence errata are recorded. The round-2 blocker (B-11-02) is closed; four
 non-blocking residuals remain on record (§8.3). APPROVE here means the audit deliverable is complete and
-reviewable — it is **not** Erik approval, and the run still needs Erik's explicit sign-off before Done.
+reviewable — it is **not** Owner approval, and the run still needs Owner's explicit sign-off before Done.
 
 - Reviewer: `run11-reviewer` (independent of the three auditors and of the lead).
 - Round 1: commit `9510238` → REVISE (REV-11-01, five findings; full record in §1–§6).
@@ -24,7 +24,7 @@ reviewable — it is **not** Erik approval, and the run still needs Erik's expli
 | RF-11-01 severity split wrong | 2/27/52/20 in FINDINGS + run.json | **FIXED** — FINDINGS.md:6 and `run.json.findings` now read 52/20, matching the mechanical parse (2+27+52+20 = 101) |
 | RF-11-02 P1s untraced | F-15/F-31→B, F-28→E, F-29/F-35→A+H, V-27–V-36→G (round 2); F-02→B, F-03→H, ui-sdk #3→A (round 3, `0c13470`) | **FIXED** — all 27 P1 findings now cite a task (verified by parse at `0c13470`); see §8.2 |
 | RF-11-03 visual P1s downgraded | G relabelled P1, V-06–V-23 explicit | **FIXED** — G is P1 and names V-07/V-08/V-14/V-15/V-16/V-20 in the row |
-| RF-11-04 canonical conflict | "Open decision required" block, C blocked | **FIXED as a record** — block present (FINDINGS.md:36-41), C row marked blocked; Erik's ruling still needed before C/G type work |
+| RF-11-04 canonical conflict | "Open decision required" block, C blocked | **FIXED as a record** — block present (FINDINGS.md:36-41), C row marked blocked; Owner's ruling still needed before C/G type work |
 | RF-11-05 evidence imprecision | "Reviewer corrections" block | **RECORDED, not fixed in the reports** — FINDINGS.md:56-63 states the corrected facts, but `visual-audit.md` V-08/V-20 and `code-audit.md` F-15 still carry the original wording (erratum, not correction) |
 
 ---
@@ -148,7 +148,7 @@ Nothing here invalidates an audit conclusion; no re-run of the audits is require
 ## 6. Limits of this review
 
 - I did not re-open Paper; V-07/V-08's canonical values are therefore *unverified* (RF-11-04 reports the
-  conflict, it does not resolve it). Canonical pages remain Erik-owned.
+  conflict, it does not resolve it). Canonical pages remain Owner-owned.
 - Live visual claims (focus rings, measured rects, target sizes) were not re-measured; I checked the live
   captures' existence/content and the code that produces them.
 - I did not audit `evidence-client.ts` beyond its test file, matching the code audit's own scope note.
@@ -180,7 +180,7 @@ Round 1 (REV-11-01) is recorded by the lead in `042e0bf`. Rounds 2 and 3:
     "date": "2026-11-28",
     "findings": [],
     "blockers": 0,
-    "notes": "All 27 P1s traced (F-02→B, F-03→H, ui-sdk #3→A); G blocked-part marked. APPROVE is reviewer sign-off only — run stays in Review until Erik approves."
+    "notes": "All 27 P1s traced (F-02→B, F-03→H, ui-sdk #3→A); G blocked-part marked. APPROVE is reviewer sign-off only — run stays in Review until Owner approves."
   }
 ]
 ```
@@ -252,4 +252,4 @@ V-07/V-08/V-14/V-15/V-16/V-20/V-24 G, V-28 C+G). The citations are in `0c13470`,
 - No re-measurement of visual claims was needed: the repairs changed only the synthesis, never the evidence.
 
 **Round-3 verdict: APPROVE (reviewer sign-off). Blocker B-11-02 closed; four non-blocking residuals in
-§8.3 stay on record. Erik's explicit approval is still required before the run goes to Done.**
+§8.3 stay on record. Owner's explicit approval is still required before the run goes to Done.**

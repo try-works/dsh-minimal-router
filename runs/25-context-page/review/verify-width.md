@@ -48,7 +48,7 @@ host is not a flex container, so gap is not applicable and no mismatch results.
 ## 2. Guard test (exact command + full output)
 
 ```
-export PATH="/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
+export PATH="~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
 node --experimental-strip-types --test packages/plugin/client/shell-gutter.test.ts
 ```
 
@@ -72,7 +72,7 @@ padding 20px, and SettingsPages.ts contains no `maxWidth: "620px"`.
 ## 3. Full suite (exact command + totals)
 
 ```
-export PATH="/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
+export PATH="~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin:$PATH"
 node --experimental-strip-types --test $(find packages scripts -type f -name '*.test.*' | sort)
 ```
 

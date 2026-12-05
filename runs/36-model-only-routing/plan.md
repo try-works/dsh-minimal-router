@@ -19,7 +19,7 @@ Green: EvidencePages.ts (409-416, 738-812, 925-926, 930-957, 1149-1152, 1197, 13
 ## Slice 4 — scripts, docs, Paper
 Seeds: verify-ui.mjs:51-60, layout-check.mjs:43-54, devtools-session.mjs:31-33 and -390.mjs:26-28 (no gate:'scope' seeds; if a legacy-row test needs one, keep it only in the legacy test).
 Docs: STORY-UX.md (sentence), DSH-UI-CANONICAL.md:119, DSH-UI.md:178, ARCHITECTURE.md, AGENTS.md (decision order).
-Paper: p-G-0 SM1/SM2/SM4 (Erik-owned - blocked until he acts), p-3-0 blueprint, run page R1 mirrors.
+Paper: p-G-0 SM1/SM2/SM4 (Owner-owned - blocked until he acts), p-3-0 blueprint, run page R1 mirrors.
 Gates: both typechecks, full suite, layout-check (20 widths), verify-ui against the rebuilt bundle.
 
 ## Slice 2b — model speed probe (DEC-36-06, R-36-07)

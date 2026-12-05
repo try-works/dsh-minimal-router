@@ -11,8 +11,8 @@ I re-ran every gate and reproduced every requirement myself. The lead's evidence
 
 | item | value |
 | --- | --- |
-| repo / commit | `/Users/erik/DEV/dsh-local-router` @ `3d8b74f` (HEAD) |
-| node | `/Users/erik/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
+| repo / commit | `.` @ `3d8b74f` (HEAD) |
+| node | `~/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/node/bin/node` v24.21.0 |
 | DSH instance | **port 52265**, profile `router-test`, `DSH_ROUTER_DATA_DIR=/tmp/router-r19-verify`, `OMLX_*` unset (`no OMLX_* env` printed before boot) |
 | devtools server | existing on 4774 (`curl / → 200`), used read/write via `scripts/devtools-mcp-call.mjs` |
 | browser | headless Chrome 158 via `--remote-debugging-port=9337 --user-data-dir=/tmp/r19-chrome` |

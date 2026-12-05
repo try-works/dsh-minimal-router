@@ -325,7 +325,7 @@
       "todos": [
         {
           "id": "S7-1",
-          "text": "run17-reviewer APPROVE, Erik approved 2026-11-29",
+          "text": "run17-reviewer APPROVE, Owner approved 2026-11-29",
           "status": "done"
         }
       ]
@@ -427,7 +427,7 @@
   ],
   "closeout": {
     "status": "done",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29",
     "commits": [
       "e43842b",
@@ -442,7 +442,7 @@
       "b19270b",
       "712c643"
     ],
-    "receipt": "T-024 closed Done 2026-11-29 by Erik approval. Run 11's task E is closed with measurements: one focus language (a single grouped rule; the verifier measured one outline across 32 focused controls on five tabs where three languages existed before), every rendered control at least 24x24 with data on every tab at 1440 and 390, real semantics for tabs/bars/pager and honest non-interactive engine chips, Escape and outside-click dismissal for the chip editor with focus returned to the opening chip on the keyboard path only (so the restore never steals focus), and the accessibility contract written into docs/DSH-UI.md. Five verifier rounds: round 1 failed three requirements, rounds 2-5 passed after repairs; the reviewer first returned REVISE over record claims that contradicted the code and signed off at d5585ed. 296/296 tests, both typechecks, bundle reproducible, Paper matches run.json (23 nodes).",
+    "receipt": "T-024 closed Done 2026-11-29 by Owner approval. Run 11's task E is closed with measurements: one focus language (a single grouped rule; the verifier measured one outline across 32 focused controls on five tabs where three languages existed before), every rendered control at least 24x24 with data on every tab at 1440 and 390, real semantics for tabs/bars/pager and honest non-interactive engine chips, Escape and outside-click dismissal for the chip editor with focus returned to the opening chip on the keyboard path only (so the restore never steals focus), and the accessibility contract written into docs/DSH-UI.md. Five verifier rounds: round 1 failed three requirements, rounds 2-5 passed after repairs; the reviewer first returned REVISE over record claims that contradicted the code and signed off at d5585ed. 296/296 tests, both typechecks, bundle reproducible, Paper matches run.json (23 nodes).",
     "evidence": [
       "runs/17-a11y-pass/review.md",
       "runs/17-a11y-pass/verification.md",
@@ -639,7 +639,7 @@
     "reviewer": "run17-reviewer",
     "verdict": "approved",
     "userApproval": "approved",
-    "approvedBy": "Erik",
+    "approvedBy": "Owner",
     "approvedAt": "2026-11-29"
   }
 }

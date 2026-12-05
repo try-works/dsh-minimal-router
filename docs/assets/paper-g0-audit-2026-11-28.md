@@ -1,7 +1,7 @@
 # p-G-0 state-board audit — 2026-11-28 (Paper cleanup goal, round 1)
 
 Canonical page p-G-0, file 01M886MM65ERCVH3JBN3RP81N8. No edits were made to SM1/SM2/SM4 in this audit;
-changes below are proposed and need Erik's approval.
+changes below are proposed and need Owner's approval.
 
 ## SM1 · Routing decision (GK9-0)
 Code checked: packages/domain/src/routing.ts (gates `scope → residency → headroom → floor → fallback`,
@@ -45,7 +45,7 @@ Created earlier in this cleanup (Run 09 gap). Covers fresh / partial / stale-dri
 - Runs 02, 03, 06, 07 have no capture directory because their run.json evidence is code/tests/commits, not images; checked entry by entry.
 - Run 10 has no evidence yet (status ready).
 
-## Applied with Erik approval (2026-11-28)
+## Applied with Owner approval (2026-11-28)
 - GKG-0 (SM1 header): now "Canonical decision lifecycle (audited 2026-11-28 against routing.ts: scope → residency → headroom → floor → fallback; headroom ratio 0.15 + pressure ok)."
 - GND-0 (SM2 header): now "Canonical DSH selection lifecycle. audited 2026-11-28; statuses selectionApplied / deferred / record not applied match route-application.js."
 - GSI-0 (SM4 header): now "Canonical If-Match policy write lifecycle; single writable object. audited 2026-11-28 against policy-api.ts (If-Match / 409 conflict)."
