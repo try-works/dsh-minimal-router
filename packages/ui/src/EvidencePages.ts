@@ -1059,6 +1059,12 @@ export const RoutingPage = Html.component({
     const contractBuckets = payload.view.contextBuckets ?? []
     const contractEscapes = payload.view.escapes ?? []
     const ceilingSlots = payload.view.ceiling?.slots ?? null
+    // Owner review (2026-12-05): five rows of "—" read as broken data. When no
+    // decision has landed at any context size, say that once instead.
+    const bandsEmpty =
+      contractBuckets.length > 0
+        ? contractBuckets.every((bucket) => bucket.admitted === 0)
+        : bands.every((band) => band.total === 0)
     const pinned = snapshot === null ? [] : snapshot.models.filter((model) => model.pinned)
     const escapes: ReadonlyArray<readonly [string, number]> =
       contractEscapes.length === 0
@@ -1183,23 +1189,25 @@ export const RoutingPage = Html.component({
               )
             ),
             h.div.class("router-caps-label").children("Context bands"),
-            ...(contractBuckets.length > 0
-              ? contractBuckets.map((bucket) =>
-                  h.div.class("router-panel-row").children(
-                    h.span.children(bucket.label),
-                    h.span.class("router-panel-value").children(
-                      bucket.admitted === 0 ? "—" : `${bucket.admitted} decisions`
+            ...(bandsEmpty
+              ? [
+                  h.div.class("router-empty-line").children(
+                    "No decisions at any context size yet — the bands fill as requests run."
+                  )
+                ]
+              : contractBuckets.length > 0
+                ? contractBuckets.map((bucket) =>
+                    h.div.class("router-panel-row").children(
+                      h.span.children(bucket.label),
+                      h.span.class("router-panel-value").children(`${bucket.admitted} decisions`)
                     )
                   )
-                )
-              : bands.map((band) =>
-                  h.div.class("router-panel-row").children(
-                    h.span.children(band.label),
-                    h.span.class("router-panel-value").children(
-                      band.total === 0 ? "—" : `${band.admitted} concurrent`
+                : bands.map((band) =>
+                    h.div.class("router-panel-row").children(
+                      h.span.children(band.label),
+                      h.span.class("router-panel-value").children(`${band.admitted} concurrent`)
                     )
-                  )
-                )),
+                  )),
             h.div.class("router-caps-label").children("Concurrency ceiling"),
             h.div.class("router-ceiling").children(
               h.span.class("router-ceiling-value").children(snapshot === null ? "—" : String(active)),

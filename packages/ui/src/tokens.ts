@@ -132,6 +132,14 @@ export const RouterTokensCss = `:root {
  * `injectRouterRecipes`, which both browser entries call at module load.
  */
 export const RouterRecipesCss = `
+/* Owner review (2026-12-05): a data page reads calmer when its numbers hold
+   their columns and its text is antialiased. Tabular figures wherever a value
+   updates, smoothing on the page roots, and one rule for the quiet empty line.
+   [class~="router-panel-value"] is the panel value written without the panel
+   prefix, so the panel recipe below stays the only .router-panel selector. */
+.router-overview, .page-body, .router-rail, .router-split { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.router-kpi-value, .router-kpi-sub, .router-meter-value, .router-meter-status, .router-meter-tick, .router-recent-time, .router-recent-meta, .router-session-meta, .router-session-state, .router-ceiling-value, .router-ceiling-unit, .router-card-meta, [class~="router-panel-value"] { font-variant-numeric: tabular-nums; }
+.router-empty-line { padding: 6px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); text-wrap: pretty; }
 [data-control]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 :where([data-control]):hover:where(:not([aria-disabled="true"]):not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]):not([data-current="true"])) { background: var(--color-subtle); color: var(--color-ink); transition: background 120ms ease; }
 .router-interactive:hover { background: var(--color-subtle); transition: background 120ms ease; }

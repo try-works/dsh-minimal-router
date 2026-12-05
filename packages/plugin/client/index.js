@@ -16182,6 +16182,14 @@ var RouterTokensCss = `:root {
   --radius-round: 50%;          /* status dot, slider thumb */
 }`;
 var RouterRecipesCss = `
+/* Owner review (2026-12-05): a data page reads calmer when its numbers hold
+   their columns and its text is antialiased. Tabular figures wherever a value
+   updates, smoothing on the page roots, and one rule for the quiet empty line.
+   [class~="router-panel-value"] is the panel value written without the panel
+   prefix, so the panel recipe below stays the only .router-panel selector. */
+.router-overview, .page-body, .router-rail, .router-split { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+.router-kpi-value, .router-kpi-sub, .router-meter-value, .router-meter-status, .router-meter-tick, .router-recent-time, .router-recent-meta, .router-session-meta, .router-session-state, .router-ceiling-value, .router-ceiling-unit, .router-card-meta, [class~="router-panel-value"] { font-variant-numeric: tabular-nums; }
+.router-empty-line { padding: 6px 0; font-family: var(--font-ui); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); text-wrap: pretty; }
 [data-control]:focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; }
 :where([data-control]):hover:where(:not([aria-disabled="true"]):not(:disabled):not([aria-pressed="true"]):not([aria-checked="true"]):not([aria-current="page"]):not([data-current="true"])) { background: var(--color-subtle); color: var(--color-ink); transition: background 120ms ease; }
 .router-interactive:hover { background: var(--color-subtle); transition: background 120ms ease; }
@@ -65260,7 +65268,7 @@ var OverviewCss = [
      its own box padding — 24 + 5 + 5 = 34 at 1440 (16MZ-0), 24 + 6 + 6 = 36 at
      390 (1734-0/17OV-0). The live page used a flat 6px margin at both widths. */
   ".router-statement { display: flex; flex-wrap: wrap; align-items: center; margin: 0 0 5px; padding-top: 5px; max-width: 752px; font-family: var(--font-prose); font-size: var(--text-sentence); line-height: var(--leading-sentence); letter-spacing: var(--tracking-sentence); color: var(--color-ink); }",
-  ".router-sentence-text { white-space: pre-wrap; }",
+  ".router-sentence-text { white-space: pre-wrap; text-wrap: pretty; }",
   ".router-sentence-value { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); }",
   ".router-rule { height: 1px; width: 100%; flex-shrink: 0; background: var(--color-line-rule); }",
   ".router-chip-anchor { display: inline-flex; align-items: center; vertical-align: baseline; min-width: 0; max-width: 100%; }",
@@ -65296,9 +65304,12 @@ var OverviewCss = [
   ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-2); }",
   ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
   ".router-sessions-count { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
-  ".router-session-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 7px 0; }",
-  ".router-session-control { display: flex; align-items: center; gap: var(--spacing-3); flex: 1 1 auto; min-width: 0; cursor: pointer; }",
-  ".router-session-check { width: 14px; height: 14px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); color: transparent; }",
+  ".router-session-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 10px 0; transition-property: background-color; transition-duration: 120ms; transition-timing-function: ease; }",
+  ".router-session-row:hover { background: var(--color-subtle); }",
+  ".router-session-row:focus-within { background: var(--color-subtle); }",
+  ".router-session-control { display: flex; align-items: center; gap: var(--spacing-3); flex: 1 1 auto; min-width: 0; cursor: pointer; padding-block: 4px; }",
+  ".router-session-control:focus-within .router-session-check { outline: 2px solid var(--color-ink); outline-offset: 2px; }",
+  ".router-session-check { width: 15px; height: 15px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); color: transparent; }",
   '.router-session-check[aria-checked="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }',
   ".router-session-tick { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); }",
   ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); }",
@@ -67563,6 +67574,7 @@ var RoutingPage = Html_exports.component({
     const contractBuckets = payload.view.contextBuckets ?? [];
     const contractEscapes = payload.view.escapes ?? [];
     const ceilingSlots = payload.view.ceiling?.slots ?? null;
+    const bandsEmpty = contractBuckets.length > 0 ? contractBuckets.every((bucket) => bucket.admitted === 0) : bands.every((band2) => band2.total === 0);
     const pinned = snapshot2 === null ? [] : snapshot2.models.filter((model) => model.pinned);
     const escapes = contractEscapes.length === 0 ? counts.map((entry) => [GATE_COPY[entry.gate]?.name ?? entry.gate, entry.count]) : contractEscapes.map((entry) => [GATE_COPY[entry.gate]?.name ?? entry.gate, entry.count]);
     const active2 = snapshot2?.activity.activeRequests ?? 0;
@@ -67672,19 +67684,19 @@ var RoutingPage = Html_exports.component({
                   )
                 ),
                 h3.div.class("router-caps-label").children("Context bands"),
-                ...contractBuckets.length > 0 ? contractBuckets.map(
+                ...bandsEmpty ? [
+                  h3.div.class("router-empty-line").children(
+                    "No decisions at any context size yet \u2014 the bands fill as requests run."
+                  )
+                ] : contractBuckets.length > 0 ? contractBuckets.map(
                   (bucket) => h3.div.class("router-panel-row").children(
                     h3.span.children(bucket.label),
-                    h3.span.class("router-panel-value").children(
-                      bucket.admitted === 0 ? "\u2014" : `${bucket.admitted} decisions`
-                    )
+                    h3.span.class("router-panel-value").children(`${bucket.admitted} decisions`)
                   )
                 ) : bands.map(
                   (band2) => h3.div.class("router-panel-row").children(
                     h3.span.children(band2.label),
-                    h3.span.class("router-panel-value").children(
-                      band2.total === 0 ? "\u2014" : `${band2.admitted} concurrent`
-                    )
+                    h3.span.class("router-panel-value").children(`${band2.admitted} concurrent`)
                   )
                 ),
                 h3.div.class("router-caps-label").children("Concurrency ceiling"),

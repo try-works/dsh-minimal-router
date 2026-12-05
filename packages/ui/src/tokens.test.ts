@@ -599,3 +599,13 @@ test("P1 · the recipes sheet is injected once per document", async () => {
   assert.equal(SOURCES["index.ts"].split("injectRouterRecipes(").length - 1, 0, "the client entry must not inject the recipes a second time")
   assert.ok(!SOURCES["PageFrame.ts"].includes("injectRouterRecipes"), "the frame must not inject the recipes per mount")
 })
+
+// Owner review (2026-12-05): a data page needs tabular figures, antialiased text
+// and one quiet empty line - the polish that makes the numbers stop dancing.
+test("polish: the recipes carry tabular figures, text smoothing and the empty line", async () => {
+  const mod = await import("./tokens.ts")
+  const css = mod.RouterRecipesCss
+  assert.match(css, /font-variant-numeric: tabular-nums/u, "updating numbers hold their columns")
+  assert.match(css, /-webkit-font-smoothing: antialiased/u, "text is antialiased on the page roots")
+  assert.match(css, /\.router-empty-line \{/u, "the empty line is one quiet rule")
+})
