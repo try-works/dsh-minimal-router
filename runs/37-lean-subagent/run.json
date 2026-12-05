@@ -689,6 +689,20 @@
       "severity": "medium",
       "status": "open",
       "text": "DEC-37-11 cannot deliver a role window for a child that falls back to a remote provider: the remote adapter owns its own window (1M). Either remote roles need the mirror-provider option (A) or the requirement is scoped to local-resident children."
+    },
+    {
+      "id": "F-37-08",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "open",
+      "text": "The local engine measures ~9-19 tps while the app is working (every probe contended) but 109-125 tps when idle, so the l2/l3 floor of 30 rejects the local model in exactly the moments that matter. Evidence: l2 rows read 9.3 tps (tpsSource probe) at 02:22:37 and 02:25:27 during child activity; the same prober with top-level baseUrl reads 125 tps on an idle sweep (live, this round); the sample store's never-lower rule would keep the 125 reading, so the app's own probes must be measuring the contended value every cycle.",
+      "impact": "DEC-37-11 cannot be observed live because the child never runs local; it falls back to deepseek-v4-pro (and a remote model keeps its own 1M window, F-37-07).",
+      "options": [
+        "lower the l2/l3 floor to ~10 so a contended local still qualifies",
+        "route l2/l3 to local first and only fall back on transport failure (floor as a warning, not a gate)",
+        "keep the floor but make the probe wait for an idle engine before sampling"
+      ],
+      "decidedBy": "Owner"
     }
   ],
   "analyses": [
