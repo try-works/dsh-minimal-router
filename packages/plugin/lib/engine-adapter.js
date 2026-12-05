@@ -274,6 +274,9 @@ export const readSseCompletion = async (response, now) => {
   let content = ""
   let reasoning = ""
   let usage = null
+  // Run 39: mlx-serve reports its decode rate in a top-level timings block, not in
+  // usage. Capture it here so the source's speedOf can read either wire shape.
+  let timings = null
   let deltas = 0
   const toolCalls = []
   const decoder = new TextDecoder()
@@ -292,6 +295,7 @@ export const readSseCompletion = async (response, now) => {
       return
     }
     if (event?.usage) usage = event.usage
+    if (event?.timings !== null && typeof event?.timings === "object") timings = event.timings
     if (typeof event?.model === "string") body.model = event.model
     if (typeof event?.id === "string") body.id = event.id
     const choice = Array.isArray(event?.choices) ? event.choices[0] : undefined
@@ -338,10 +342,18 @@ export const readSseCompletion = async (response, now) => {
   const tokens = Number.isFinite(Number(usage?.completion_tokens)) && Number(usage.completion_tokens) > 0
     ? Number(usage.completion_tokens)
     : deltas
-  return { body, decodeStart, decodeEnd, usage, tokens }
+  if (timings !== null) body.timings = timings
+  return { body, decodeStart, decodeEnd, usage, timings, tokens }
 }
 
-export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null, onRequestObserved = null, roleWindowFor = null } = {}) => {
+export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null, onRequestObserved = null, roleWindowFor = null, speedOf = null, observationOfRequest = null } = {}) => {
+  // Run 39 (DEC-39-01): the active engine source owns the speed and observation
+  // reads. The adapter never names a wire field; it falls back to the oMLX shape
+  // only when no source is wired (the pre-run-39 behaviour).
+  const speedRead = typeof speedOf === "function" ? speedOf : (body, usage) => ({
+    generationTps: Number.isFinite(Number(usage?.generation_tokens_per_second)) ? Number(usage.generation_tokens_per_second) : null
+  })
+  const observeRead = typeof observationOfRequest === "function" ? observationOfRequest : observationOf
   // The role's configured context window for a role-scoped provider route, or null
   // when the route is not role-scoped / the role has no finite window (the Advisor's
   // "no cap", DEC-37-05).
@@ -622,16 +634,16 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
               if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
               throw engineError("engine stream read failed: " + (error?.message ?? String(error)), "TRANSPORT")
             }
-            // oMLX reports the per-request generation speed in the usage block
-            // (generation_tokens_per_second) - a true fresh observation from a past
-            // request. Prefer it; fall back to our own decode-window measurement.
-            const reported = Number(assembled.usage?.generation_tokens_per_second)
+            // The engine's own per-request measure wins (oMLX usage, mlx-serve
+            // timings); the decode window is only the fallback. Both land in the one
+            // sample store, so the floor gate sees a single scale (DEC-37-10/39-04).
+            const reported = speedRead(assembled.body, assembled.usage)?.generationTps
             if (Number.isFinite(reported) && reported > 0) {
               reportTps(model, reported)
             } else if (assembled.decodeStart !== null && assembled.decodeEnd !== null) {
               reportSpeed(model, assembled.decodeStart, assembled.decodeEnd, assembled.tokens)
             }
-            reportObserved(model, observationOf(assembled.body, assembled.usage))
+            reportObserved(model, observeRead(assembled.body, assembled.usage))
             for (const chunk of toChunks(assembled.body)) yield chunk
             return
           }
@@ -648,7 +660,11 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
           } catch {
             throw engineError("engine returned a non-JSON chat response", "SERVER")
           }
-          reportObserved(model, observationOf(body, body?.usage))
+          // Run 39: the non-streaming path used to report no speed at all, which left
+          // mlx-serve without a measured sample on this route.
+          const reportedSpeed = speedRead(body, body?.usage)?.generationTps
+          if (Number.isFinite(reportedSpeed) && reportedSpeed > 0) reportTps(model, reportedSpeed)
+          reportObserved(model, observeRead(body, body?.usage))
           for (const chunk of toChunks(body)) yield chunk
         })()
       }

@@ -324,16 +324,24 @@ const localGateFailure = (candidate, telemetry, floorTps, speedFor, evidence, lo
       ceilingBlocked: true
     }
   }
-  if (typeof telemetry.headroomRatio !== "number" || !Number.isFinite(telemetry.headroomRatio)) {
-    return { gate: "headroom", reason: "local memory headroom is unknown" }
-  }
-  if (telemetry.headroomRatio < MIN_HEADROOM_RATIO) {
+  // Run 39 (DEC-39-05): a null headroom means the engine has no memory view at all
+  // (mlx-serve without --metrics). That is not a violation: the candidate carries on
+  // and the decision records the unknown, exactly as the ceiling and floor gates
+  // still apply. Coercing it to 0 would look measured and skip local forever.
+  const headroomUnknown =
+    telemetry.headroomRatio === null || typeof telemetry.headroomRatio !== "number" || !Number.isFinite(telemetry.headroomRatio)
+  if (!headroomUnknown && telemetry.headroomRatio < MIN_HEADROOM_RATIO) {
     return {
       gate: "headroom",
       reason: `local memory headroom ${formatPercent(telemetry.headroomRatio)} is below ${formatPercent(MIN_HEADROOM_RATIO)}`
     }
   }
-  if (telemetry.pressureLevel !== "ok") {
+  // DEC-39-05: the unknown is recorded on the decision, not swallowed.
+  evidence.memoryUnknown = headroomUnknown
+  // Run 39 (DEC-39-05): null pressure means the engine cannot report it, so the
+  // pressure gate is skipped (the reason is already on the headroom line) rather
+  // than treating "unknown" as a violation.
+  if (telemetry.pressureLevel !== null && telemetry.pressureLevel !== "ok") {
     return { gate: "headroom", reason: `local memory pressure is ${telemetry.pressureLevel}` }
   }
   const speed = resolveFloorSpeed(candidate.model, telemetry, speedFor)
@@ -451,9 +459,11 @@ export const decide = (policy, telemetry, context = {}) => {
         continue
       }
       const trigger = skips.length === 0 ? null : skips[skips.length - 1]
-      const met = evidence.contended
+      const floorLine = evidence.contended
         ? `local ${candidate.model} ${formatTpsValue(evidence.observedTps)} effective (${formatTpsValue(evidence.poolTps)} pool, ${evidence.activeLocalSessions} sessions) meets floor ${formatTps(floorTps)}`
         : `local ${candidate.model} ${formatTps(evidence.observedTps)} meets floor ${formatTps(floorTps)}`
+      // DEC-39-05: an engine with no memory view admits with the unknown recorded.
+      const met = evidence.memoryUnknown === true ? floorLine + " (headroom unknown: this engine reports no memory)" : floorLine
       return decisionOf({
         target: "local",
         provider: null,
@@ -579,9 +589,12 @@ export const isTelemetry = (telemetry) =>
   typeof telemetry === "object" &&
   (telemetry.observedTps === null ||
     (typeof telemetry.observedTps === "number" && Number.isFinite(telemetry.observedTps))) &&
-  typeof telemetry.headroomRatio === "number" &&
-  Number.isFinite(telemetry.headroomRatio) &&
-  PRESSURE_LEVELS.includes(telemetry.pressureLevel) &&
+  // Run 39 (DEC-39-05): an engine without a memory view reports headroom and
+  // pressure as null. That is a fact ("unknown"), not malformed telemetry - the
+  // gates below decide what to do with it.
+  (telemetry.headroomRatio === null ||
+    (typeof telemetry.headroomRatio === "number" && Number.isFinite(telemetry.headroomRatio))) &&
+  (telemetry.pressureLevel === null || PRESSURE_LEVELS.includes(telemetry.pressureLevel)) &&
   Array.isArray(telemetry.residentModels) &&
   telemetry.residentModels.every((id) => typeof id === "string") &&
   (telemetry.preferredModel === null || typeof telemetry.preferredModel === "string")

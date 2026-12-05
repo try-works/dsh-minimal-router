@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
+import { observationOf as mlxObservationOf, speedOf as mlxSpeedOf } from "./engines/mlx-serve.js"
 import { createEngineAdapter, engineBaseUrl, observationOf, serializeMessages, serializeTools, toChunks } from "./engine-adapter.js"
 
 const jsonResponse = (body, status = 200) => ({
@@ -540,3 +541,49 @@ test("engine adapter: observationOf leaves every field null when the engine repo
   assert.deepEqual(observationOf(undefined, undefined).engineRequestId, null, "a missing body is not a guessed id")
   assert.equal(observationOf({ id: "" }, { prompt_tokens: 4 }).promptTokens, 4, "the id stays null but the tokens are read")
 })
+
+// Run 39: the adapter takes the engine's speed and observation reads from the
+// active source, so mlx-serve's timings reach the same sample store.
+test("engine adapter: the source speedOf feeds the one sample store (mlx-serve timings)", async () => {
+  const speeds = []
+  const observations = []
+  const events = [
+    { id: "chatcmpl-mlx-9", choices: [{ index: 0, delta: { role: "assistant", content: "hi" } }] },
+    {
+      choices: [{ index: 0, delta: { content: "!", finish_reason: "stop" } }],
+      usage: { completion_tokens: 4, prompt_tokens: 31 },
+      timings: { predicted_per_second: 71.15, predicted_n: 4, predicted_ms: 42.166 }
+    }
+  ]
+  const sse = (list) => {
+    const encoded = list.map((event) => new TextEncoder().encode("data: " + JSON.stringify(event) + "\n\n"))
+    let index = 0
+    return {
+      ok: true,
+      status: 200,
+      body: {
+        getReader: () => ({
+          read: async () => (index >= encoded.length ? { done: true, value: undefined } : { done: false, value: encoded[index++] })
+        })
+      }
+    }
+  }
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8080" }),
+    fetchImpl: async (url) => (url.endsWith("/chat/completions") ? sse(events) : jsonResponse({ data: [{ id: "models/qwen.gguf" }] })),
+    // The REAL mlx-serve source reads, not a stub: this pins the wire shape the
+    // engine actually sends (timings.predicted_per_second).
+    speedOf: mlxSpeedOf,
+    observationOfRequest: mlxObservationOf,
+    onRequestSpeed: (model, tps) => speeds.push([model, tps]),
+    onRequestObserved: (model, observation) => observations.push(observation)
+  })
+  const prepared = adapter.prepareCall("mlx-serve", "models/qwen.gguf")
+  const chunks = []
+  for await (const chunk of prepared.stream({ messages: [{ role: "user", content: "hi" }] })) chunks.push(chunk)
+  assert.ok(chunks.length > 0)
+  assert.deepEqual(speeds[0], ["models/qwen.gguf", 71.15], "the engine's timings feed the store")
+  assert.equal(observations.length, 1)
+  assert.equal(observations[0].generationTps, 71.15, "the observation carries the same measure")
+})
+

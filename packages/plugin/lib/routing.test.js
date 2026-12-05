@@ -11,6 +11,7 @@ import {
   createRoutingController,
   decide,
   isPolicy,
+  isTelemetry,
   roleOf
 } from "./routing.js"
 
@@ -776,3 +777,35 @@ test("routing: a decision row carries the deciding sessionId", () => {
   })
   assert.equal(noSession.sessionId, null, "an unknown session stays null, never guessed")
 })
+
+// Run 39 (DEC-39-05): an engine that cannot report memory must route. Its
+// snapshot carries headroomRatio null and pressureLevel null - honest unknowns.
+// They validate, and the headroom gate admits the candidate WITH the reason
+// "local memory headroom is unknown" instead of coercing the null to 0 or 1.
+test("routing: an engine that reports no memory still validates and admits with the reason", () => {
+  const snapshot = {
+    observedTps: null,
+    headroomRatio: null,
+    pressureLevel: null,
+    residentModels: ["local-a"],
+    preferredModel: null
+  }
+  assert.equal(isTelemetry(snapshot), true, "unknown headroom and pressure are valid facts")
+  // A measured floor speed is present (the probe works on this engine); what is
+  // missing is the memory view.
+  const decision = decide(policy({ mainModel: localMain }), { ...telemetry({ observedTps: 60, observedTpsSource: "measured" }), headroomRatio: null, pressureLevel: null }, {
+    role: "l2",
+    chain: roleChain(),
+    resolve
+  })
+  assert.equal(decision.target, "local", "the ceiling and floor gates still apply, so the local candidate is admitted")
+  assert.match(String(decision.reason), /headroom unknown/u, "the decision records why memory did not gate")
+  assert.equal(decision.gate, "floor", "the floor gate is the one that admitted it")
+})
+
+test("routing: genuinely malformed telemetry is still rejected", () => {
+  assert.equal(isTelemetry({ headroomRatio: "lots", pressureLevel: "ok", residentModels: [], preferredModel: null }), false)
+  assert.equal(isTelemetry({ headroomRatio: 0.5, pressureLevel: "great", residentModels: [], preferredModel: null }), false)
+  assert.equal(isTelemetry({ headroomRatio: 0.5, pressureLevel: "ok", residentModels: [1], preferredModel: null }), false)
+})
+
