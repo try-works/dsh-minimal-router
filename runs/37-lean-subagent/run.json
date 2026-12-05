@@ -229,6 +229,19 @@
         "host plugin: the periodic timer calls both reprobeBelowFloor and refreshAged",
         "host plugin: a fresh probe reading replaces the engine's outdated observed speed"
       ]
+    },
+    {
+      "id": "DEC-37-10",
+      "at": "2026-12-05",
+      "decidedBy": "Owner",
+      "needsApproval": false,
+      "decision": "The oMLX lifetime average must never be used for routing. Speed evidence must be fresh per-request observations: the router measures each request it proxies (decode-only tps = completion tokens / decode window) and records it as a fresh measured sample per model; the probe stays the active measurement when no recent request exists. The floor gate compares against those fresh observations only.",
+      "evidence": [
+        "/admin/api/stats exposes only lifetime aggregates: total_completion_tokens 722359 over uptime_seconds 63346.8 -> avg_generation_tps 18.2, which is exactly the number in the bad decision '01:17 l2 local Qwen4 18.2 tps is below floor 30.0'.",
+        "/admin/api/activity returns only live per-model state (activities/generating/prefilling arrays, empty when idle) - the engine has no request history to read.",
+        "The current code feeds that lifetime average into the sample store as a 'measured' observation (index.js filteredTelemetry -> samples.measured(snapshot.preferredModel, snapshot.observedTps)), so the engine's lagging number masquerades as a live measurement."
+      ],
+      "status": "implementing by r37-fresh-speed"
     }
   ],
   "analysis": [
