@@ -1,3 +1,7 @@
+service agent-presets {
+  at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
+  on node at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
+}
 service dsh-router-client {
   at packages/plugin/client/index.ts | export const name = "router"
   on typescript at packages/plugin/client/index.ts | export const inject = ["slots"]
@@ -7,6 +11,7 @@ service dsh-router-client {
 service dsh-router-host {
   at packages/plugin/lib/index.js | export const name = "router"
   on node at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
+  call agent-presets at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
   call dsh-runtime at packages/plugin/lib/index.js | ctx.on("tools/post-execute"
   call omlx at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
   call remote-provider at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")

@@ -20,6 +20,26 @@ machine-checkable mirror of its A rows.
 The suite runs `wiremap check` through `scripts/wiremap.test.mjs`; it skips on a machine where
 the binary is not installed (and says so) rather than passing silently.
 
+## What the gate does and does not prove
+
+`wiremap check` is a **drift** gate: every node and edge in the model must still have its
+code snippet, and the declared rules must hold. It is **not** a completeness gate - a new
+component or edge that was never added to the model leaves the gate green. Run 37 added the
+agent-presets call, the 2-minute probe cycle, per-request speed measurement and the
+role-scoped provider routes while the check stayed green, which is exactly that blind spot.
+
+Completeness is a review duty, not a machine one: a change that adds a component, a call
+across a boundary, or a new store updates `model.txt` and `evidence.txt` in the same commit.
+
+## Current wiring (Run 37)
+
+| Concern | Where it lives |
+|---|---|
+| engine transport, probes (2-min cycle), per-request speed measurement | `packages/plugin/lib/engine-adapter.js` - inside `dsh-router-host` |
+| role-scoped provider routes `engine-l1/l2/l3/advisor` and the role `contextWindow` | the same adapter's `resolveModel`; the value drives `request/context` and compaction |
+| role lean presets (`lean-worker`, `lean-assistant`) | selected on `agent/created` through `agent-presets` |
+| speed evidence | fresh per-request observations + probe; the engine's lifetime average is never used |
+
 ## Rules we keep
 
 - Only `dsh-router-host` calls the engine or a provider, and only it writes the ledger and the

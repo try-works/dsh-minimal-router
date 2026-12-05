@@ -1,8 +1,10 @@
+service agent-presets on node
 service dsh-router-client on typescript {
   call dsh-router-host
   call dsh-runtime
 }
 service dsh-router-host on node {
+  call agent-presets
   call dsh-runtime
   call omlx
   call remote-provider
@@ -15,6 +17,18 @@ service remote-provider on http
 store ledger on jsonl
 store settings-doc on json
 
+# Run 37 wiring the host owns (all inside dsh-router-host, so no new edges):
+#  - the engine adapter is the only transport to omlx, and it now (a) probes each
+#    local model on a 2-minute cycle (DEC-37-09) and (b) measures EVERY proxied
+#    request's decode window and records the engine's per-request
+#    generation_tokens_per_second as a fresh speed sample (DEC-37-10). The engine's
+#    lifetime average is never used.
+#  - the adapter is registered for role-scoped provider routes engine-l1/l2/l3/advisor
+#    whose resolveModel returns the role's contextWindow (DEC-37-11); that value is
+#    what DSH records as request/context and what compaction prices its budget from.
+#  - on agent/created the host selects the role's lean preset (lean-worker for
+#    delegation depth 1, lean-assistant for depth >= 2) through agent-presets.
+#
 # Rules: the client never talks to the engine or the provider directly - only the
 # host adapter does (AGENTS: backend boundary).
 rule no call to omlx except from dsh-router-host
