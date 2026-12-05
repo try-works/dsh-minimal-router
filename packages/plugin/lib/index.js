@@ -512,6 +512,24 @@ export function apply(ctx, config = {}) {
     try {
       void speedProber().sweep(ids)
     } catch {}
+    // DEC-37-12: the first reading after a boot can be measured while the engine is
+    // already serving a turn, which understates the decode speed and can flip a
+    // decision to the remote fallback (live: a probe read 9.3 tps while the same
+    // model read 109.6 tps idle). Re-probe only the models that landed below their
+    // floor, a moment later, so a contended first reading self-corrects in seconds
+    // instead of waiting for the next two-minute cycle. The never-lower rule keeps
+    // the better reading.
+    try {
+      const correction = setTimeout(() => {
+        try {
+          void speedProber().reprobeBelowFloor(ids, floorForSpeedModel, config.now ? config.now() : new Date())
+        } catch {}
+      }, Number.isFinite(config.speedCorrectionMs) ? config.speedCorrectionMs : 2_000)
+      correction.unref?.()
+      if (typeof ctx.effect === "function") {
+        ctx.effect(() => () => clearTimeout(correction), "router.speedCorrection()")
+      }
+    } catch {}
     // DEC-37-10 (Owner): the boot snapshot's observedTps is the engine's LIFETIME
     // average, not a measurement, so it is no longer seeded into the sample store.
     // Fresh observations come from the adapter's per-request measurement and from

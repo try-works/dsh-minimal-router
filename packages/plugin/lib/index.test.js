@@ -930,6 +930,36 @@ test("host plugin: a fresh probe reading replaces the engine's outdated observed
   assert.equal(decision.decision.target, "local", "the probe reading clears the floor")
   assert.match(decision.decision.reason, /172/, "the reason quotes the probe speed, not 13.9")
 })
+// DEC-37-12: a contended first reading after boot must self-correct quickly.
+test("host plugin: a below-floor first reading is re-probed shortly after the boot sweep", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-correction-"))
+  const belowFloor = []
+  const prober = {
+    samples: { measured: () => {} },
+    sampleFor: () => null,
+    sweep: async () => ({ probed: [], skipped: [], results: [] }),
+    reprobeBelowFloor: async (ids) => {
+      belowFloor.push([...ids])
+      return { probed: [], skipped: [], results: [] }
+    },
+    refreshAged: async () => ({ probed: [], skipped: [], results: [] })
+  }
+  bootHost(dataDir, {
+    speedProber: prober,
+    speedCorrectionMs: 10,
+    reprobeIntervalMs: 600_000,
+    fetchImpl: engineFetch([{ id: "local-a", contextWindow: 262144 }]),
+    llm: {
+      listProviders: async () => [{ id: "deepseek-official", name: "DeepSeek" }],
+      listModels: async (provider) =>
+        provider === "deepseek-official"
+          ? [{ id: "deepseek-v4-pro", name: "DeepSeek V4 Pro" }]
+          : [{ id: "local-a", name: "local-a" }]
+    }
+  })
+  const corrected = await until(() => belowFloor, (value) => value.length > 0)
+  assert.deepEqual(corrected[0], ["local-a"], "the contended model is re-probed immediately, not in two minutes")
+})
 
 // R-36-10 (DEC-36-19): the engine's scheduler setting is the concurrency
 // ceiling. A running local session fills the only slot, so the next decision

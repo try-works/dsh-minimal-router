@@ -288,6 +288,21 @@
         "host plugin: registers the engine provider adapter (role routes registered)"
       ],
       "liveAcceptance": "After a restart, a spawned worker's session projection (contextPressure.contextWindow) must read the l2 window (131000) instead of the model window; compaction prices from the same value."
+    },
+    {
+      "id": "DEC-37-12",
+      "at": "2026-12-05",
+      "decidedBy": "lead (live evidence)",
+      "needsApproval": true,
+      "decision": "A single contended speed reading must not decide a route. The first probe after a boot can be measured while the engine is already serving a turn, which understates decode speed; the router now re-probes only the models that landed below their floor 2 s after the boot sweep (config.speedCorrectionMs), so a contended reading self-corrects in seconds instead of waiting for the next 2-minute cycle. The never-lower rule keeps the better reading.",
+      "evidence": [
+        "LIVE at 02:22:37: l2 and l3 both fell back to deepseek-v4-pro with tpsSource 'probe', observedTps 9.3, reason 'local Qwen4-35B 9.3 tps is below floor 30.0'.",
+        "The same model measured 109.6 tps (8 tokens / 73 ms) when probed with no other traffic a minute later, and 170.2 tps earlier - so the 9.3 was contention, not a slow model.",
+        "The 9.3 was the FIRST sample after the restart, so with the never-lower rule it stood until a better probe arrived (up to 2 minutes of wrong decisions)."
+      ],
+      "tests": [
+        "host plugin: a below-floor first reading is re-probed shortly after the boot sweep"
+      ]
     }
   ],
   "analysis": [
@@ -549,6 +564,18 @@
           "scripts/wiremap.test.mjs 2/2 pass; docs/WIREMAP.md now states the gate is a drift check, not a completeness check, and carries the current-wiring table.",
           "Paper: Run 38 MODEL text 1AFK-0 updated; p-3-0 A8 gained the Engine adapter row 1B2Q-0; the A8 frozen caption GBK-0 records the Run 37 delta."
         ]
+      },
+      {
+        "id": "V-37-09",
+        "at": "2026-12-05",
+        "agent": "lead (live)",
+        "verdict": "PARTIAL",
+        "scope": "DEC-37-10/11 + F-37-03 after restart 10:22:26",
+        "evidence": [
+          "F-37-03 PASS (partially): a depth-2 child session header reads agentPreset 'lean-worker' (was 'ptc' for every child before). BUG: the depth-1 worker itself still reads 'ptc' - at its agent/created the header depth is not yet populated, so no preset is selected; its child then sees depth 1 and gets lean-worker.",
+          "DEC-37-10 PASS: the l2/l3 rows carry tpsSource 'probe' with a fresh observation (9.3), and l1 carries tpsSource 'measured' 19.1 - no row used a lifetime average as a measurement.",
+          "DEC-37-11 NOT PROVEN: the child window still reads 1048576 because the child routed REMOTE (below floor -> deepseek-v4-pro), and a remote provider keeps its own 1M window. The role route engine-l2 only applies when the child actually runs local."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -642,6 +669,20 @@
       "status": "fixed",
       "text": "list_tools returned the global registry only (~85 names) while the caller's proxy exposed 11 - agent-scoped tools (e.g. subagent) were callable but absent from the inventory, so the two views diverged (reported by the L2 probe worker).",
       "fix": "globalToolNames now unions the global view's knownNames with the caller's scoped view (view(agent).knownNames); the list_tools handler passes execCtx.agent. host+index 85/85, tsc 0+0."
+    },
+    {
+      "id": "F-37-06",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "open",
+      "text": "The lean preset is selected for a child whose header already carries delegationDepth, but the depth-1 worker is created before its header depth is set, so it stays on 'ptc' and its own child (depth 2 in the file) is what receives 'lean-worker'. The preset must be selected from the depth known at agent/status (or re-selected once the header is populated), not only at agent/created."
+    },
+    {
+      "id": "F-37-07",
+      "at": "2026-12-05",
+      "severity": "medium",
+      "status": "open",
+      "text": "DEC-37-11 cannot deliver a role window for a child that falls back to a remote provider: the remote adapter owns its own window (1M). Either remote roles need the mirror-provider option (A) or the requirement is scoped to local-resident children."
     }
   ],
   "analyses": [
