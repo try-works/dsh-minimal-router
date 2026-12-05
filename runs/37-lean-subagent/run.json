@@ -282,9 +282,19 @@
         "OPEN after restart: (a) do the presets register and mount without the 'Preset services require isolate realms' error; (b) does a spawned child inherit the parent preset (yes by default) - to spawn WITH lean-worker, the subagent tool instance must advertise agent_preset, which means allowedAgentPresets must be configured on the tool row INSIDE the active session preset (the built-in ptc), not on the profile's top-level subagent provider. That may need a custom main-session preset.",
         "Advisor reuses built-in ptc (no new entry) - it is full capability, no cap."
       ]
+    },
+    {
+      "id": "R1a-9",
+      "kind": "live",
+      "at": "2026-12-05",
+      "where": "post-restart spawn probe",
+      "key": [
+        "LIVE (post-restart): a spawned child has 11 tools = 9 core + cua + list_tools, has_list_tools true. F-37-01 is fixed in the running app.",
+        "The child's trimming is still done by the Run 35 restrict (the child inherits the parent ptc preset); the lean PRESET adds leaner INSTRUCTIONS (agent-instructions maxBytes 16384 vs 65536), not the tool set. Preset registration (custom group) is still unconfirmed - the DSH API is auth-gated and no fresh boot log was written; needs the preset picker to confirm."
+      ]
     }
   ],
-  "nextAction": "Presets applied to the live profile. Erik restarts; then verify registration + spawn a worker/assistant/advisor and report Object.keys(tools) and has_list_tools.",
+  "nextAction": "Live spawn confirms F-37-01 fixed (11 tools incl list_tools). Confirm the two presets registered in the preset picker (custom group), then close Run 37 at Review for Erik's approval.",
   "verification": {
     "entries": [
       {
@@ -305,6 +315,16 @@
           "settings/route/roles: 113/113 PASS incl advisor null (no cap) and levels 131000",
           "UI: SettingsPages tests 81/81 PASS incl the context-window select (levels 131k, advisor no cap)",
           "defaultSettings(): {\"l1\":131000,\"l2\":131000,\"l3\":131000,\"advisor\":null}"
+        ]
+      },
+      {
+        "id": "V-37-03",
+        "at": "2026-12-05",
+        "agent": "r37-spawn2",
+        "verdict": "PASS",
+        "scope": "live spawn after restart",
+        "evidence": [
+          "a spawned child reports {toolCount:11, toolNames:[bash,cua,edit,glob,grep,list_tools,read,subagent,todo_write,working_directory,write], has_list_tools:true} - F-37-01 confirmed fixed live: the restricted child can now call list_tools"
         ]
       }
     ],
@@ -343,7 +363,9 @@
       "at": "2026-12-05",
       "severity": "high",
       "text": "Live spawn probe: a restricted child reports 10 tools (9 core + cua) and has_list_tools=false - the Run 35 9-core restrict masked the router's own list_tools, so R-37-02's discovery tool existed on the host but was unreachable by the child it was built for.",
-      "fix": "index.js restrictSubagentTools now appends list_tools to the allow list whenever the host knows it. Test: 'a restricted child keeps list_tools callable for discovery'. Needs a restart to be live; the probe must be re-run after it."
+      "fix": "index.js restrictSubagentTools now appends list_tools to the allow list whenever the host knows it. Test: 'a restricted child keeps list_tools callable for discovery'. Needs a restart to be live; the probe must be re-run after it.",
+      "status": "fixed",
+      "verifiedBy": "V-37-03 live spawn (has_list_tools:true)"
     }
   ]
 }
