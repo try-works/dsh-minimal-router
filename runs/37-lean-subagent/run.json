@@ -735,6 +735,19 @@
           "Called the client<->host /api/router/* boundary the single biggest gap and flagged the auth limitation (ROUTE_AUTH_LIMITATION) as security-relevant; both are now modelled or documented after the repair.",
           "Proposed rules the code enforces but the model omits (only the host registers LLM adapters; the client only ever fetches same-origin /api/router/*)."
         ]
+      },
+      {
+        "id": "V-37-19",
+        "at": "2026-12-05",
+        "agent": "lead (live)",
+        "verdict": "PASS",
+        "scope": "one spawned worker: local routing, fresh speed and the per-request join in one request",
+        "evidence": [
+          "The worker's single turn produced ledger row 03:34:17 role l2 model Qwen4-35B-A3B-oQ4e-mtp gate floor source probe tps 270 applied - so the 270 tps on the Overview is the LOCAL engine reading, not a remote model.",
+          "request-observations.jsonl recorded two observations for requestId 17949160-9d75-4429-b870-9fcd3370d8a0:1 with correlation 'key': chatcmpl-d8b4e5dc prompt 11909 completion 111 generation 580 ms 192.15 tps, and chatcmpl-8dd0586d prompt 12081 completion 179 generation 1520 ms 117.76 tps.",
+          "The read-time join matches: the ledger row requestId equals the observation requestId, so the Activity view resolves Prefill and the oMLX join (engineRequestId) for that row.",
+          "The l1 row for the same window is remote deepseek-flash with no observation, so its Prefill/join stay honestly empty."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
