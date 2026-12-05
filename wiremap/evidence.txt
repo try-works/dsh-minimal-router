@@ -18,7 +18,7 @@ service dsh-router-client {
 service dsh-router-host {
   at packages/plugin/lib/index.js | export const name = "router"
   on node at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
-  call agent-presets at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
+  call agent-presets at packages/plugin/lib/index.js | await presets.select(agent, preset)
   call connection at packages/plugin/lib/index.js | return connection.requestRejection({ headers: req.headers })
   call dsh-llm at packages/plugin/lib/index.js | ctx.llm.registerAdapter(["engine", "omlx", ...ROLE_PROVIDER_IDS], engineAdapter)
   call dsh-settings at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)

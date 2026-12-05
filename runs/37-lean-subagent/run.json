@@ -722,6 +722,19 @@
           "docs/WIREMAP.md no longer claims the Paper mirror is enforced (it is planned in R-38-04 and the divergence is a review matter), and wiremap/conventions.md now exists documenting the judgement calls (client events, DevTools socket, ctx.agents reads, unshipped host/*.ts, declared-vs-consumed windows).",
           "Code fix: router_routing was defined and exported but never registered - it is no longer returned, so a dead definition cannot look like a shipped tool. 435/435 plugin, 977/982 suite (5 pre-existing external), tsc 0+0, bundle rebuilt."
         ]
+      },
+      {
+        "id": "V-37-18",
+        "at": "2026-12-05",
+        "agent": "r37-wiremap-audit (advisor)",
+        "verdict": "PASS (gate) / corroborates V-37-13..V-37-16",
+        "scope": "independent advisor audit of the wiremap at HEAD",
+        "evidence": [
+          "wiremap check exit 0 and scripts/wiremap.test.mjs 2/2 at HEAD b9bd0737 - the gate is green while the model is incomplete, exactly as docs/WIREMAP.md warns.",
+          "Independently reproduced three of the same mis-citations (remote-provider -> connectionFile, client->host -> mountRouter, omlx -> a comment line) and the settings-doc/connection.json mix-up, and added request-observations.jsonl as a newly introduced undeclared store.",
+          "Called the client<->host /api/router/* boundary the single biggest gap and flagged the auth limitation (ROUTE_AUTH_LIMITATION) as security-relevant; both are now modelled or documented after the repair.",
+          "Proposed rules the code enforces but the model omits (only the host registers LLM adapters; the client only ever fetches same-origin /api/router/*)."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -1036,7 +1049,8 @@
       "text": "The Paper-mirror claim is unenforced: wiremap/paper-map.json does not exist and docs/WIREMAP.md:54-56 describes R-38-04's check as if it ships, while runs/38-wiremap/run.json records that requirement uncovered.",
       "fix": "Soften docs/WIREMAP.md to 'planned in R-38-04' AND record the intent, or land the mapping + check.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "partially-addressed",
+      "note": "docs/WIREMAP.md no longer claims the mirror is enforced (it states R-38-04 is planned), and wiremap/conventions.md now exists. The mapping + check itself is still not built."
     },
     {
       "id": "F-37-28",
