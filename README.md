@@ -1,4 +1,4 @@
-# dsh-local-router
+# dsh-minimal-router
 
 A DSH plugin that routes agent and subagent requests between the local oMLX pool and
 remote models — and explains every decision.
