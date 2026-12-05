@@ -445,21 +445,26 @@ export function apply(ctx, config = {}) {
     const ids = []
     if (Array.isArray(engineCatalogue)) ids.push(...engineCatalogue)
     else if (Array.isArray(configuredLocalCatalogue)) ids.push(...configuredLocalCatalogue)
-    // Run 37 (F-37-02 follow-up): when neither catalogue source answered, the
-    // telemetry snapshot's residents are the only local ids the host has seen.
-    // Fall back to them so the boot sweep always has a model to probe - the
-    // engine adapter's own list read can be blocked by a DSH-catalogue failure.
+    // Run 37 (F-37-02): when neither catalogue source answered, the telemetry
+    // snapshot's residents are the only local ids the host has seen. Use the RAW
+    // residents recorded before filtering - the cached snapshot's residents are
+    // filtered against catalogModels, which is empty when the DSH catalogue read
+    // failed, so the cached view would be empty too.
     if (ids.length === 0) {
-      try {
-        const snapshot = readTelemetrySnapshot()
-        const residents =
-          Array.isArray(snapshot?.residentModels)
-            ? snapshot.residentModels
-            : Array.isArray(snapshot?.residents)
-              ? snapshot.residents
-              : []
-        ids.push(...residents)
-      } catch {}
+      if (Array.isArray(lastResidentModels) && lastResidentModels.length > 0) {
+        ids.push(...lastResidentModels)
+      } else {
+        try {
+          const snapshot = readTelemetrySnapshot()
+          const residents =
+            Array.isArray(snapshot?.residentModels)
+              ? snapshot.residentModels
+              : Array.isArray(snapshot?.residents)
+                ? snapshot.residents
+                : []
+          ids.push(...residents)
+        } catch {}
+      }
     }
     return [...new Set(ids.filter((id) => typeof id === "string" && id.length > 0))]
   }
@@ -531,6 +536,10 @@ export function apply(ctx, config = {}) {
     config.backend ??
     config.telemetry ??
     { kind: backendKind, read: (...args) => buildLocalRead()(...args) }
+  // Run 37 (F-37-02): the UNFILTERED resident ids from the last telemetry read.
+  // The cached snapshot filters residents against catalogModels, which is empty
+  // when the DSH catalogue read failed, so the prober needs this raw view.
+  let lastResidentModels = []
   const readTelemetry = typeof backend.read === "function" ? backend.read : backend
   // The router must only pick local models the DSH provider actually exposes.
   // oMLX serves more models than the profile configures; selecting one of those
@@ -640,6 +649,9 @@ export function apply(ctx, config = {}) {
   }
   const filteredTelemetry = async (...args) => {
     const snapshot = await readTelemetry(...args)
+    if (snapshot !== null && typeof snapshot === "object" && Array.isArray(snapshot.residents)) {
+      lastResidentModels = snapshot.residents.filter((id) => typeof id === "string" && id.length > 0)
+    }
     if (!catalogKnown || snapshot === null || typeof snapshot !== "object") return snapshot
     const residents = Array.isArray(snapshot.residents)
       ? snapshot.residents.filter((id) => catalogModels.has(id))
