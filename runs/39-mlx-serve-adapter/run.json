@@ -302,6 +302,27 @@
       "rationale": "Parity with DEC-37-10; an aggregate would repeat the oMLX average bug.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-05",
+      "decision": "On an engine that cannot report memory, local candidates are still admitted with the reason 'headroom unknown' recorded; the ceiling and floor gates still apply. Headroom-unknown must never be coerced to 0 (which would look measured and fail the gate) or 1 (which would look abundant).",
+      "rationale": "Advisor Q1: the gates already handle unknown headroom; only the validator rejected it. Coercing to a number would repeat the oMLX-average class of bug.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-06",
+      "decision": "mlx-serve's residentModels means served models (what /v1/models offers), not loaded-in-memory models; the residency gate uses it as the served set and the docs say so.",
+      "rationale": "The engine loads on demand and exposes no residency flag; overstating it would turn 'served' into 'resident'.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-07",
+      "decision": "The unused Effect host layer packages/plugin/host/{telemetry,backend}.ts is NOT touched in run 39; removal is a separate commit after the seam lands.",
+      "rationale": "Two admin clients in one change would make the diff unreviewable; the advisor confirmed nothing imports it.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
     }
   ],
   "analysis": {
@@ -376,10 +397,32 @@
         "none",
         "gap on both"
       ]
-    ]
+    ],
+    "advisor": {
+      "at": "2026-12-06",
+      "seam": "packages/plugin/lib/backend.js createLocalBackend (throws for any kind other than omlx)",
+      "blocker": "routing.js isTelemetry requires finite headroomRatio and pressureLevel in [ok,soft,hard]; an honest null snapshot fails validation at route-application.js:369 and the cache nulls the snapshot, degrading every decision to telemetry-unavailable",
+      "fix": "relax isTelemetry to accept null headroom/pressure (keep the finite branches), and make localGateFailure skip the pressure gate when pressureLevel is null - the gates were already written to admit 'headroom unknown'",
+      "speedChokePoint": "source.speedOf(body, usage): mlx-serve timings.predicted_per_second, oMLX usage.generation_tokens_per_second; the SSE reducer must capture event.timings; the probe must call the same function",
+      "uiCorruption": "evidence.js toSnapshot defaults headroomRatio to 0 and pressureLevel to ok, and drops observedTpsSource values other than live/historical",
+      "contractAdditions": [
+        "observationOf in SOURCE_MEMBERS",
+        "cross-engine speedOf disambiguation test",
+        "checkSnapshot shape assertion on both readers",
+        "fetch-spy proving no /admin call on an mlx-serve connection",
+        "toSnapshot null-awareness test"
+      ],
+      "knownLockedBehaviour": [
+        "backend.test.js:11 asserts the throw",
+        "engine-adapter.test.js:475-542 locks the oMLX SSE observation",
+        "telemetry.test.js:140-176 locks the snapshot contract",
+        "index.test.js:891-929 locks the probe-over-engine-average rules",
+        "evidence.test.js:191 forbids /admin/api in decoded payloads"
+      ]
+    }
   },
   "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived.",
-  "nextAction": "Advisor + two implementers running (r39-wire: engines/snapshot.js; r39-ui: Engine/Models copy). Then lead reviews and gates, then r39-verify in an isolated dsh instance with DevTools and 1440/390 captures.",
+  "nextAction": "Lead implements the seam the advisor flagged: isTelemetry/localGateFailure null-awareness (tests first), source.speedOf in the streaming + non-streaming adapter paths and the probe, SSE event.timings capture, backend.js dispatch, index.js engine label. Workers keep snapshot.js and the UI copy.",
   "findings": [],
   "verification": [],
   "agents": [
@@ -395,7 +438,8 @@
       "role": "advisor: reviews the seam and the honest-copy rules, no writes",
       "provider": "deepseek-official",
       "model": "deepseek-v4-pro",
-      "status": "running"
+      "status": "done",
+      "report": "five answers with file:line evidence; seam = backend.js:createLocalBackend; blocker = isTelemetry requires finite headroomRatio and pressureLevel in ok/soft/hard, so an honest mlx-serve snapshot would be rejected and every decision degrade to telemetry-unavailable; two hardcoded speed reads (engine-adapter.js:628 usage.generation_tokens_per_second, telemetry.js:703 probe) must move to source.speedOf; SSE reducer ignores event.timings; evidence.js toSnapshot coerces nulls to 0/'ok' and drops 'probe'/'measured' observedTpsSource; backend.test.js locks the throw; index.js:1285 hardcodes label oMLX/version 0.8.3; dead Effect host layer packages/plugin/host/*.ts is unimported"
     },
     {
       "name": "r39-wire",
