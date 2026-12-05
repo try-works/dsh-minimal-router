@@ -831,6 +831,16 @@
       "impact": "The UI claims to explain every decision but leaves the local-only evidence empty - exactly the numbers that justify local routing.",
       "plan": "engine-adapter: report { engineRequestId, promptTokens, completionTokens, firstTokenMs, promptEvalMs, generationMs, generationTps, promptTps } from readSseCompletion via an onRequestObserved callback; index.js: wire it to attach the observation to the ledger row of the session that issued the request (correlate via the router's current request key set in the claimed/pre-step path), falling back to model+time matching; evidence.js: expose contextTokens and omlxRequestId from the observation.",
       "evidence": "Owner screenshot 2026-12-05: Activity row c70529ed-8b97-43df-b149-f138c9faafb4:1 shows Queue floor local, Prefill not captured, Decode 659 ms, oMLX join missing."
+    },
+    {
+      "id": "F-37-13",
+      "at": "2026-12-05",
+      "severity": "medium",
+      "status": "open",
+      "text": "The Routing page's Ceiling card shows three gaps, two of them from unknown data presented as fact: (a) every context band reads em-dash because contextBuckets counts rows.filter(row.contextTokens > bucket.min) and every ledger row has contextTokens 0 (root cause F-37-12); (b) the header reads 'pool · 3 slots' because slots = headroomCeiling(medianContextTokens(rows)) and a median of 0 yields 3 - an invented number derived from missing data; (c) 'limit —' because limits.engineMax is null when the snapshot carries no engineMax and the selected decision records no concurrencyCeiling.",
+      "evidence": "Owner screenshot 2026-12-05: Ceiling card, pool · 3 slots, ≤8k/≤32k/≤128k/≤256k/>256k all '—', '4 active · limit —', footer '30 tps floor · memory guard 230 GB · 65.2 / 230 GB used'.",
+      "fix": "After F-37-12 lands: (1) bands fill from real contextTokens; (2) when no row has a known context, report slots/contextBucket as unknown instead of deriving from 0; (3) surface the binding ceiling: limits.concurrencyCeiling from the snapshot's engineMax and the selected decision's concurrencyCeiling, so 'limit' is real or explicitly unknown.",
+      "dependsOn": "F-37-12 (contextTokens capture), in flight with r37-local-telemetry"
     }
   ],
   "analyses": [
