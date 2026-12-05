@@ -49,7 +49,7 @@
     },
     "S6": {
       "status": "done",
-      "label": "Verification: V-37-02/03/04/06/07/08/10 PASS, V-37-09 PARTIAL then superseded by V-37-10; the live acceptance (role window 131000, local routing 142/180 tps, lean presets) is captured"
+      "label": "Verification: V-37-02/03/04/06/07/08/10/11 PASS, V-37-09 PARTIAL then superseded; spawn proof covers preset, role window and pruning"
     },
     "S7": {
       "status": "in_progress",
@@ -618,6 +618,20 @@
           "DEC-37-10 PASS: the l2 decision routed LOCAL - 'local Qwen4-35B-A3B-oQ4e-mtp 142.2 tps meets floor 30.0 tps' - and l3 read 180.6 tps. Those are fresh per-request/probe observations, not the 18-19 tps lifetime average that used to force the remote fallback.",
           "F-37-06 effectively PASS with one caveat: the depth-1 worker's session HEADER still reads 'ptc', but its child's header reads 'lean-worker' - a child inherits the parent's CURRENT composition, so the worker really is on lean-worker; the header is a creation-time snapshot that agentPresets.select does not rewrite.",
           "Command: node scripts/verify-run37-live.mjs (scripts/verify-run37-live.mjs, committed)."
+        ]
+      },
+      {
+        "id": "V-37-11",
+        "at": "2026-12-05",
+        "agent": "lead (live)",
+        "verdict": "PASS",
+        "scope": "spawned worker and assistant: preset + role context window + pruning at spawn",
+        "evidence": [
+          "PRESET (live projection, not the creation-time header): worker a1777423 agentPreset 'lean-worker'; its assistant 5eb7ce6d agentPreset 'lean-assistant'.",
+          "WINDOW: both sessions contextPressure.contextWindow 131000 (the l2/l3 role window), previously 1048576.",
+          "PRUNING AT SPAWN (Context document: enabled, mode reference, trigger auto, trimAbove 20000, keepHead 10000, keepTail 4000, spill on): a child's bash result was trimmed 38893 -> 326 chars with mode 'reference', trigger 'auto', modeSource 'document', subagent true - and a 167-char result was left alone with mode 'below-threshold'. So the child's tool results are pruned exactly by the saved settings.",
+          "CONTEXT SIZE: the child's surfaceTokens 16333 = system 5904 + tools 819 + messages 10429; the assistant 11465 = 5904 + 819 + 5561. The 9-core tool subset keeps tool schemas at 819 tokens.",
+          "Commands: node /tmp/projrow.mjs <session ids> for the projection rows; the prune log is ~/.dsh/storages/dsh-local-router/tool-results.jsonl."
         ]
       }
     ],
