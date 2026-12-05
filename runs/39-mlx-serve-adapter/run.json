@@ -104,27 +104,37 @@
       "todos": [
         {
           "id": "S3-1",
-          "text": "packages/plugin/lib/engines/contract.js",
+          "text": "engines/contract.js",
           "status": "done"
         },
         {
           "id": "S3-2",
-          "text": "packages/plugin/lib/engines/mlx-serve.js + 8 fixture tests",
+          "text": "engines/mlx-serve.js + 8 fixture tests",
           "status": "done"
         },
         {
           "id": "S3-3",
-          "text": "packages/plugin/lib/engines/select.js + 3 tests",
+          "text": "engines/select.js + 3 tests",
           "status": "done"
         },
         {
           "id": "S3-4",
-          "text": "oMLX source wrapper",
-          "status": "pending"
+          "text": "engines/omlx.js — oMLX behind the same contract",
+          "status": "done"
         },
         {
           "id": "S3-5",
-          "text": "host wiring + Engine page",
+          "text": "engines/contract-suite.test.js — one suite on both sources",
+          "status": "done"
+        },
+        {
+          "id": "S3-6",
+          "text": "host wiring: index.js/telemetry read only the active source",
+          "status": "in_progress"
+        },
+        {
+          "id": "S3-7",
+          "text": "Engine/Models pages name the active kind and every unavailable reason",
           "status": "pending"
         }
       ]
@@ -201,12 +211,15 @@
         "a missing capability is a declared 'unavailable' result, not undefined and not a zero",
         "the suite fails when an adapter returns a different shape for the same call"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/plugin/lib/engines/contract.js (SOURCE_MEMBERS + missingSourceMembers as the runtime contract check)"
+        "engines/contract-suite.test.js — one suite, both engines, same assertions"
       ],
       "tests": [
-        "engines/mlx-serve.test.js 'contract: every engine source is complete and one of the known kinds'"
+        "contract suite: oMLX normal form",
+        "contract suite: mlx-serve normal form",
+        "contract suite: both sources implement every member",
+        "contract suite: differ only in values"
       ],
       "reviews": [
         "pending — S6"
@@ -243,15 +256,18 @@
         "oMLX implements it without behavioural change (its tests stay green)",
         "mlx-serve implements it and the routing core imports only the interface"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — R-39-05 lands in S3"
+        "engines/contract.js",
+        "engines/omlx.js (createOmlxSource)",
+        "engines/select.js builds both sources from one kind decision"
       ],
       "tests": [
-        "pending — contract suite in S3"
+        "engines/contract-suite.test.js 'both sources implement every member and answer every read'",
+        "engines/select.test.js"
       ],
       "reviews": [
-        "pending — S6 review"
+        "pending — S6"
       ],
       "tdd": "pending"
     }
@@ -361,7 +377,7 @@
     ]
   },
   "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived.",
-  "nextAction": "Slice 2: wrap the oMLX adapter as a source behind the same contract, then wire select.js into index.js so exactly one engine is read.",
+  "nextAction": "S3-6: wire selectEngineSource into index.js + telemetry so only the active engine is ever read (probe, catalogue, activity, memory), then S3-7 UI.",
   "findings": [],
   "verification": []
 }

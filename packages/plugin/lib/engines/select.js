@@ -7,6 +7,7 @@
  */
 import { ENGINE_KINDS } from "./contract.js"
 import { createMlxServeSource } from "./mlx-serve.js"
+import { createOmlxSource } from "./omlx.js"
 
 /** Normalise a configured kind: the settings value decides, never a guess. */
 export const engineKindOf = (connection) => {
@@ -34,7 +35,6 @@ export const selectEngineSource = (connection, options = {}) => {
   if (kind === "mlx-serve") {
     return { kind, source: createMlxServeSource(options), error: null }
   }
-  // oMLX stays on the existing adapter until the wrapper lands in the next slice
-  // (run 39 R-39-05); the selector is the one place that decision lives.
-  return { kind, source: options.omlxSource ?? null, error: options.omlxSource === undefined ? "oMLX source not wired in this build" : null }
+  // R-39-05: oMLX is a source behind the same contract now, not a special case.
+  return { kind, source: options.omlxSource ?? createOmlxSource(options), error: null }
 }

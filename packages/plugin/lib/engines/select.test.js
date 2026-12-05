@@ -11,6 +11,10 @@ test("select: the connection kind picks exactly one source", () => {
   const omlx = selectEngineSource({ kind: "omlx", endpoint: "http://127.0.0.1:11238" }, { omlxSource: { kind: "omlx", label: "oMLX" } })
   assert.equal(omlx.kind, "omlx")
   assert.equal(omlx.source?.kind, "omlx")
+  // R-39-05: without a test double the selector builds the real oMLX source.
+  const built = selectEngineSource({ kind: "omlx", endpoint: "http://127.0.0.1:11238" })
+  assert.equal(built.source?.kind, "omlx")
+  assert.equal(built.error, null, "oMLX is a first-class source, not a missing wiring")
 })
 
 test("select: no second engine is ever mounted", () => {
