@@ -1454,6 +1454,48 @@ export function apply(ctx, config = {}) {
         req.on("error", reject)
       })
     }
+    // F-37-51: the five most recent sessions with their routing state. Session
+    // identity comes from DSH's sessionQuery when it is mounted; otherwise the
+    // ledger's recent sessions are the honest fallback (a session that never made
+    // a decision is only visible through sessionQuery).
+    const recentSessionRouting = async () => {
+      const limit = 5
+      const entries = []
+      const push = (id, title, updatedAt, live) => {
+        if (entries.some((entry) => entry.id === id)) return
+        const state = sessionRouting.get(id)
+        entries.push({
+          id,
+          title: typeof title === "string" && title.length > 0 ? title : null,
+          updatedAt: typeof updatedAt === "number" ? new Date(updatedAt).toISOString() : null,
+          live: live === true,
+          enabled: state?.enabled === true,
+          mainModel: state?.mainModel ?? null
+        })
+      }
+      try {
+        const query = typeof ctx.get === "function" ? ctx.get("sessionQuery") : undefined
+        if (query !== undefined && query !== null && typeof query.listSessions === "function") {
+          const records = await query.listSessions()
+          for (const record of Array.isArray(records) ? records : []) {
+            const header = record?.header ?? {}
+            const at = Number.isFinite(header.updatedAt) ? header.updatedAt : header.createdAt
+            push(header.id, header.title, at, record?.live === true)
+            if (entries.length >= limit) break
+          }
+        }
+      } catch {}
+      if (entries.length < limit) {
+        try {
+          for (const row of ledgerRows()) {
+            if (typeof row?.sessionId !== "string") continue
+            push(row.sessionId, null, Date.parse(row.at), false)
+            if (entries.length >= limit) break
+          }
+        } catch {}
+      }
+      return entries.slice(0, limit)
+    }
     const sessionRoutingHandler = async (req, res) => {
       if (authorize(req) === 401 || authorize(req) === 403) {
         const rejection = authorize(req)
@@ -1464,7 +1506,15 @@ export function apply(ctx, config = {}) {
       const url = new URL(req.url ?? "/", "http://router.local")
       if (req.method === "GET") {
         const sessionId = url.searchParams.get("sessionId")
-        const entry = typeof sessionId === "string" && sessionId.length > 0 ? sessionRouting.get(sessionId) : undefined
+        // F-37-51: no sessionId asks for the recent-session routing list, so a page
+        // that is not tied to one session can show which sessions route and let the
+        // Owner toggle any of them. The toggle is the same store the model picker
+        // writes, so the two cannot disagree.
+        if (typeof sessionId !== "string" || sessionId.length === 0) {
+          respondJson(res, 200, { sessions: await recentSessionRouting() })
+          return
+        }
+        const entry = sessionRouting.get(sessionId)
         let currentProvider = null
         let currentModel = null
         try {

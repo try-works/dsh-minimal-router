@@ -1203,3 +1203,29 @@ test("evidence adapter: the engine tps is fresh even when the engine names no de
   assert.equal(overview.engineTps, 231.5, "a null preferred model still yields the fresh reading")
   assert.equal(overview.engineTpsSource, "live")
 })
+
+// F-37-51: the session-routing route answers without a sessionId by listing the
+// recent sessions with their routing state, so a page that is not tied to one
+// session can show which sessions route (and toggle them through the same store
+// the model picker writes).
+test("host plugin: GET /api/router/session-routing lists recent sessions with their state", async () => {
+  const { ctx, injected } = toolContext()
+  apply(ctx, { dataDir: testDataDir(), telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
+  assert.ok(route, "the session-routing route is registered")
+
+  const list = await invoke(route, { method: "GET", headers: {} })
+  assert.equal(list.statusCode, 200)
+  const body = JSON.parse(list.body)
+  assert.ok(Array.isArray(body.sessions), "the list is returned")
+  assert.ok(body.sessions.length <= 5, "at most five sessions")
+
+  // The toggle itself is covered by the session-routing POST tests; here the point
+  // is that the list answers without a sessionId and carries the same state shape.
+  for (const entry of body.sessions) {
+    assert.equal(typeof entry.id, "string")
+    assert.equal(typeof entry.enabled, "boolean")
+  }
+})
