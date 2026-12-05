@@ -434,6 +434,18 @@
           "YAML parsed (yaml@2.9.1): 2 blocks, 3 entries (router, preset-lean-worker order 10, preset-lean-assistant order 11); each preset 12 top-level rows incl tool-executor-ptc; ZERO bare tool-subagent rows (only inside the isolate delegation group); zero advisor lean presets (advisor reuses the built-in ptc, which exists in the host).",
           "Personal-data scan of the installed tree: 0 matches for /Users/erik, sk-erik, npm_."
         ]
+      },
+      {
+        "id": "V-37-07",
+        "at": "2026-12-05",
+        "agent": "lead (live)",
+        "verdict": "PASS",
+        "scope": "concurrency ceiling under 4 simultaneous workers",
+        "evidence": [
+          "Four workers spawned at once, all on l2. Ledger: three rows 'local Qwen4-35B 173.9 tps meets floor 30.0' (applied true, model Qwen4-35B-A3B-oQ4e-mtp) and the fourth 'local Qwen4-35B below floor: 7.1 tps effective (14.2 tps pool, 2 sessions)' -> applied true on deepseek-v4-pro.",
+          "So the ceiling degraded the pool from 68.1 tps (2 sessions) to 14.2 tps under four concurrent sessions, halved per session to 7.1, and the overflow correctly fell back to the configured remote fallback instead of over-subscribing local.",
+          "All four children independently reported Object.keys(tools) = 11 (list_tools, working_directory, read, write, edit, glob, grep, bash, todo_write, subagent, cua)."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
