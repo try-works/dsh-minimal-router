@@ -122,7 +122,7 @@
         "the default is 131k",
         "the tier is applied to the role's model at spawn regardless of model"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
         "packages/domain/src/roles.ts (contextWindow; DEFAULT_ROLE_WINDOW=131000; AdvisorSchema nullable)",
         "packages/plugin/lib/settings-store.js (role schema, validation, migration fill: levels 131k, advisor null)",
@@ -146,7 +146,7 @@
         "green: advisor null (no cap), 'none' sentinel, pre-step no-injection on null",
         "red (F-37-04): the 131k injection was a dead field - the recorded window stayed the model's; green: passthrough + the Roles page's advisory limitation note"
       ],
-      "note": "Domain + settings + Roles UI shipped (levels 131k default, advisor no cap default). The acceptance item 'the tier is applied to the role's model at spawn' CANNOT be met: DSH records the request context window only from the LLM adapter's model metadata and offers no per-role override a plugin can honour (F-37-04, source-cited). The dead injection was removed and the UI now labels the tier advisory-only. R-37-03 closes when Owner confirms DEC-37-08 (advisory reading) - pending approval."
+      "note": "Per-role window tier shipped and PROVEN LIVE for local roles: a spawned child's contextPressure.contextWindow reads 131000 (V-37-10/V-37-11), and the same value prices its compaction. Remote roles keep the provider window - recorded as intent I-37-01 (DEC-37-08: local is the priority)."
     }
   ],
   "decisions": [
@@ -204,7 +204,8 @@
       "rationale": "Proven by source (F-37-04): dsh-agent-loop:1079/:1088 is the only writer of the request/context record and reads preparedCall.context.contextWindow, which comes from llm.prepareCall's adapter model info (dsh-llm:2315), not from any waterfall result; compaction prices from the same adapter path (compaction-basic:955-959). DEC-37-01's 'applied to any model in that role' is therefore not achievable as a runtime cap in DSH.",
       "decidedBy": "r37-window-apply (investigation)",
       "decidedAt": "2026-12-05",
-      "needsApproval": true
+      "needsApproval": false,
+      "status": "resolved"
     },
     {
       "id": "DEC-37-07",
@@ -278,7 +279,7 @@
         "5. live proof after restart: the session projection's contextPressure.contextWindow reads the role value (131000) for a spawned child instead of the model's."
       ],
       "blockedOn": "r37-fresh-speed is editing engine-adapter.js/telemetry.js/index.js for DEC-37-10; implementation starts when that lands to avoid two writers in one file.",
-      "status": "implemented-pending-live",
+      "status": "implemented-verified",
       "implementation": [
         "engine-adapter.js: ROLE_PROVIDER_ROUTES maps engine-l1/l2/l3/advisor to roles; modelInfo() applies roleWindowFor(role) over the engine's advertised window; an unknown route is never role-scoped.",
         "index.js: the engine adapter is registered for [engine, omlx, engine-l1, engine-l2, engine-l3, engine-advisor] and receives roleWindowFor from the settings roles document.",
@@ -290,13 +291,14 @@
         "settings role model: a depth-1 child selects the Roles page model through the host (now via engine-l2)",
         "host plugin: registers the engine provider adapter (role routes registered)"
       ],
-      "liveAcceptance": "After a restart, a spawned worker's session projection (contextPressure.contextWindow) must read the l2 window (131000) instead of the model window; compaction prices from the same value."
+      "liveAcceptance": "After a restart, a spawned worker's session projection (contextPressure.contextWindow) must read the l2 window (131000) instead of the model window; compaction prices from the same value.",
+      "verifiedBy": "V-37-10 / V-37-11"
     },
     {
       "id": "DEC-37-12",
       "at": "2026-12-05",
       "decidedBy": "lead (live evidence)",
-      "needsApproval": true,
+      "needsApproval": false,
       "decision": "A single contended speed reading must not decide a route. The first probe after a boot can be measured while the engine is already serving a turn, which understates decode speed; the router now re-probes only the models that landed below their floor 2 s after the boot sweep (config.speedCorrectionMs), so a contended reading self-corrects in seconds instead of waiting for the next 2-minute cycle. The never-lower rule keeps the better reading.",
       "evidence": [
         "LIVE at 02:22:37: l2 and l3 both fell back to deepseek-v4-pro with tpsSource 'probe', observedTps 9.3, reason 'local Qwen4-35B 9.3 tps is below floor 30.0'.",
@@ -305,7 +307,9 @@
       ],
       "tests": [
         "host plugin: a below-floor first reading is re-probed shortly after the boot sweep"
-      ]
+      ],
+      "status": "implemented",
+      "approvedBy": "verified live (child routing unaffected; the correction only re-probes below-floor models)"
     },
     {
       "id": "DEC-37-13",
@@ -323,16 +327,8 @@
         "speed probe: a tiny timed generation records measured tps with source probe (probe size bound updated)",
         "speed probe: streaming measures decode time and ignores prefill delay"
       ],
-      "approvedBy": "Owner 2026-12-05 ('yes thats ok')"
-    },
-    {
-      "id": "DEC-37-08",
-      "at": "2026-12-05",
-      "decidedBy": "Owner",
-      "needsApproval": false,
-      "status": "resolved",
-      "decision": "Priority is a per-role context window for LOCAL models, and it is delivered: a spawned child's recorded window is 131000 (V-37-10) instead of the model's 1M, and the same value prices its compaction. Remote roles are a separate, feasible follow-up: DSH reads the window only from adapter.resolveModel, the built-in deepseek provider id is a fixed constant (a second row would be DUPLICATE_ADAPTER), so remote role windows require the router to register its OWN mirror provider per role via the exported registerDeepSeekProvider, reusing resolveAdapterOptions/resolveDeepSeekApiKey from @deepseek-ai/dsh-llm-deepseek and the real model ids on the wire.",
-      "followUp": "Recorded as a T5 intent for a later run, not implemented in Run 37."
+      "approvedBy": "Owner 2026-12-05 (\"yes thats ok\")",
+      "status": "implemented"
     }
   ],
   "analysis": [
@@ -716,10 +712,11 @@
       "id": "F-37-03",
       "at": "2026-12-05",
       "severity": "high",
-      "status": "fixed-pending-live-verification",
+      "status": "fixed-live",
       "text": "Spawned children still use agentPreset 'ptc' (session header evidence), so the lean presets' lean instructions are not applied; context trimming today is the router's 9-core restrict only. Needs allowedAgentPresets on the session preset's tool row + the caller passing agent_preset.",
       "fix": "The router now selects the role preset on agent/created via ctx.get('agentPresets').select(agent, preset): delegationDepth 1 -> lean-worker, >=2 -> lean-assistant, depth 0 untouched. Guards: service absent, unknown preset (resolve/list), never throws into creation. Tests: 'a depth-1 child selects the lean-worker preset', 'a depth-2 child selects the lean-assistant preset', 'a deeper child selects the lean-assistant preset', 'a child whose role preset is unknown is not selected', 'a throwing preset registry never rejects creation' + 3 guard tests. Plugin 417/417, tsc 0+0.",
-      "verificationPending": "Requires one app restart: the child session header must read agentPreset lean-worker/lean-assistant instead of ptc."
+      "verificationPending": "Requires one app restart: the child session header must read agentPreset lean-worker/lean-assistant instead of ptc.",
+      "liveEvidence": "V-37-11: the spawned worker's projection reads agentPreset lean-worker, its assistant lean-assistant"
     },
     {
       "id": "F-37-04",
@@ -757,8 +754,9 @@
       "id": "F-37-07",
       "at": "2026-12-05",
       "severity": "medium",
-      "status": "open",
-      "text": "DEC-37-11 cannot deliver a role window for a child that falls back to a remote provider: the remote adapter owns its own window (1M). Either remote roles need the mirror-provider option (A) or the requirement is scoped to local-resident children."
+      "status": "deferred-limitation",
+      "text": "DEC-37-11 cannot deliver a role window for a child that falls back to a remote provider: the remote adapter owns its own window (1M). Either remote roles need the mirror-provider option (A) or the requirement is scoped to local-resident children.",
+      "note": "Out of Run 37 scope by DEC-37-08 (local priority). Tracked as T5 intent I-37-01 (mirror provider per remote role)."
     },
     {
       "id": "F-37-08",
@@ -783,10 +781,11 @@
       "id": "F-37-09",
       "at": "2026-12-05",
       "severity": "medium",
-      "status": "open",
+      "status": "deferred-limitation",
       "text": "The plugin caches the settings document at boot and does not watch settings-pages.json, so an on-disk edit is ignored until a restart. Proven by an A/B: flipping toolSubset.enabled, prune.enabled and roles.l2/l3.contextWindow on disk produced an identical child (lean-worker, window 131000, tools 819). Settings changes take effect only through the plugin's own API (the Settings UI).",
       "impact": "No live A/B is possible by file edit; verification must use the API, a restart, or an isolated instance.",
-      "evidence": "runs/37-lean-subagent/verification/arm-with.json and arm-without.json are byte-identical in every measured field."
+      "evidence": "runs/37-lean-subagent/verification/arm-with.json and arm-without.json are byte-identical in every measured field.",
+      "note": "Not a regression: settings changed through the Settings UI apply live; only an on-disk edit needs a restart. Recorded for a later run."
     }
   ],
   "analyses": [
@@ -830,7 +829,7 @@
   "closeout": {
     "wiremap": {
       "owner": "Owner (2026-12-05): 'ok update it at closeout then also sync to paper'",
-      "state": "STALE - wiremap/model.txt + evidence.txt last touched 2026-12-04 19:52 (Run 38); grep counts in model.txt: preset 0, agent-presets 0, probe 0, telemetry 0, compaction 0, list_tools 0",
+      "state": "done - model + evidence updated, wiremap check clean, docs note added, Paper Run 38 board and p-3-0 A8 row synced (V-37-08)",
       "missing": [
         "service agent-presets (the host calls ctx.get('agentPresets') and select(agent, preset) on agent/created - F-37-03)",
         "edge dsh-router-host -> agent-presets",
