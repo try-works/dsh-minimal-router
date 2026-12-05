@@ -855,7 +855,19 @@ export const createSpeedProber = (options = {}) => {
       : typeof providedProbe.probeModel === "function"
         ? (modelId) => providedProbe.probeModel(modelId)
         : createModelProbe(
-            typeof options.probe === "object" && options.probe !== null ? options.probe : {}
+            typeof options.probe === "object" && options.probe !== null
+              ? options.probe
+              : {
+                  // F-37-02 (decisive): a caller passes the live engine endpoint
+                  // and key as top-level options; the default probe must honour
+                  // them instead of falling back to the 8000 default with no auth.
+                  baseUrl: options.baseUrl,
+                  apiKey: options.apiKey,
+                  now: options.now,
+                  timeoutMs: options.timeoutMs,
+                  maxTokens: options.maxTokens,
+                  prompt: options.prompt
+                }
           ).probeModel
   const isLocalModel = typeof options.isLocalModel === "function" ? options.isLocalModel : null
   const inFlight = new Set()
