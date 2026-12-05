@@ -480,9 +480,18 @@ export function apply(ctx, config = {}) {
     return speedProberInstance
   }
   let lastCatalogueSweep = null
+  // F-37-02 diagnostic: the sweep outcome is invisible from outside the host, so
+  // record each attempt to <dataDir>/sweep.log. Temporary; removed once the
+  // probe is confirmed live.
+  const sweepDiag = (line) => {
+    try {
+      fs.appendFileSync(path.join(dataDir, "sweep.log"), new Date().toISOString() + " " + line + "\n")
+    } catch {}
+  }
   const sweepLocalCatalogue = () => {
     const ids = localCatalogueIds()
     const signature = ids.join("\n")
+    sweepDiag("ids=" + JSON.stringify(ids) + " last=" + JSON.stringify(lastCatalogueSweep) + " sig=" + JSON.stringify(signature))
     if (signature === lastCatalogueSweep) return
     lastCatalogueSweep = signature
     if (ids.length === 0) return
