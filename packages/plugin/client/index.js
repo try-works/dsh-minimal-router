@@ -66979,6 +66979,11 @@ var EvidenceContentCss = `
 .router-card { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
 .router-card[data-card-density="models"] { padding: var(--spacing-5); }
 .router-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+/* Owner report (2026-12-05): a long model name beside the title squeezed "Ceiling"
+   into "Ceilin g". The title is nowrap and never shrinks; the meta takes the
+   remaining width and wraps there. */
+.router-card-head .router-card-label { flex: 0 0 auto; white-space: nowrap; }
+.router-card-head .router-card-meta { flex: 1 1 auto; min-width: 0; text-align: right; overflow-wrap: anywhere; }
 .router-card-label { font-family: ${SANS}; font-size: var(--text-title); line-height: var(--leading-title); font-weight: 500; letter-spacing: var(--tracking-none); text-transform: none; color: ${INK}; }
 .router-card-meta { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); letter-spacing: var(--tracking-none); text-transform: none; color: ${MUTED}; }
 /* Board sub-labels are caps (CONTEXT BANDS, CURRENT DECISION); card titles are T2. */
@@ -67685,7 +67690,9 @@ var RoutingPage = Html_exports.component({
                 h3.div.class("router-caps-label").children("Concurrency ceiling"),
                 h3.div.class("router-ceiling").children(
                   h3.span.class("router-ceiling-value").children(snapshot2 === null ? "\u2014" : String(active2)),
-                  h3.span.class("router-ceiling-unit").children(snapshot2 === null ? "active" : "active \xB7 limit \u2014")
+                  h3.span.class("router-ceiling-unit").children(
+                    snapshot2 === null ? "active" : `active \xB7 limit ${Number.isFinite(snapshot2.engineMax) ? String(snapshot2.engineMax) : "\u2014"}`
+                  )
                 ),
                 Meter(h3, {
                   key: "ceiling",

@@ -340,3 +340,18 @@ test("story: keyDraft is redacted in the model", async () => {
     assert.equal(String(s.model.keyDraft), "<redacted>")
   })))
 })
+
+// Owner report (2026-12-05): a long model name beside a card title squeezed the
+// title into "Ceilin g". The head layout must keep the title intact.
+test("evidence pages: a card title is nowrap and never shrinks beside its meta", () => {
+  const source = readFileSync(new URL("./EvidencePages.ts", import.meta.url), "utf8")
+  assert.match(source, /\.router-card-head \.router-card-label \{[^}]*flex: 0 0 auto[^}]*white-space: nowrap/u)
+  assert.match(source, /\.router-card-head \.router-card-meta \{[^}]*min-width: 0/u)
+})
+
+// The concurrency line quotes the engine ceiling the router routes against, not a
+// hardcoded em dash (F-37-48 follow-up).
+test("evidence pages: the concurrency line quotes the engine ceiling", () => {
+  const source = readFileSync(new URL("./EvidencePages.ts", import.meta.url), "utf8")
+  assert.match(source, /active · limit \$\{Number\.isFinite\(snapshot\.engineMax\)/u)
+})
