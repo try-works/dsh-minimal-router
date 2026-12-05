@@ -163,6 +163,7 @@ export const createMlxServeSource = ({ getConnection, fetchImpl, now = Date.now 
       return memoryOf(body, status)
     },
     speedOf,
+    observationOf,
     async health() {
       const started = now()
       try {

@@ -24,6 +24,7 @@ import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } fr
 import { createEngineAdapter, ROLE_PROVIDER_IDS } from "./engine-adapter.js"
 import { createCapabilitySync } from "./capability-sync.js"
 import { createLocalBackend } from "./backend.js"
+import { selectEngineSource } from "./engines/select.js"
 import { BELOW_FLOOR_REPROBE_MS, createSpeedProber, DEFAULT_OMLX_BASE_URL, SPEED_SAMPLE_TTL_MS } from "./telemetry.js"
 import {
   AUTH_HEADER,
@@ -491,7 +492,10 @@ export function apply(ctx, config = {}) {
     speedProberInstance = createSpeedProber({
       baseUrl: connection.endpoint,
       apiKey: effectiveApiKey(),
-      now: config.now
+      now: config.now,
+      // Run 39: the probe reads the active engine's own timing field through the
+      // source, so both engines feed one sample store (DEC-39-04).
+      speedOf: activeEngineSource()?.speedOf
     })
     return speedProberInstance
   }
@@ -546,6 +550,27 @@ export function apply(ctx, config = {}) {
       }
     } catch {}
     return floors.length === 0 ? 0 : Math.max(...floors)
+  }
+  // Run 39 (DEC-39-01/02): ONE active engine source for the whole host, chosen from
+  // the connection kind. Everything engine-specific - the adapter's speed and
+  // observation reads, the probe, the engine label - goes through it, so a second
+  // engine cannot drift into a parallel path.
+  let engineSourceInstance = null
+  const activeEngineSource = () => {
+    if (engineSourceInstance !== null) return engineSourceInstance
+    try {
+      const selected = selectEngineSource(
+        { kind: backendKind, endpoint: connection.endpoint, apiKey: effectiveApiKey() },
+        {
+          getConnection: () => ({ kind: backendKind, endpoint: connection.endpoint, apiKey: effectiveApiKey() }),
+          now: config.now
+        }
+      )
+      engineSourceInstance = selected.source
+    } catch {
+      engineSourceInstance = null
+    }
+    return engineSourceInstance
   }
   const buildLocalRead = () =>
     createLocalBackend({
@@ -856,6 +881,22 @@ export function apply(ctx, config = {}) {
     // DEC-37-12: every proxied request also forwards its engine id and token/timing
     // usage; the host joins it onto the issuing session's ledger row.
     onRequestObserved: handleRequestObserved,
+    // Run 39: the active engine source owns the speed and observation reads, so
+    // mlx-serve's timings and oMLX's usage land in the same sample store.
+    speedOf: (body, usage) => {
+      try {
+        return activeEngineSource()?.speedOf(body, usage) ?? null
+      } catch {
+        return null
+      }
+    },
+    observationOfRequest: (body, usage) => {
+      try {
+        return activeEngineSource()?.observationOf?.(body, usage) ?? null
+      } catch {
+        return null
+      }
+    },
     getConnection: () => connection,
     // Injectable transport so a test can serve the engine surfaces without a
     // live engine; production leaves it undefined and uses global fetch.

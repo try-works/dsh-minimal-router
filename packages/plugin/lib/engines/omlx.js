@@ -167,6 +167,7 @@ export const createOmlxSource = ({ getConnection, fetchImpl, now = Date.now } = 
       return memoryOf(body)
     },
     speedOf,
+    observationOf,
     async health() {
       const started = now()
       try {

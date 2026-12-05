@@ -35,6 +35,7 @@ export const SOURCE_MEMBERS = Object.freeze([
   "activity",
   "memory",
   "speedOf",
+  "observationOf",
   "health"
 ])
 

@@ -662,7 +662,7 @@ const deltaHasTokens = (delta) => {
  * stream:true and sent a non-SSE body accumulates its text here so the caller
  * can fall back to JSON parsing.
  */
-const readSseStream = async (stream, now) => {
+const readSseStream = async (stream, now, speedOf = null) => {
   const state = { text: "", content: "", firstDeltaAt: null, finishAt: null, usageTokens: null }
   const decoder = new TextDecoder()
   let buffer = ""
@@ -700,7 +700,12 @@ const readSseStream = async (stream, now) => {
     }
     // The engine reports the decode-only speed of this very request; prefer it over
     // our own delta window, which is sensitive to a short completion.
-    const reportedTps = payload?.usage?.generation_tokens_per_second
+    const reportedTps =
+      typeof speedOf === "function"
+        ? speedOf(payload, payload?.usage)?.generationTps
+        : Number.isFinite(Number(payload?.usage?.generation_tokens_per_second))
+          ? Number(payload.usage.generation_tokens_per_second)
+          : null
     if (typeof reportedTps === "number" && Number.isFinite(reportedTps) && reportedTps > 0) {
       state.reportedTps = reportedTps
     }
@@ -730,6 +735,16 @@ const readSseStream = async (stream, now) => {
  * timeout and returns the sample or a typed error; it never throws.
  */
 export const createModelProbe = (options = {}) => {
+  // Run 39 (DEC-39-04): the engine's own timing field is read through the active
+  // source (oMLX: usage.generation_tokens_per_second, mlx-serve:
+  // timings.predicted_per_second), so the probe never names a wire shape.
+  const speedOf =
+    typeof options.speedOf === "function"
+      ? options.speedOf
+      : (body, usage) => ({
+          generationTps:
+            Number.isFinite(Number(usage?.generation_tokens_per_second)) ? Number(usage.generation_tokens_per_second) : null
+        })
   const base = probeBaseUrl(options.baseUrl)
   const request = options.request ?? probeFetch
   const now = options.now ?? (() => new Date())
@@ -798,7 +813,7 @@ export const createModelProbe = (options = {}) => {
       let sse = null
       let text = null
       if (isAsyncIterable(stream)) {
-        const reading = readSseStream(stream, now)
+        const reading = readSseStream(stream, now, speedOf)
         reading.catch(() => {})
         sse = await Promise.race([reading, deadline])
         text = sse.text
@@ -863,6 +878,16 @@ export const createModelProbe = (options = {}) => {
  * calls sampleFor().
  */
 export const createSpeedProber = (options = {}) => {
+  // Run 39 (DEC-39-01/39-04): the active engine source owns the speed read. oMLX
+  // reports usage.generation_tokens_per_second; mlx-serve reports
+  // timings.predicted_per_second. The prober asks the source, never a wire field.
+  const speedOf =
+    typeof options.speedOf === "function"
+      ? options.speedOf
+      : (body, usage) => ({
+          generationTps:
+            Number.isFinite(Number(usage?.generation_tokens_per_second)) ? Number(usage.generation_tokens_per_second) : null
+        })
   const samples =
     options.samples !== undefined && typeof options.samples?.sampleFor === "function"
       ? options.samples
@@ -889,6 +914,8 @@ export const createSpeedProber = (options = {}) => {
                   // them instead of falling back to the 8000 default with no auth.
                   baseUrl: options.baseUrl,
                   apiKey: options.apiKey,
+                  // Run 39: forward the active source's speed read to the probe.
+                  speedOf: options.speedOf,
                   now: options.now,
                   timeoutMs: options.timeoutMs,
                   maxTokens: options.maxTokens,
