@@ -329,6 +329,19 @@
       ],
       "approvedBy": "Owner 2026-12-05 (\"yes thats ok\")",
       "status": "implemented"
+    },
+    {
+      "id": "DEC-37-14",
+      "at": "2026-12-05",
+      "decidedBy": "Owner (screenshot of oMLX active models)",
+      "needsApproval": false,
+      "status": "implemented",
+      "decision": "A fresh per-request observation is the per-session speed and must not be divided again by the session count. The engine's pool figure is only divided when the aggregate is the ONLY evidence available. Owner evidence: four concurrent requests decoded at 46.5 tok/s each while the engine lifetime average read 20.3 tps.",
+      "change": "routing.js resolveFloorSpeed marks whether the speed came from the sample store (fresh), and localGateFailure applies the session divisor only when speed.fresh is not true.",
+      "tests": [
+        "routing host: a fresh per-request observation is not divided by the session count",
+        "routing host: without a fresh observation the engine pool is still divided by the sessions"
+      ]
     }
   ],
   "analysis": [
@@ -800,6 +813,14 @@
         "document the advisor as unavailable for spawned children"
       ],
       "evidence": "ledger 02:44:35 l2 Qwen4-35B-A3B-oQ4e-mtp 277.1 tps (the requested deepseek-v4-pro was not used); routing.js roleOf (depth only)."
+    },
+    {
+      "id": "F-37-11",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "fixed-by-DEC-37-14",
+      "text": "The concurrency ceiling divided the engine's pool throughput by the session count even when a fresh per-request observation existed, so under load the router computed 20.3/4 = 5.1 tps and fell back to remote while the engine actually served four sessions at 46.5 tok/s each (Owner screenshot: 4 generating requests, 6.2k/2.7k/1.3k/341 tokens).",
+      "fix": "DEC-37-14: a fresh sample is exempt from the divisor; only the engine aggregate is divided."
     }
   ],
   "analyses": [

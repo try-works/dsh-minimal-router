@@ -720,3 +720,34 @@ test("routing host: a session override equal to the default is not a separate ca
   assert.equal(decision.model, "deepseek-flash", "the override is the default, so the chain walks to the fallback")
   assert.deepEqual(decision.skips.map((skip) => skip.model), ["local-a"], "no duplicate candidate")
 })
+
+// DEC-37-14 (Owner): the engine's pool average is not a per-session speed. Live,
+// four concurrent requests each decoded at 46.5 tok/s while the engine lifetime
+// average read 20.3 tps - so a fresh per-request observation must not be divided
+// again by the session count.
+test("routing host: a fresh per-request observation is not divided by the session count", () => {
+  const resolved = { "local-a": { target: "local", provider: "omlx", label: "Local A" }, "deepseek-flash": { target: "remote", provider: "deepseek-official", label: "Flash" } }
+  const resolve = (model) => resolved[model] ?? null
+  const decision = decide(policy({ mainModel: localMain, floorTps: 30 }), telemetry({ observedTps: 20.3 }), {
+    role: "l1",
+    chain: roleChain({ l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 30 } }),
+    resolve,
+    load: load({ activeLocalSessions: 4, concurrencyCeiling: 8, poolTps: 20.3 }),
+    speedFor: () => ({ tps: 46.5, source: "probe" })
+  })
+  assert.equal(decision.target, "local", "46.5 tps per session clears a floor of 30 with four sessions")
+  assert.match(decision.reason, /46\.5/, "the fresh reading is quoted, not 20.3 divided by four")
+})
+
+test("routing host: without a fresh observation the engine pool is still divided by the sessions", () => {
+  const resolved = { "local-a": { target: "local", provider: "omlx", label: "Local A" }, "deepseek-flash": { target: "remote", provider: "deepseek-official", label: "Flash" } }
+  const resolve = (model) => resolved[model] ?? null
+  const decision = decide(policy({ mainModel: localMain, floorTps: 30 }), telemetry({ observedTps: 20.3 }), {
+    role: "l1",
+    chain: roleChain({ l1: { model: "local-a", fallbacks: ["deepseek-flash"], enabled: true, floorTps: 30 } }),
+    resolve,
+    load: load({ activeLocalSessions: 4, concurrencyCeiling: 8, poolTps: 20.3 })
+  })
+  assert.equal(decision.target, "remote", "20.3 / 4 is below the floor, so the aggregate alone still falls back")
+  assert.match(decision.reason, /5\.1 tps effective \(20\.3 tps pool, 4 sessions\)/)
+})

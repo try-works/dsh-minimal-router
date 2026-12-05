@@ -287,11 +287,14 @@ const telemetrySpeed = (telemetry) => {
   return { tps, source: tpsSourceOf(telemetry, tps) }
 }
 
-// A fresh probe sample first; telemetry.observedTps only when none exists.
+// A fresh probe/measured sample first; telemetry.observedTps only when none exists.
+// `fresh` marks the store source, because a fresh per-request observation already
+// reflects contention and must not be divided again by the session count.
 const resolveFloorSpeed = (model, telemetry, speedFor) => {
   const fresh = freshSpeedSample(speedFor, model)
-  if (fresh !== null) return fresh
-  return telemetrySpeed(telemetry)
+  if (fresh !== null) return { ...fresh, fresh: true }
+  const fallback = telemetrySpeed(telemetry)
+  return fallback === null ? null : { ...fallback, fresh: false }
 }
 
 /**
@@ -342,7 +345,12 @@ const localGateFailure = (candidate, telemetry, floorTps, speedFor, evidence, lo
   // a lone session keeps the measurement unchanged. The floor gate's evidence
   // is whichever sample it used: probe or telemetry.
   const active = loadFacts.activeLocalSessions
-  const contended = loadFacts.poolTps !== null && active > 1
+  // DEC-37-14 (Owner): dividing the engine's pool figure is only honest when the
+  // only evidence is that aggregate. A fresh per-request observation was measured
+  // under the current load, so it IS the per-session speed (live: four concurrent
+  // requests each decoded at 46.5 tok/s while the engine lifetime average read
+  // 20.3 tps).
+  const contended = speed.fresh !== true && loadFacts.poolTps !== null && active > 1
   const effectiveTps = contended ? round1(loadFacts.poolTps / active) : speed.tps
   evidence.observedTps = effectiveTps
   evidence.tpsSource = speed.source
