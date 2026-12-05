@@ -210,6 +210,25 @@
       "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-37-09",
+      "at": "2026-12-05",
+      "decidedBy": "Owner",
+      "needsApproval": false,
+      "decision": "Probe speed is authoritative over the engine's own speed at decision time. oMLX's average is a lagging, outdated indicator, so (a) a probe sample now stays valid for 30 min instead of 15, (b) the sweep re-probes anything older than one 2-min interval (was 10 min), and (c) when a fresh probe sample exists for the preferred local model it REPLACES the engine's observedTps in the telemetry snapshot (observedTpsSource 'probe'), so the gate, the ledger and the UI all read the probe measurement.",
+      "evidence": [
+        "telemetry.js SPEED_SAMPLE_TTL_MS 15->30 min, BELOW_FLOOR_REPROBE_MS 10->2 min",
+        "index.js the sweep's refreshAged now uses one probe interval (min(TTL/2, 2 min))",
+        "index.js filteredTelemetry overrides observedTps/observedTpsSource from a fresh probe sample",
+        "live cause it fixes: at 02:03:26 l2 read 'local Qwen4-35B 18.2 tps is below floor 30.0' from the engine average after the probe sample had expired (the probe itself reads 170+ tps)"
+      ],
+      "tests": [
+        "speed samples: only a below-floor model is due for a re-probe",
+        "speed prober: a below-floor model is re-probed after one interval, and an expired sample is refreshed",
+        "host plugin: the periodic timer calls both reprobeBelowFloor and refreshAged",
+        "host plugin: a fresh probe reading replaces the engine's outdated observed speed"
+      ]
     }
   ],
   "analysis": [

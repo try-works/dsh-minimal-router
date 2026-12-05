@@ -693,6 +693,32 @@ export function apply(ctx, config = {}) {
         speedProber().samples.measured(snapshot.preferredModel, snapshot.observedTps)
       } catch {}
     }
+    // DEC-37-09 (Owner): the probe reading is the router's speed evidence; the
+    // engine's own average lags and can stay wrong for minutes. When a fresh probe
+    // sample exists for the preferred local model, it REPLACES the engine's
+    // observedTps in the snapshot, so every reader (gate, ledger, UI) sees the
+    // probe speed rather than the outdated engine average.
+    const probed = (modelId) => {
+      if (typeof modelId !== "string" || modelId.length === 0) return null
+      try {
+        const sample = speedProber().sampleFor(modelId)
+        if (
+          sample !== null &&
+          typeof sample === "object" &&
+          sample.source === "probe" &&
+          sample.expired !== true &&
+          typeof sample.tps === "number" &&
+          Number.isFinite(sample.tps)
+        ) {
+          return sample.tps
+        }
+      } catch {}
+      return null
+    }
+    const probedTps = probed(snapshot.preferredModel)
+    if (probedTps !== null) {
+      return { ...snapshot, residents, observedTps: probedTps, observedTpsSource: "probe" }
+    }
     return { ...snapshot, residents }
   }
   const engineAdapter = createEngineAdapter({
@@ -918,7 +944,10 @@ export function apply(ctx, config = {}) {
       void speedProber().reprobeBelowFloor(ids, floorForSpeedModel, at)
     } catch {}
     try {
-      void speedProber().refreshAged(ids, Math.floor(SPEED_SAMPLE_TTL_MS / 2), at)
+      // DEC-37-09: re-probe anything older than one cycle (2 min), not TTL/2, so
+      // the floor gate always compares against a probe reading, never the engine's
+      // outdated average.
+      void speedProber().refreshAged(ids, Math.floor(Math.min(SPEED_SAMPLE_TTL_MS / 2, 2 * 60 * 1000)), at)
     } catch {}
   }, config.reprobeIntervalMs ?? BELOW_FLOOR_REPROBE_MS)
   speedReprobeTimer.unref?.()

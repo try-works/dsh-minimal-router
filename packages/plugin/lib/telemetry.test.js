@@ -278,8 +278,8 @@ test("telemetry host: default base URL and historical speed fallback", async () 
 // module is reached through the namespace so a missing export fails the new
 // tests rather than the whole file at import time.
 
-const TTL_MS = 15 * 60 * 1000
-const REPROBE_MS = 10 * 60 * 1000
+const TTL_MS = SPEED_SAMPLE_TTL_MS
+const REPROBE_MS = BELOW_FLOOR_REPROBE_MS
 const SPEED_START = "2026-12-04T10:00:00.000Z"
 
 const speedClock = (startIso = SPEED_START) => {
@@ -458,7 +458,7 @@ test("speed samples: an expired sample is unknown and cannot skip a model", () =
   assert.equal(samples.latest("local-a").tps, 64.5)
 })
 
-test("speed samples: only a below-floor model is due for a ten minute re-probe", () => {
+test("speed samples: only a below-floor model is due for a re-probe", () => {
   const clock = speedClock()
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
   samples.record({ modelId: "local-below", tps: 30, source: "measured", at: clock.now() })
@@ -753,7 +753,7 @@ test("speed prober: reading a sample never probes and a model that already has o
   assert.equal(fixture.calls.length, 0)
 })
 
-test("speed prober: a below-floor model is re-probed after ten minutes, and an expired sample is refreshed", async () => {
+test("speed prober: a below-floor model is re-probed after one interval, and an expired sample is refreshed", async () => {
   const clock = speedClock()
   const fixture = probeFixture({ clock, tokens: 60, completedMs: 600 })
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
@@ -763,12 +763,12 @@ test("speed prober: a below-floor model is re-probed after ten minutes, and an e
     probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
   })
 
-  clock.advance(5 * 60 * 1000)
+  clock.advance(REPROBE_MS / 2)
   const early = await speeds.reprobeBelowFloor(["local-a"], 50)
   assert.deepEqual(early.probed, [])
   assert.equal(fixture.calls.length, 0)
 
-  clock.advance(5 * 60 * 1000)
+  clock.advance(REPROBE_MS / 2)
   const due = await speeds.reprobeBelowFloor(["local-a"], 50)
   assert.deepEqual(due.probed, ["local-a"])
   assert.equal(fixture.calls.length, 1)

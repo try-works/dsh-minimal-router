@@ -865,9 +865,40 @@ test("host plugin: the periodic timer calls both reprobeBelowFloor and refreshAg
   await until(() => aged, (value) => value.length > 0)
   assert.deepEqual(belowFloor[0], ["local-a", "local-b"], "the timer re-probes below-floor models")
   assert.deepEqual(aged[0][0], ["local-a", "local-b"], "the timer refreshes aged models")
-  assert.equal(aged[0][1], SPEED_SAMPLE_TTL_MS / 2, "refresh uses half the sample TTL as its staleness")
+  // DEC-37-09: the sweep re-probes anything older than one probe interval (2 min),
+  // capped by half the TTL, so the floor gate always compares against a fresh
+  // probe reading rather than the engine's outdated average.
+  assert.equal(aged[0][1], Math.min(SPEED_SAMPLE_TTL_MS / 2, 2 * 60 * 1000), "refresh uses the probe interval as its staleness")
 })
 
+
+// DEC-37-09 (Owner): the probe reading replaces the engine's observed speed in the
+// snapshot, so the gate and every reader decide on the current probe measurement
+// rather than oMLX's lagging average.
+test("host plugin: a fresh probe reading replaces the engine's outdated observed speed", async () => {
+  const outdated = { ...snapshot, observedTps: 13.9, observedTpsSource: "measured", preferredModel: "local-a" }
+  const prober = {
+    samples: { measured: () => {} },
+    sampleFor: (id) => (id === "local-a" ? { tps: 172, source: "probe", at: new Date("2026-11-27T09:00:00.000Z") } : null),
+    sweep: async () => ({ probed: [], skipped: [], results: [] })
+  }
+  const { ctx, tools, agents } = catalogueContext(["local-a"])
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, {
+    routedSessions: ["session-1"],
+    telemetry: async () => outdated,
+    telemetrySnapshot: outdated,
+    speedProber: prober,
+    fetchImpl: engineFetch([{ id: "local-a" }])
+  })
+  await settle()
+  await seedMainModel(tools)
+  const routeTool = tools.find((tool) => tool.name === "router_route")
+  const decision = await routeTool.execute({ requestId: "probe-override" })
+  assert.equal(decision.decision.target, "local", "the probe reading clears the floor")
+  assert.match(decision.decision.reason, /172/, "the reason quotes the probe speed, not 13.9")
+})
 
 // R-36-10 (DEC-36-19): the engine's scheduler setting is the concurrency
 // ceiling. A running local session fills the only slot, so the next decision

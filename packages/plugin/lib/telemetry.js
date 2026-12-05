@@ -409,8 +409,12 @@ export const createOmlxTelemetry = (options = {}) => {
 // request path and never against a remote model. Routing reads sampleFor(),
 // which is synchronous and never waits on the network.
 
-export const SPEED_SAMPLE_TTL_MS = 15 * 60 * 1000
-export const BELOW_FLOOR_REPROBE_MS = 10 * 60 * 1000
+// DEC-37-09 (Owner): the probe reading is the router's floor evidence and the
+// engine's own average is a lagging, outdated indicator. A probe result therefore
+// stays valid much longer (30 min) and the sweep re-probes on a short cycle, so a
+// fresh probe reading is essentially always present at decision time.
+export const SPEED_SAMPLE_TTL_MS = 30 * 60 * 1000
+export const BELOW_FLOOR_REPROBE_MS = 2 * 60 * 1000
 export const SPEED_SOURCES = ["measured", "probe", "unknown"]
 export const PROBE_MAX_TOKENS = 8
 export const PROBE_PROMPT = "Reply with the single word pong."
