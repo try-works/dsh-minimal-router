@@ -39,7 +39,9 @@ export const EvidenceActivitySchema = Schema.Struct({
   activeRequests: Schema.Number,
   waitingRequests: Schema.Number,
   memoryUsedBytes: Schema.Number,
-  memoryMaxBytes: Schema.Number
+  memoryMaxBytes: Schema.Number,
+  // F-37-48: the engine's soft memory limit (the guard), null when unreported.
+  memorySoftBytes: Schema.optional(Schema.NullOr(Schema.Number))
 })
 
 export const EvidenceDeviceSchema = Schema.Struct({
@@ -149,7 +151,9 @@ export const ModelsKpisSchema = Schema.Struct({
   cacheEfficiency: Schema.Number,
   uptimeSeconds: Schema.Number,
   memoryUsedBytes: Schema.Number,
-  memoryMaxBytes: Schema.Number
+  memoryMaxBytes: Schema.Number,
+  // F-37-48: the engine's soft memory limit (the guard) for the Models header.
+  memorySoftBytes: Schema.optional(Schema.NullOr(Schema.Number))
 })
 
 const ModelCapabilityFields = {
@@ -164,6 +168,8 @@ export const ModelsResidentSchema = Schema.Struct({
   // F-37-48: the role ids whose settings chain routes to this model, so the page
   // can label it by what it actually serves (l1 | l2 | l3 | advisor).
   roles: Schema.optional(Schema.Array(Schema.String)),
+  // F-37-48: the fresh probe/measured reading for this model (null when none).
+  tps: Schema.optional(Schema.NullOr(Schema.Number)),
   ...ModelCapabilityFields
 })
 

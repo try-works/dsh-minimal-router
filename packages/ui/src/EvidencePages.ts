@@ -750,7 +750,10 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
   const local: CatalogRow[] = view.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null
     const pinned = detail?.pinned === true
-    const tpsValue = detail?.tps ?? null
+    // F-37-48: the view carries the fresh probe/measured reading for an idle model;
+    // the snapshot's live tps is the fallback when it is generating.
+    const viewTps = (resident as { tps?: number | null }).tps
+    const tpsValue = Number.isFinite(viewTps) ? (viewTps as number) : (detail?.tps ?? null)
     const contextLength = detail?.contextLength ?? null
     const sizeBytes = detail?.sizeBytes ?? null
     return {
@@ -860,11 +863,21 @@ export const ModelsPage = Html.component({
         {
           label: "Memory",
           value: snapshot === null ? "—" : `${gb(used)} / ${gb(max)}`,
-          sub: "GB · guard —"
+          // F-37-48: the engine's own soft limit is the guard; unknown stays "—".
+          sub:
+            Number.isFinite(payload.view.kpis?.memorySoftBytes)
+              ? `GB · guard ${gb(payload.view.kpis?.memorySoftBytes as number)}`
+              : "GB · guard —"
         },
         {
           label: "Concurrent",
-          value: snapshot === null ? "—" : `${active + waiting} of —`,
+          // F-37-48: the ceiling the router routes against, when the engine reports it.
+          value:
+            snapshot === null
+              ? "—"
+              : Number.isFinite(payload.view.kpis?.engineMax)
+                ? `${active + waiting} of ${payload.view.kpis?.engineMax}`
+                : `${active + waiting} of —`,
           sub: `at ${payload.evidence.policy.floorTps} tps`
         },
         { label: "Evicted", value: "—", sub: "not captured" }

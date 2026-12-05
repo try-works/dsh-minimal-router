@@ -65892,7 +65892,9 @@ var EvidenceActivitySchema = Schema_exports.Struct({
   activeRequests: Schema_exports.Number,
   waitingRequests: Schema_exports.Number,
   memoryUsedBytes: Schema_exports.Number,
-  memoryMaxBytes: Schema_exports.Number
+  memoryMaxBytes: Schema_exports.Number,
+  // F-37-48: the engine's soft memory limit (the guard), null when unreported.
+  memorySoftBytes: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number))
 });
 var EvidenceDeviceSchema = Schema_exports.Struct({
   chipName: Schema_exports.String,
@@ -65977,7 +65979,9 @@ var ModelsKpisSchema = Schema_exports.Struct({
   cacheEfficiency: Schema_exports.Number,
   uptimeSeconds: Schema_exports.Number,
   memoryUsedBytes: Schema_exports.Number,
-  memoryMaxBytes: Schema_exports.Number
+  memoryMaxBytes: Schema_exports.Number,
+  // F-37-48: the engine's soft memory limit (the guard) for the Models header.
+  memorySoftBytes: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number))
 });
 var ModelCapabilityFields = {
   contextWindow: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
@@ -65990,6 +65994,8 @@ var ModelsResidentSchema = Schema_exports.Struct({
   // F-37-48: the role ids whose settings chain routes to this model, so the page
   // can label it by what it actually serves (l1 | l2 | l3 | advisor).
   roles: Schema_exports.optional(Schema_exports.Array(Schema_exports.String)),
+  // F-37-48: the fresh probe/measured reading for this model (null when none).
+  tps: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
   ...ModelCapabilityFields
 });
 var RemoteModelSchema = Schema_exports.Struct({
@@ -66509,7 +66515,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "1afacd808ee7a84b322557321abd570046e99c47b0c4c7a205dbb3aa577cfc23" : "";
+var clientBuildId = true ? "b8cb7b241afaaffbfdf5957629c3943c3c3c314053573c690445f8af84dc028e" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67151,7 +67157,8 @@ var modelCatalog = (payload) => {
   const local = view2.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null;
     const pinned = detail?.pinned === true;
-    const tpsValue = detail?.tps ?? null;
+    const viewTps = resident.tps;
+    const tpsValue = Number.isFinite(viewTps) ? viewTps : detail?.tps ?? null;
     const contextLength = detail?.contextLength ?? null;
     const sizeBytes = detail?.sizeBytes ?? null;
     return {
@@ -67256,11 +67263,13 @@ var ModelsPage = Html_exports.component({
                 {
                   label: "Memory",
                   value: snapshot2 === null ? "\u2014" : `${gb(used)} / ${gb(max6)}`,
-                  sub: "GB \xB7 guard \u2014"
+                  // F-37-48: the engine's own soft limit is the guard; unknown stays "—".
+                  sub: Number.isFinite(payload.view.kpis?.memorySoftBytes) ? `GB \xB7 guard ${gb(payload.view.kpis?.memorySoftBytes)}` : "GB \xB7 guard \u2014"
                 },
                 {
                   label: "Concurrent",
-                  value: snapshot2 === null ? "\u2014" : `${active2 + waiting} of \u2014`,
+                  // F-37-48: the ceiling the router routes against, when the engine reports it.
+                  value: snapshot2 === null ? "\u2014" : Number.isFinite(payload.view.kpis?.engineMax) ? `${active2 + waiting} of ${payload.view.kpis?.engineMax}` : `${active2 + waiting} of \u2014`,
                   sub: `at ${payload.evidence.policy.floorTps} tps`
                 },
                 { label: "Evicted", value: "\u2014", sub: "not captured" }

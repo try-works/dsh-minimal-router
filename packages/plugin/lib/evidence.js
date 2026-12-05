@@ -431,7 +431,14 @@ export function createEvidenceAdapter(options = {}) {
                 id,
                 preferred: id === snapshot.preferredModel,
                 selected: id === selectedModel,
-                roles: rolesForModel(id)
+                roles: rolesForModel(id),
+                // F-37-48: the fresh probe/measured reading when the model is idle.
+                tps: (() => {
+                  const live = snapshot.models.find((model) => model.id === id)?.tps
+                  if (Number.isFinite(live)) return live
+                  const fresh = getSpeed !== null ? getSpeed(id) : null
+                  return fresh !== null && Number.isFinite(fresh.tps) ? fresh.tps : null
+                })()
               })
             ),
       remoteModels: remoteModels(),
@@ -478,7 +485,12 @@ export function createEvidenceAdapter(options = {}) {
               cacheEfficiency: snapshot.stats.cacheEfficiency,
               uptimeSeconds: snapshot.stats.uptimeSeconds,
               memoryUsedBytes: snapshot.activity.memoryUsedBytes,
-              memoryMaxBytes: snapshot.activity.memoryMaxBytes
+              memoryMaxBytes: snapshot.activity.memoryMaxBytes,
+              // F-37-48: the engine's soft limit (the guard) and its scheduler
+              // ceiling, so the header can show real numbers instead of em dashes.
+              memorySoftBytes:
+                typeof snapshot.activity.memorySoftBytes === "number" ? snapshot.activity.memorySoftBytes : null,
+              engineMax: typeof snapshot.engineMax === "number" && Number.isFinite(snapshot.engineMax) ? snapshot.engineMax : null
             }
     }
   }

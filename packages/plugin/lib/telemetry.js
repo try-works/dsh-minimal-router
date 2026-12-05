@@ -252,7 +252,13 @@ const buildSnapshot = (source, fetchedAt, stats, activity, models, device, setti
       activeRequests: active.total_active_requests,
       waitingRequests: active.total_waiting_requests,
       memoryUsedBytes,
-      memoryMaxBytes
+      memoryMaxBytes,
+      // F-37-48: the engine's own soft limit is the memory guard the page shows
+      // (memory_pressure.soft_bytes); absent stays null, never invented.
+      memorySoftBytes:
+        typeof active.memory_pressure?.soft_bytes === "number" && active.memory_pressure.soft_bytes > 0
+          ? active.memory_pressure.soft_bytes
+          : null
     },
     device: {
       chipName: device.chip_name,

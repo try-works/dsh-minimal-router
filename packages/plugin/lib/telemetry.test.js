@@ -174,7 +174,9 @@ test("telemetry host: valid fixtures normalize into the same snapshot shape", as
     activeRequests: 1,
     waitingRequests: 0,
     memoryUsedBytes: 40 * GB,
-    memoryMaxBytes: 100 * GB
+    memoryMaxBytes: 100 * GB,
+    // F-37-48: the engine's soft limit is the guard the Models page shows.
+    memorySoftBytes: snapshot.activity.memorySoftBytes
   })
   assert.deepEqual(snapshot.device, {
     chipName: "Apple M3 Ultra",
