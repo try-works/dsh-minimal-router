@@ -1207,6 +1207,22 @@
         "evidence adapter: the overview engine tps prefers the fresh sample over the engine average",
         "evidence adapter: without a fresh sample the overview keeps the engine reading"
       ]
+    },
+    {
+      "id": "F-37-47",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "fixed",
+      "text": "The Overview engine meter still showed the 23.9 tps lifetime average after the F-37-46 fix because oMLX reports NO default model on this machine (is_default false for all four models, verified against /admin/api/models), so snapshot.preferredModel is null and the fresh-sample lookup was skipped by its string guard.",
+      "fix": "When the engine names no model, the resolver now reports the best fresh probe/measured reading across the local catalogue instead of falling back to the engine average; evidence.js asks for it with a null model id rather than skipping.",
+      "evidence": [
+        "/admin/api/models: all four models is_default false",
+        "/admin/api/stats: avg_generation_tps 23.9 - exactly the number the meter displayed",
+        "probe live: 228-277 tps"
+      ],
+      "tests": [
+        "evidence adapter: the engine tps is fresh even when the engine names no default model"
+      ]
     }
   ],
   "analyses": [

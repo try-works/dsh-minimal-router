@@ -335,16 +335,16 @@ export function createEvidenceAdapter(options = {}) {
       // throughput and memory headroom the Models/Routing evidence carries.
       engineTps: (() => {
         const fresh =
-          getSpeed !== null && snapshot !== null && typeof snapshot.preferredModel === "string"
-            ? getSpeed(snapshot.preferredModel)
+          getSpeed !== null && snapshot !== null
+            ? getSpeed(typeof snapshot.preferredModel === "string" ? snapshot.preferredModel : null)
             : null
         if (fresh !== null && typeof fresh === "object" && Number.isFinite(fresh.tps)) return fresh.tps
         return snapshot === null ? null : snapshot.observedTps
       })(),
       engineTpsSource: (() => {
         const fresh =
-          getSpeed !== null && snapshot !== null && typeof snapshot.preferredModel === "string"
-            ? getSpeed(snapshot.preferredModel)
+          getSpeed !== null && snapshot !== null
+            ? getSpeed(typeof snapshot.preferredModel === "string" ? snapshot.preferredModel : null)
             : null
         if (fresh !== null && typeof fresh === "object" && Number.isFinite(fresh.tps)) return "live"
         if (snapshot === null) return null

@@ -1185,3 +1185,21 @@ test("evidence adapter: without a fresh sample the overview keeps the engine rea
   const overview = view.view ?? view
   assert.equal(overview.engineTps, snapshot().observedTps, "the engine reading is the fallback")
 })
+
+// Run 37 F-37-47: oMLX often reports NO default model (is_default false for every
+// model), so preferredModel is null. The engine status must still show a fresh
+// reading instead of falling back to the lifetime average (live: 23.9 tps shown
+// while the probe measured 230+).
+test("evidence adapter: the engine tps is fresh even when the engine names no default model", () => {
+  const noDefault = { ...snapshot(), preferredModel: null, observedTps: 23.9 }
+  const adapter = createEvidenceAdapter({
+    runtime: runtime([]),
+    backend: { kind: "omlx", baseUrl: "http://127.0.0.1:11238" },
+    cache: cache({ snapshot: noDefault }),
+    getSpeed: (modelId) => ({ tps: modelId === null ? 231.5 : 231.5, source: "probe" })
+  })
+  const view = adapter.overview()
+  const overview = view.view ?? view
+  assert.equal(overview.engineTps, 231.5, "a null preferred model still yields the fresh reading")
+  assert.equal(overview.engineTpsSource, "live")
+})

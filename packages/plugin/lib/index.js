@@ -1226,6 +1226,24 @@ export function apply(ctx, config = {}) {
     typeof process.env.DSH_ROUTER_FORCE_BUILD_ID === "string" && process.env.DSH_ROUTER_FORCE_BUILD_ID.length > 0
       ? process.env.DSH_ROUTER_FORCE_BUILD_ID
       : committedBuildId
+  // A fresh probe/measured reading for one local model, or null. The engine's own
+  // observedTps is a lifetime average and is never used as evidence.
+  const freshSampleOf = (modelId) => {
+    try {
+      const sample = speedProber().sampleFor(modelId)
+      if (
+        sample !== null &&
+        typeof sample === "object" &&
+        sample.expired !== true &&
+        (sample.source === "probe" || sample.source === "measured") &&
+        typeof sample.tps === "number" &&
+        Number.isFinite(sample.tps)
+      ) {
+        return { tps: sample.tps, source: sample.source }
+      }
+    } catch {}
+    return null
+  }
   const evidenceAdapter = createEvidenceAdapter({
     buildId,
     runtime,
@@ -1240,20 +1258,19 @@ export function apply(ctx, config = {}) {
     // DEC-37-09/14: the Overview's engine meter shows the fresh probe/measured
     // reading, never the engine's lifetime average.
     getSpeed: (modelId) => {
-      try {
-        const sample = speedProber().sampleFor(modelId)
-        if (
-          sample !== null &&
-          typeof sample === "object" &&
-          sample.expired !== true &&
-          (sample.source === "probe" || sample.source === "measured") &&
-          typeof sample.tps === "number" &&
-          Number.isFinite(sample.tps)
-        ) {
-          return { tps: sample.tps, source: sample.source }
-        }
-      } catch {}
-      return null
+      // oMLX often reports no default model (preferredModel null), so the engine
+      // status must not depend on it: with no named model, report the best fresh
+      // reading among the local catalogue.
+      const ids =
+        typeof modelId === "string" && modelId.length > 0 ? [modelId] : localCatalogueIds()
+      if (ids.length === 0) return null
+      let best = null
+      for (const id of ids) {
+        const fresh = freshSampleOf(id)
+        if (fresh === null) continue
+        if (best === null || fresh.tps > best.tps) best = { ...fresh, model: id }
+      }
+      return best
     },
     getModelCapabilities: () => ({
       models: engineModelInfo,
