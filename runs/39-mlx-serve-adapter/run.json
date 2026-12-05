@@ -1,0 +1,347 @@
+{
+  "version": 1,
+  "run": "39-mlx-serve-adapter",
+  "title": "mlx-serve as a second Engine adapter with feature parity, one connected engine at a time",
+  "task": "T-044",
+  "status": "in_progress",
+  "owner": "lead",
+  "reviewer": "pending — must differ from the author",
+  "goal": "Add an mlx-serve Engine adapter beside oMLX behind one source contract, so every Engine feature the router uses (catalogue, context window, concurrency, activity, per-request speed, probe, chat streaming) works against either engine, exactly one engine is connected at a time, and any feature mlx-serve does not expose is reported as unavailable instead of fabricated.",
+  "paper": {
+    "pageId": "pending",
+    "pageName": "Run 39 — 39-mlx-serve-adapter",
+    "boards": {},
+    "t1Column": "In progress",
+    "t1Card": "pending"
+  },
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "Requirements and acceptance",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "Requirements R-39-01..R-39-05 with acceptance",
+          "status": "done"
+        },
+        {
+          "id": "S1-2",
+          "text": "Parity matrix oMLX vs mlx-serve from probed APIs",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "done",
+      "label": "Analysis (R1a)",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Probe mlx-serve 26.12.2 endpoints on 127.0.0.1:8080",
+          "status": "done"
+        },
+        {
+          "id": "S2A-2",
+          "text": "Map each oMLX capability to a real mlx-serve call or an honest gap",
+          "status": "done"
+        },
+        {
+          "id": "S2A-3",
+          "text": "Read the current engine-adapter seam and decide the source contract",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "label": "Plan (R1b)",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Slice 1: source contract + mlx-serve source + one-engine selector + tests",
+          "status": "done"
+        },
+        {
+          "id": "S2B-2",
+          "text": "Slice 2: oMLX source wrapper behind the same contract (R-39-05)",
+          "status": "pending"
+        },
+        {
+          "id": "S2B-3",
+          "text": "Slice 3: wire the selector into index.js/telemetry so only the active engine is read",
+          "status": "pending"
+        },
+        {
+          "id": "S2B-4",
+          "text": "Slice 4: Engine page + Models page show the active kind and every unavailable reason",
+          "status": "pending"
+        }
+      ]
+    },
+    "S3": {
+      "status": "in_progress",
+      "label": "Implementation",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "packages/plugin/lib/engines/contract.js",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "packages/plugin/lib/engines/mlx-serve.js + 8 fixture tests",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "packages/plugin/lib/engines/select.js + 3 tests",
+          "status": "done"
+        },
+        {
+          "id": "S3-4",
+          "text": "oMLX source wrapper",
+          "status": "pending"
+        },
+        {
+          "id": "S3-5",
+          "text": "host wiring + Engine page",
+          "status": "pending"
+        }
+      ]
+    },
+    "S4": {
+      "status": "pending",
+      "label": "Evidence and sync"
+    },
+    "S5": {
+      "status": "pending",
+      "label": "Summary and decisions"
+    },
+    "S6": {
+      "status": "pending",
+      "label": "Verification"
+    },
+    "S7": {
+      "status": "pending",
+      "label": "Review and closeout"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-39-01",
+      "text": "Exactly one engine is connected at a time: the connection settings name the engine kind, that kind selects the one active source at boot, and the other adapter is never mounted, probed or routed to.",
+      "rationale": "Two connected engines would double probes, split the floor gate across two speed scales and make a decision unexplainable.",
+      "acceptance": [
+        "connection.kind selects exactly one source implementation; a test proves the inactive one is never called",
+        "the Engine page names the active kind and endpoint, and shows the other kind as not connected rather than erroring",
+        "a kind switch is a settings write; after it no request reaches the previous engine"
+      ],
+      "status": "partial",
+      "implementation": [
+        "packages/plugin/lib/engines/select.js (one kind, one source, no fallback)"
+      ],
+      "tests": [
+        "packages/plugin/lib/engines/select.test.js (3 tests)"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-39-02",
+      "text": "mlx-serve reaches feature parity for every capability the router consumes: catalogue, context window, concurrency ceiling, activity, per-request speed, probe and OpenAI chat streaming.",
+      "rationale": "A second engine that only half-works would silently change routing quality.",
+      "acceptance": [
+        "catalogue from GET /v1/models (ids, aliases, architecture)",
+        "context window from GET /props n_ctx, falling back to the model's declared window",
+        "concurrency ceiling from GET /props total_slots",
+        "activity (processing slots) from GET /slots is_processing",
+        "speed from the completion's timings.predicted_per_second, matching DEC-37-10 (fresh per-request only)",
+        "a probe issues /v1/chat/completions with max_tokens and reads the engine's own tps"
+      ],
+      "status": "partial",
+      "implementation": [
+        "packages/plugin/lib/engines/mlx-serve.js (catalogue, contract, activity, memory, speedOf, observationOf, health)"
+      ],
+      "tests": [
+        "packages/plugin/lib/engines/mlx-serve.test.js (8 fixture tests)"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-39-03",
+      "text": "One contract test suite runs against both adapters from recorded fixtures, so a capability cannot exist in only one engine.",
+      "rationale": "Parity claimed in prose decays; parity proven by the same assertions per adapter does not.",
+      "acceptance": [
+        "a shared contract suite takes an adapter factory and a fixture set and asserts the same shape for both",
+        "a missing capability is a declared 'unavailable' result, not undefined and not a zero",
+        "the suite fails when an adapter returns a different shape for the same call"
+      ],
+      "status": "partial",
+      "implementation": [
+        "packages/plugin/lib/engines/contract.js (SOURCE_MEMBERS + missingSourceMembers as the runtime contract check)"
+      ],
+      "tests": [
+        "engines/mlx-serve.test.js 'contract: every engine source is complete and one of the known kinds'"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-39-04",
+      "text": "Capabilities mlx-serve does not expose are reported as unavailable with the reason, never as zero or a fabricated value.",
+      "rationale": "The oMLX leak of a lifetime average into four screens is the precedent: a made-up number is worse than a missing one.",
+      "acceptance": [
+        "memory used/max and pressure read unavailable unless mlx-serve --metrics is enabled",
+        "pinning and preferred-model are unavailable when the engine has no such concept",
+        "the Engine page and Models page say which engine cannot report a field"
+      ],
+      "status": "partial",
+      "implementation": [
+        "engines/mlx-serve.js memoryOf/activityOf declare the gaps with reasons"
+      ],
+      "tests": [
+        "engines/mlx-serve.test.js 'memory is unavailable with the reason unless --metrics answered' + 'declares the gaps'"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-39-05",
+      "text": "The seam is a source contract, not an HTTP client: catalogue, contract (context/slots), activity, speed and probe are separate reads both engines implement.",
+      "rationale": "The existing engine-adapter.js is oMLX-shaped (admin/api); a second engine would otherwise fork routing logic.",
+      "acceptance": [
+        "a documented source module interface with named reads",
+        "oMLX implements it without behavioural change (its tests stay green)",
+        "mlx-serve implements it and the routing core imports only the interface"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending — R-39-05 lands in S3"
+      ],
+      "tests": [
+        "pending — contract suite in S3"
+      ],
+      "reviews": [
+        "pending — S6 review"
+      ],
+      "tdd": "pending"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-39-01",
+      "decision": "The adapter boundary is a source contract with named reads (catalogue, contract, activity, speed, probe, chat); engine-specific payload shapes stop at that boundary.",
+      "rationale": "engine-adapter.js is oMLX-shaped today; without the contract a second engine forks routing.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-02",
+      "decision": "One engine at a time is enforced by construction: connection.kind selects the single source at boot; no runtime mixing, no automatic failover to the other engine.",
+      "rationale": "Owner requirement; two speed scales in one floor gate would make decisions unexplainable.",
+      "decidedBy": "Owner (2026-12-06)",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-03",
+      "decision": "mlx-serve memory, pressure, pinning and preferred-model are unavailable unless the engine exposes them (--metrics / model settings); they render as unavailable with the reason.",
+      "rationale": "Never fabricate a metric; DEC-37-10's lesson.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-04",
+      "decision": "Speed for mlx-serve comes from the completion's own timings (predicted_per_second) and its probe, matching the oMLX rule that only fresh per-request observations gate the floor.",
+      "rationale": "Parity with DEC-37-10; an aggregate would repeat the oMLX average bug.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
+    }
+  ],
+  "analysis": {
+    "engine": "mlx-serve 26.12.2 (mlx 0.33.0), running at http://127.0.0.1:8080, binary ~/.local/bin/mlx-serve",
+    "probed": {
+      "GET /v1/models": "200 — Ollama-shaped catalogue: models[] + data[] with id/aliases/architecture; the loaded model is models/qwen2.5-7b-instruct-q4_k_m-00001-of-00002.gguf",
+      "GET /props": "200 — n_ctx 32768, total_slots 1, model_alias, model_ftype Q4_K - Medium, default_generation_settings.params",
+      "GET /slots": "200 — [{id, n_ctx, is_processing, id_task, n_prompt_tokens, params}]",
+      "GET /health and /v1/health": "200",
+      "GET /metrics": "501 unless the server was started with --metrics (then /metrics and /metrics.json)",
+      "POST /v1/chat/completions": "200 — usage{prompt_tokens,completion_tokens,prompt_tokens_details.cached_tokens} + timings{cache_n,prompt_n,prompt_ms,prompt_per_second,predicted_n,predicted_ms,predicted_per_second=71.15}",
+      "admin API": "none — /admin, /admin/api, /stats, /api/ps, /api/tags all 404, so oMLX's admin/api reads have no direct equivalent"
+    },
+    "parity": [
+      [
+        "catalogue",
+        "GET /v1/models + /admin/api/models",
+        "GET /v1/models",
+        "parity"
+      ],
+      [
+        "context window",
+        "model.model_context_length",
+        "GET /props n_ctx (and /v1/models architecture)",
+        "parity"
+      ],
+      [
+        "concurrency ceiling",
+        "/admin/api/global-settings engineMax",
+        "GET /props total_slots",
+        "parity"
+      ],
+      [
+        "active/waiting",
+        "/admin/api/activity total_active/waiting",
+        "GET /slots is_processing count",
+        "partial — no waiting queue"
+      ],
+      [
+        "memory used/max",
+        "/admin/api/activity model_memory_used/max",
+        "GET /metrics (opt-in) else none",
+        "gap unless --metrics"
+      ],
+      [
+        "pressure level",
+        "/admin/api/activity memory_pressure",
+        "none",
+        "gap"
+      ],
+      [
+        "pinning / preferred",
+        "/admin/api/models pinned, is_default",
+        "model-settings.json only, not exposed over HTTP",
+        "gap"
+      ],
+      [
+        "per-request speed",
+        "usage.generation_tokens_per_second",
+        "timings.predicted_per_second",
+        "parity"
+      ],
+      [
+        "probe",
+        "/v1/chat/completions max_tokens",
+        "same",
+        "parity"
+      ],
+      [
+        "evictions",
+        "none",
+        "none",
+        "gap on both"
+      ]
+    ]
+  },
+  "notes": "Owner asked for this as a new run (2026-12-06). Paper blocker: the router workflow Paper file is not in the Paper corpus this session (27 resources, none named dsh-local-router), so the run page and T1 card cannot be created yet — recorded here rather than skipped silently.",
+  "nextAction": "Slice 2: wrap the oMLX adapter as a source behind the same contract, then wire select.js into index.js so exactly one engine is read.",
+  "findings": [],
+  "verification": []
+}
