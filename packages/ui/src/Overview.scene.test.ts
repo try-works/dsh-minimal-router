@@ -263,3 +263,23 @@ test("scene: the sessions card renders one kit checkbox per session", async () =
     assert.equal(s.all(Locator.text(firstMeta)).length, 1, "meta: liveness, time, id tail when the label is a title")
   })))
 })
+
+// Owner review (2026-12-05): the session list and the recent-calls list are two
+// tables; each gets its own raised panel and heading so they never merge.
+test("scene: sessions and recent calls are two separate labelled panels", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(Overview, {
+      ...props(),
+      overview: {
+        ...props().overview,
+        recent: [
+          { at: "2026-12-05T12:30:00.000Z", requestId: "session-59d9c70d:843", decision: "remote", gate: "fallback", model: "deepseek-flash" }
+        ]
+      }
+    })
+    assert.equal(s.all(Locator.attr("data-table", "sessions")).length, 1)
+    assert.equal(s.all(Locator.attr("data-table", "recent")).length, 1)
+    assert.equal(s.all(Locator.text("Recent calls")).length, 1, "the second table is labelled")
+    assert.equal(s.all(Locator.text("Sessions · routing")).length, 1, "the first table keeps its heading")
+  })))
+})

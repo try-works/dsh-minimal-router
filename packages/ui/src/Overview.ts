@@ -64,7 +64,7 @@ export const OverviewCss = [
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
   /* F-37-51: the session list reads like the recent-calls list - one row per
      session, the kit checkbox first, the id reduced to its tail. */
-  ".router-sessions { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); width: 100%; }",
+  ".router-sessions { display: flex; flex-direction: column; gap: 0; width: 100%; }",
   ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-2); }",
   ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
   ".router-sessions-count { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
@@ -818,23 +818,31 @@ export const Overview = OverviewDef.make({
               ]),
           Separator(h).class("router-rule"),
           meter,
-          sessionsCard,
-          Separator(h).class("router-rule"),
-          ...(recent.length === 0
-            ? [
-                h.div.class("router-recent-empty").children("No calls yet")
-              ]
-            : recent.map((row) =>
-                h.div.class("router-recent-row").children(
-                  h.span.class("router-recent-time").children(
-                    row.at.length >= 16 ? row.at.slice(11, 16) : row.at
-                  ),
-                  h.span.class("router-recent-id").children(row.requestId),
-                  h.span.class("router-recent-meta").children(
-                    row.decision + " · " + row.model + (row.gate === null ? "" : " · " + row.gate)
+          // Owner review (2026-12-05): the session list and the recent-calls list
+          // are two tables. Each is its own raised panel with its own heading, so
+          // they can never read as one continuous list.
+          h.div.class("router-card router-panel").attr("data-surface", "raised").attr("data-table", "sessions").children(sessionsCard),
+          h.div.class("router-card router-panel").attr("data-surface", "raised").attr("data-table", "recent").children(
+            h.div.class("router-card-head").children(
+              h.span.class("router-caps-label").children("Recent calls"),
+              h.span.class("router-card-meta").children(recent.length === 0 ? "none" : String(recent.length))
+            ),
+            ...(recent.length === 0
+              ? [
+                  h.div.class("router-recent-empty").children("No calls yet")
+                ]
+              : recent.map((row) =>
+                  h.div.class("router-recent-row").children(
+                    h.span.class("router-recent-time").children(
+                      row.at.length >= 16 ? row.at.slice(11, 16) : row.at
+                    ),
+                    h.span.class("router-recent-id").children(row.requestId),
+                    h.span.class("router-recent-meta").children(
+                      row.decision + " · " + row.model + (row.gate === null ? "" : " · " + row.gate)
+                    )
                   )
-                )
-              ))
+                ))
+          )
         )
       }
     })
