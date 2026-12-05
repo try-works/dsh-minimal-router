@@ -354,6 +354,25 @@ test("speed samples: a sample carries tps, source and a timestamp", () => {
   assert.equal(samples.latest("local-missing"), null)
 })
 
+// R-37-02: the engine's historical average (source "measured") is polluted by
+// prefill and short requests; it must not overwrite a fresh direct probe.
+test("speed samples: an engine average never overwrites a fresh probe sample", () => {
+  const clock = speedClock()
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+
+  samples.record({ modelId: "local-a", tps: 127.5, source: "probe", at: clock.now() })
+  const afterMeasured = samples.record({ modelId: "local-a", tps: 13.9, source: "measured", at: clock.now() })
+  assert.equal(afterMeasured.tps, 127.5, "the probe wins over the engine average")
+  assert.equal(afterMeasured.source, "probe")
+  assert.equal(samples.sampleFor("local-a").tps, 127.5)
+
+  // An expired probe no longer blocks the engine average from filling in.
+  clock.advance(TTL_MS + 1000)
+  const afterExpiry = samples.record({ modelId: "local-a", tps: 13.9, source: "measured", at: clock.now() })
+  assert.equal(afterExpiry.tps, 13.9, "once the probe expires the engine average is used")
+  assert.equal(afterExpiry.source, "measured")
+})
+
 test("speed samples: an expired sample is unknown and cannot skip a model", () => {
   const clock = speedClock()
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })

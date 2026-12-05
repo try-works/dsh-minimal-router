@@ -481,6 +481,19 @@ export const createSpeedSamples = (options = {}) => {
     }
     if (!unknown && Number.isFinite(input.tokens)) sample.tokens = Math.max(0, Math.trunc(input.tokens))
     if (Number.isFinite(input.elapsedMs)) sample.elapsedMs = Math.max(0, Math.trunc(input.elapsedMs))
+    // R-37-02: the engine's historical average (source "measured") is polluted by
+    // prefill and short requests, so it must not overwrite a fresh DIRECT probe,
+    // which measures decode-only. The probe stays authoritative until it expires;
+    // the engine average is the fallback when no probe exists.
+    const existing = samples.get(modelId)
+    if (
+      input.source === "measured" &&
+      existing !== undefined &&
+      existing.source === "probe" &&
+      ageOf(existing, asDate(sample.at, now)) < ttlMs
+    ) {
+      return { ...existing }
+    }
     samples.set(modelId, sample)
     return { ...sample }
   }
