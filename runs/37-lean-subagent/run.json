@@ -708,6 +708,20 @@
           "Real code bug found: host.js defines and exports router_routing but index.js never registers it - a dead tool definition.",
           "Also: settingsSave keeps ledgerDir/pollSeconds/advisory in memory only, so those three reset on restart while the model implies persistence; the Run-37 comment says the preset is chosen on agent/created when the code also re-attempts on agent/status."
         ]
+      },
+      {
+        "id": "V-37-17",
+        "at": "2026-12-05",
+        "agent": "lead",
+        "verdict": "PASS",
+        "scope": "consolidated wiremap repair after three audits",
+        "evidence": [
+          "model.txt rebuilt from the auditors' evidence: 10 services/stores (added dsh-llm, dsh-settings, web-server, connection, and the stores connection-credentials, session-routing, request-observations, tool-results), 9 rules (one per store plus omlx/dsh-llm/dsh-settings), and the removed fiction of dsh-runtime and remote-provider as direct-transport nodes.",
+          "evidence.txt re-pointed to the code that IS the edge: client->host cites a real fetch('/api/router/overview'); settings-doc cites settings-pages.json (not connection.json); remote discovery cites llm.listProviders; omlx cites the admin URL (so telemetry.js is acknowledged as a second engine transport); each new store cites its path.join line; dsh-llm cites registerAdapter, dsh-settings cites service.update('subagent', { maxDepth }, revision), web-server cites the webServer inject, connection cites requestRejection.",
+          "wiremap check CLEAN after fmt; scripts/wiremap.test.mjs 2/2.",
+          "docs/WIREMAP.md no longer claims the Paper mirror is enforced (it is planned in R-38-04 and the divergence is a review matter), and wiremap/conventions.md now exists documenting the judgement calls (client events, DevTools socket, ctx.agents reads, unshipped host/*.ts, declared-vs-consumed windows).",
+          "Code fix: router_routing was defined and exported but never registered - it is no longer returned, so a dead definition cannot look like a shipped tool. 435/435 plugin, 977/982 suite (5 pre-existing external), tsc 0+0, bundle rebuilt."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -918,7 +932,7 @@
       "text": "The call remote-provider edge's evidence cites `const connectionFile = path.join(dataDir, \"connection.json\")` (index.js:323) - a credentials path, not a call. The host makes no direct provider HTTP call; remote models are discovered via llm.listProviders()/listModels() (index.js:1051-1059, polled at :1083).",
       "fix": "Re-point the evidence to `const providers = await llm.listProviders()` and describe the node as discovery through the DSH llm service.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-15",
@@ -926,7 +940,7 @@
       "text": "The write settings-doc edge's evidence cites connection.json, but the settings document is settings-pages.json (index.js:160) written at :204. The gate's string match would stay green even if the real write moved.",
       "fix": "Cite `fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))` and give connection.json its own store node.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-16",
@@ -934,7 +948,7 @@
       "text": "model.txt claims 'the engine adapter is the only transport to omlx' - false: telemetry.js fetches admin/api/* and runs probes. The call omlx evidence also omits telemetry.js.",
       "fix": "Correct the comment (LLM-request transport vs admin/probe reads) and add a second call omlx evidence line for telemetry.js.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-17",
@@ -942,7 +956,7 @@
       "text": "Four durable host stores have no node and no rule: connection.json (index.js:323), session-routing.json (:407/:412), tool-results.jsonl (:1918/:1925) and the spill dir (:1865/:1873).",
       "fix": "Add store nodes + host-only write rules for each.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-18",
@@ -974,7 +988,7 @@
       "text": "call dsh-runtime (client->runtime) is evidenced by 'export const mountRouter = (' in client/mount.ts, a file that contains zero references to runtime - the snippet proves the mount exists, not the edge. The real path is the client's fetch('/api/router/settings') and the host's runtime.get().",
       "fix": "Cite client/index.ts:54 fetch('/api/router/settings', ...) or the host's runtime.get().",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-22",
@@ -982,7 +996,7 @@
       "text": "call dsh-runtime (host->runtime) is evidenced by ctx.on('tools/post-execute'), which is the Run-35 tool-result pruning hook and never touches runtime. The real evidence is `const runtime = createRouterRuntime(policySeed ?? initialPolicy())` (index.js:117).",
       "fix": "Replace the snippet with the createRouterRuntime line.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-23",
@@ -990,7 +1004,7 @@
       "text": "Same as F-37-14 (found independently by two auditors): call remote-provider is evidenced by the engine connectionFile, not the discovery call.",
       "fix": "Cite `const providers = await llm.listProviders()` (index.js:1051).",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-24",
@@ -998,7 +1012,7 @@
       "text": "Same as F-37-15 (found independently): write settings-doc is evidenced by connection.json, not the settings-pages.json write.",
       "fix": "Cite the settingsPagesFile write (index.js:204).",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-25",
@@ -1006,7 +1020,7 @@
       "text": "index.js:944-945 says the re-probe runs 'every ten minutes' while the code uses BELOW_FLOOR_REPROBE_MS = 2 minutes (DEC-37-09). The model is right; the code comment drifted.",
       "fix": "Update the comment to two minutes.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-26",
@@ -1014,7 +1028,7 @@
       "text": "docs/WIREMAP.md references wiremap/conventions.md and wiremap/paper-map.json; neither file exists (wiremap/ holds only model.txt and evidence.txt).",
       "fix": "Create them or strike the references.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-27",
@@ -1030,7 +1044,7 @@
       "text": "docs/WIREMAP.md lists wiremap/conventions.md, which does not exist (same as F-37-26 from the drift audit).",
       "fix": "Create it with the judgement calls, or strike the row.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-29",
@@ -1086,7 +1100,7 @@
       "text": "Five persisted stores are undeclared (settings-pages.json, connection.json, session-routing.json, request-observations.jsonl, tool-results.jsonl + spill dir); only ledger and settings-doc are in the model.",
       "fix": "Add store nodes with host-only write edges and evidence at each path.join/write site.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-36",
@@ -1094,7 +1108,7 @@
       "text": "The host WRITES DSH core settings (subagent.maxDepth via ctx.get('settings').update with a revision guard and SETTINGS_CONFLICT) - a third writable routing surface that neither declared store nor rule covers.",
       "fix": "Declare a dsh-settings service node with an update-subagent-maxDepth edge and evidence at the update call.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-37",
@@ -1102,7 +1116,7 @@
       "text": "dsh-llm is undeclared although it is the most load-bearing boundary: registerAdapter makes engine-l1/l2/l3/advisor resolve, listProviders/listModels enumerate remote models, and stream drives the inline summariser.",
       "fix": "Declare dsh-llm with three edges (registerAdapter, listProviders/listModels, stream) and their evidence.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-38",
@@ -1110,7 +1124,7 @@
       "text": "The remote-provider node has no code path in this plugin - remote models are enumerated through dsh-llm, never called over HTTP - and its 'on http' evidence cites connection.json.",
       "fix": "Re-evidence it as enumeration via dsh-llm, or drop the node and fold remote models into the dsh-llm edge.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-39",
@@ -1118,7 +1132,7 @@
       "text": "host.js defines and exports router_routing but index.js never registers it - a dead tool definition shipped in the return object.",
       "fix": "Register it or remove it from the return.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-40",
@@ -1126,7 +1140,7 @@
       "text": "The tools surface (4 registered tools + the list_tools allowlist carve-out that keeps discovery callable) and the tools/post-execute hook that feeds the ledger are undeclared.",
       "fix": "Declare a tools node/edge group with the register calls and the allowlist carve-out.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-41",
@@ -1134,7 +1148,7 @@
       "text": "The webServer transport and its ~11 /api/router/* routes are undeclared; two routes (policy, engine-provider) have no client consumer, and the client's POST /api/router/engine save is not modelled.",
       "fix": "Declare webServer as a transport with one edge per route group, marking verification-only routes.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-42",
@@ -1142,7 +1156,7 @@
       "text": "Route auth depends on an undeclared conditional Connection service (ctx.connection.requestRejection); when absent the /api/router/* routes are unauthenticated, a limitation documented in code but not in the model.",
       "fix": "Declare the conditional connection read edge and carry the ROUTE_AUTH_LIMITATION note.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-43",
@@ -1158,7 +1172,7 @@
       "text": "The Run-37 comment block is stale on the preset trigger (says agent/created; the code also re-attempts on agent/status->running) and the omlx evidence cites only /v1/models although the adapter also reads the admin surface.",
       "fix": "Update the comment and extend the evidence snippet.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     },
     {
       "id": "F-37-45",
@@ -1166,7 +1180,7 @@
       "text": "The dsh-runtime node and the client->host / client->runtime edges share one mountRouter snippet that calls neither; the node's own evidence is the host's inject line.",
       "fix": "Re-evidence the client edge with a real fetch line and redefine or drop dsh-runtime.",
       "at": "2026-12-05",
-      "status": "open-audit-finding"
+      "status": "fixed-in-wiremap-repair"
     }
   ],
   "analyses": [

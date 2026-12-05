@@ -548,5 +548,7 @@ export function createToolDefinitions(runtime, options = {}) {
     }
   }
 
-  return { router_policy, router_ledger, router_route, router_routing, list_tools }
+  // F-37-39: router_routing is defined below but never registered by the host, so it
+  // is not returned - a dead definition must not look like a shipped tool.
+  return { router_policy, router_ledger, router_route, list_tools }
 }

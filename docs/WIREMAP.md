@@ -4,6 +4,10 @@ The architecture model lives here, written from the code and checked by CI, so i
 silently. Paper p-3-0 stays the **canonical blueprint** (Owner-owned); this model is the
 machine-checkable mirror of its A rows.
 
+**The mirror is not yet enforced.** The mapping file that would compare model nodes with Paper
+row ids (`wiremap/paper-map.json` + its check) is planned in R-38-04 and does not exist, so today
+the two can diverge quietly; `wiremap check` validates the model against the code only.
+
 | File | What it is |
 |---|---|
 | `wiremap/model.txt` | services, stores and the edges between them, plus architecture rules |

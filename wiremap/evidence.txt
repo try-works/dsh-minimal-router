@@ -2,39 +2,68 @@ service agent-presets {
   at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
   on node at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
 }
+service connection {
+  at packages/plugin/lib/index.js | return connection.requestRejection({ headers: req.headers })
+  on node at packages/plugin/lib/index.js | return connection.requestRejection({ headers: req.headers })
+}
+service dsh-llm {
+  at packages/plugin/lib/index.js | ctx.llm.registerAdapter(["engine", "omlx", ...ROLE_PROVIDER_IDS], engineAdapter)
+  on node at packages/plugin/lib/index.js | ctx.llm.registerAdapter(["engine", "omlx", ...ROLE_PROVIDER_IDS], engineAdapter)
+}
 service dsh-router-client {
   at packages/plugin/client/index.ts | export const name = "router"
   on typescript at packages/plugin/client/index.ts | export const inject = ["slots"]
-  call dsh-router-host at packages/plugin/client/mount.ts | export const mountRouter = (
-  call dsh-runtime at packages/plugin/client/mount.ts | export const mountRouter = (
+  call dsh-router-host at packages/plugin/client/index.ts | fetch("/api/router/overview", { credentials: "same-origin", cache: "no-store", headers: { accept: "application/json" } })
 }
 service dsh-router-host {
   at packages/plugin/lib/index.js | export const name = "router"
   on node at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
   call agent-presets at packages/plugin/lib/index.js | const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
-  call dsh-runtime at packages/plugin/lib/index.js | ctx.on("tools/post-execute"
-  call omlx at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
-  call remote-provider at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  call connection at packages/plugin/lib/index.js | return connection.requestRejection({ headers: req.headers })
+  call dsh-llm at packages/plugin/lib/index.js | ctx.llm.registerAdapter(["engine", "omlx", ...ROLE_PROVIDER_IDS], engineAdapter)
+  call dsh-settings at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)
+  call omlx at packages/plugin/lib/engine-adapter.js | const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
+  call web-server at packages/plugin/lib/index.js | ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))
+  write connection-credentials at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
   write ledger at packages/plugin/lib/index.js | let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
-  write settings-doc at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  write request-observations at packages/plugin/lib/index.js | const observationsFile = path.join(dataDir, "request-observations.jsonl")
+  write session-routing at packages/plugin/lib/index.js | const sessionRoutingFile = path.join(dataDir, "session-routing.json")
+  write settings-doc at packages/plugin/lib/index.js | const settingsPagesFile = path.join(dataDir, "settings-pages.json")
+  write tool-results at packages/plugin/lib/index.js | const toolResultsFile = path.join(dataDir, "tool-results.jsonl")
 }
-service dsh-runtime {
-  at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
-  on node at packages/plugin/lib/index.js | export const inject = ["tools", "agents", "llm"]
+service dsh-settings {
+  at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)
+  on node at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)
 }
 service omlx {
-  at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
-  on node at packages/plugin/lib/engine-adapter.js | Read both engine surfaces: /v1/models carries model_type + max_model_len,
+  at packages/plugin/lib/engine-adapter.js | const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
+  on node at packages/plugin/lib/engine-adapter.js | const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
 }
-service remote-provider {
+service web-server {
+  at packages/plugin/lib/index.js | ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))
+  on node at packages/plugin/lib/index.js | ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))
+}
+store connection-credentials {
   at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
-  on http at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  on json at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
 }
 store ledger {
   at packages/plugin/lib/index.js | let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
   on jsonl at packages/plugin/lib/index.js | let ledgerFile = path.join(ledgerDir, "ledger.jsonl")
 }
+store request-observations {
+  at packages/plugin/lib/index.js | const observationsFile = path.join(dataDir, "request-observations.jsonl")
+  on jsonl at packages/plugin/lib/index.js | const observationsFile = path.join(dataDir, "request-observations.jsonl")
+}
+store session-routing {
+  at packages/plugin/lib/index.js | const sessionRoutingFile = path.join(dataDir, "session-routing.json")
+  on json at packages/plugin/lib/index.js | const sessionRoutingFile = path.join(dataDir, "session-routing.json")
+}
 store settings-doc {
-  at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
-  on json at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
+  at packages/plugin/lib/index.js | const settingsPagesFile = path.join(dataDir, "settings-pages.json")
+  on json at packages/plugin/lib/index.js | const settingsPagesFile = path.join(dataDir, "settings-pages.json")
+}
+store tool-results {
+  at packages/plugin/lib/index.js | const toolResultsFile = path.join(dataDir, "tool-results.jsonl")
+  on jsonl at packages/plugin/lib/index.js | const toolResultsFile = path.join(dataDir, "tool-results.jsonl")
 }

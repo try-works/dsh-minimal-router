@@ -1,37 +1,58 @@
 service agent-presets on node
+service connection on node
+service dsh-llm on node
 service dsh-router-client on typescript {
   call dsh-router-host
-  call dsh-runtime
 }
 service dsh-router-host on node {
   call agent-presets
-  call dsh-runtime
+  call connection
+  call dsh-llm
+  call dsh-settings
   call omlx
-  call remote-provider
+  call web-server
+  write connection-credentials
   write ledger
+  write request-observations
+  write session-routing
   write settings-doc
+  write tool-results
 }
-service dsh-runtime on node
+service dsh-settings on node
 service omlx on node
-service remote-provider on http
+service web-server on node
+store connection-credentials on json
 store ledger on jsonl
+store request-observations on jsonl
+store session-routing on json
 store settings-doc on json
+store tool-results on jsonl
 
-# Run 37 wiring the host owns (all inside dsh-router-host, so no new edges):
-#  - the engine adapter is the only transport to omlx, and it now (a) probes each
-#    local model on a 2-minute cycle (DEC-37-09) and (b) measures EVERY proxied
-#    request's decode window and records the engine's per-request
-#    generation_tokens_per_second as a fresh speed sample (DEC-37-10). The engine's
-#    lifetime average is never used.
-#  - the adapter is registered for role-scoped provider routes engine-l1/l2/l3/advisor
-#    whose resolveModel returns the role's contextWindow (DEC-37-11); that value is
-#    what DSH records as request/context and what compaction prices its budget from.
-#  - on agent/created the host selects the role's lean preset (lean-worker for
-#    delegation depth 1, lean-assistant for depth >= 2) through agent-presets.
+rule no call to dsh-llm except from dsh-router-host
+rule no call to dsh-settings except from dsh-router-host
+# The router is a cordis plugin: its host watches DSH hooks and injects the
+# services it calls. Remote models are enumerated through dsh-llm and are never
+# called over HTTP by this plugin; the only HTTP egress is to the local engine.
 #
-# Rules: the client never talks to the engine or the provider directly - only the
-# host adapter does (AGENTS: backend boundary).
+# Run 37 wiring the host owns (all inside dsh-router-host):
+#  - the engine adapter is the LLM-request transport to omlx; telemetry.js also
+#    reads the engine admin API and probes speed, so both files talk to omlx.
+#  - the sweep re-probes models that are below their floor every 2 minutes
+#    (BELOW_FLOOR_REPROBE_MS); it is not a fixed probe of every model.
+#  - every proxied request is measured for its decode window and its engine
+#    usage, and the observation is persisted to request-observations.jsonl.
+#  - the adapter is registered for role-scoped routes engine-l1/l2/l3/advisor
+#    whose resolveModel returns the role contextWindow, which DSH records as
+#    request/context and DSH compaction prices from.
+#  - on agent/created and again on agent/status (running) the host selects the
+#    role's lean preset through agent-presets.
+#
+# Rules: the client never talks to the engine or a provider directly - only the
+# host does (AGENTS: backend boundary).
 rule no call to omlx except from dsh-router-host
-rule no call to remote-provider except from dsh-router-host
+rule no write to connection-credentials except from dsh-router-host
 rule no write to ledger except from dsh-router-host
+rule no write to request-observations except from dsh-router-host
+rule no write to session-routing except from dsh-router-host
 rule no write to settings-doc except from dsh-router-host
+rule no write to tool-results except from dsh-router-host
