@@ -1263,3 +1263,27 @@ test("host plugin: the session list resolves the title from the projection cache
   const untitled = body.sessions.find((entry) => entry.id === "session-untitled")
   assert.equal(untitled?.title, null, "a session without a title stays null")
 })
+
+// F-37-52: the live projection registry is the preferred title source - it needs
+// no cache file layout, so a different storage root cannot break it.
+test("host plugin: the session list prefers the live projection title", async () => {
+  const dataDir = testDataDir()
+  const sessionQuery = {
+    listSessions: async () => [
+      { header: { id: "session-live", createdAt: 1796000000000, updatedAt: 1796000000000 }, live: true }
+    ]
+  }
+  const services = new Map([
+    ["sessionQuery", sessionQuery],
+    ["sessions", { get: (id) => (id === "session-live" ? { id } : undefined) }],
+    ["sessionProjections", { stateOf: (session, key) => (key === "title" ? "Live Title From Registry" : undefined) }]
+  ])
+  const { ctx, injected } = toolContext(new Map(), services)
+  apply(ctx, { dataDir, telemetry: async () => snapshot(), telemetrySnapshot: snapshot(), poll: false, now: NOW })
+  const routes = []
+  injected[0].callback(webContext(routes, undefined).webCtx)
+  const route = routes.find((candidate) => candidate.path === "/api/router/session-routing")
+  const body = JSON.parse((await invoke(route, { method: "GET", headers: {} })).body)
+  assert.equal(body.sessions[0]?.title, "Live Title From Registry")
+  assert.equal(fs.existsSync(path.join(dataDir, "title-misses.jsonl")), false, "a live hit records no miss")
+})

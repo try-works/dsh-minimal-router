@@ -1506,8 +1506,25 @@ export function apply(ctx, config = {}) {
         )
       } catch {}
     }
+    // The live path first: DSH's own projection registry already holds the folded
+    // title for an attached session, so it needs no file layout at all.
+    const liveTitleOf = (sessionId) => {
+      try {
+        const sessions = typeof ctx.get === "function" ? ctx.get("sessions") : undefined
+        const projections = typeof ctx.get === "function" ? ctx.get("sessionProjections") : undefined
+        const session = typeof sessions?.get === "function" ? sessions.get(sessionId) : undefined
+        if (session === undefined || session === null || typeof projections?.stateOf !== "function") return null
+        const state = projections.stateOf(session, "title")
+        const text = typeof state === "string" ? state.trim().replace(/\s+/gu, " ") : ""
+        return text.length === 0 ? null : text.length > 72 ? text.slice(0, 72).trimEnd() + "…" : text
+      } catch {
+        return null
+      }
+    }
     const titleOfSession = (sessionId) => {
       if (typeof sessionId !== "string" || sessionId.length === 0) return null
+      const live = liveTitleOf(sessionId)
+      if (live !== null) return live
       const tried = []
       for (const root of storageRoots()) {
         const file = path.join(root, "session_projcache", "sessions", sessionId + ".json")
