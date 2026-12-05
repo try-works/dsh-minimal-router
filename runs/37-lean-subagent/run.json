@@ -827,9 +827,15 @@
       "id": "I-37-01",
       "at": "2026-12-05",
       "title": "Remote role context windows via a router-owned mirror provider",
-      "state": "T5 intent (not a task until it has a run page)",
+      "state": "parked on T5 by the Owner 2026-12-05 - recorded as a future task, not scheduled",
       "scope": "register one mirror provider per remote role (router-l1, router-advisor) with the role's contextWindow per model row, reusing the exported registerDeepSeekProvider + resolveAdapterOptions + resolveDeepSeekApiKey and the real model ids; the route mapper selects router-<role> for remote decisions of that role; tests: resolveModel(router-l1, deepseek-flash).context.contextWindow is the role value, the wire still sends the real model id, auth resolves from the same credential",
-      "risk": "must not re-implement streaming; the mirror delegates to the module's own adapter"
+      "risk": "must not re-implement streaming; the mirror delegates to the module's own adapter",
+      "paper": {
+        "page": "p-5-0",
+        "board": "C9J-0",
+        "card": "1B3E-0",
+        "position": "T5 intent backlog"
+      }
     }
   ]
 }
