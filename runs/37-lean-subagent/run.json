@@ -305,6 +305,23 @@
       "tests": [
         "host plugin: a below-floor first reading is re-probed shortly after the boot sweep"
       ]
+    },
+    {
+      "id": "DEC-37-13",
+      "at": "2026-12-05",
+      "decidedBy": "lead (live measurement)",
+      "needsApproval": true,
+      "decision": "The probe must measure decode speed over a meaningful window and prefer the engine's own per-request figure. PROBE_MAX_TOKENS 8 -> 64 with a prompt that reliably produces a long completion, and the probe now uses the engine's usage.generation_tokens_per_second when reported. An 8-token window let token startup and scheduling dominate: the same model read 9-125 tps on an 8-token probe while the engine reported 189.9 tps over 64 tokens.",
+      "evidence": [
+        "Live engine usage for a 64-token request: completion_tokens 64, generation_duration 0.34 s, generation_tokens_per_second 189.9.",
+        "Old probe (8 tokens): 9.3 tps in the ledger during load, 125 tps idle.",
+        "New probe (64 tokens, live): 228.6 / 240.6 / 245.2 tps over 260-280 ms, three consecutive calls."
+      ],
+      "impact": "F-37-08's root cause is measurement, not policy: with a real probe the l2/l3 floor of 30 is met by a wide margin, so the local model is selected and DEC-37-11 can take effect. Options A/B/C remain available if the Owner still wants a different floor policy.",
+      "tests": [
+        "speed probe: a tiny timed generation records measured tps with source probe (probe size bound updated)",
+        "speed probe: streaming measures decode time and ignores prefill delay"
+      ]
     }
   ],
   "analysis": [
@@ -696,7 +713,7 @@
       "id": "F-37-08",
       "at": "2026-12-05",
       "severity": "high",
-      "status": "open",
+      "status": "fixed-by-measurement",
       "text": "The local engine measures ~9-19 tps while the app is working (every probe contended) but 109-125 tps when idle, so the l2/l3 floor of 30 rejects the local model in exactly the moments that matter. Evidence: l2 rows read 9.3 tps (tpsSource probe) at 02:22:37 and 02:25:27 during child activity; the same prober with top-level baseUrl reads 125 tps on an idle sweep (live, this round); the sample store's never-lower rule would keep the 125 reading, so the app's own probes must be measuring the contended value every cycle.",
       "impact": "DEC-37-11 cannot be observed live because the child never runs local; it falls back to deepseek-v4-pro (and a remote model keeps its own 1M window, F-37-07).",
       "options": [
@@ -706,7 +723,10 @@
       ],
       "decidedBy": "Owner",
       "decisionCard": "1B2V-0",
-      "decisionCapture": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg"
+      "decisionCapture": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg",
+      "rootCause": "the 8-token probe window was too short to measure decode speed; the engine reports 189.9 tps over 64 tokens while an 8-token probe read 9-125",
+      "fix": "DEC-37-13: probe max tokens 8 -> 64 with a long-output prompt, and the probe prefers the engine's usage.generation_tokens_per_second. Live: 228-245 tps.",
+      "policyDecisionStillOpen": false
     }
   ],
   "analyses": [

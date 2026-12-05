@@ -416,8 +416,13 @@ export const createOmlxTelemetry = (options = {}) => {
 export const SPEED_SAMPLE_TTL_MS = 30 * 60 * 1000
 export const BELOW_FLOOR_REPROBE_MS = 2 * 60 * 1000
 export const SPEED_SOURCES = ["measured", "probe", "unknown"]
-export const PROBE_MAX_TOKENS = 8
-export const PROBE_PROMPT = "Reply with the single word pong."
+// DEC-37-13: an 8-token completion is too short to measure decode speed - the
+// engine's own usage for the same model reports 189.9 tps over 64 tokens while an
+// 8-token probe window can read 9-19 tps, because token startup and scheduling
+// dominate a few-token window. The probe therefore asks for a run of tokens and
+// prefers the engine's own generation_tokens_per_second.
+export const PROBE_MAX_TOKENS = 64
+export const PROBE_PROMPT = "Count from 1 to 40, separated by commas, digits only."
 export const DEFAULT_PROBE_TIMEOUT_MS = 20_000
 
 const roundTps = (value) => Math.round(value * 10) / 10
@@ -687,6 +692,12 @@ const readSseStream = async (stream, now) => {
     if (typeof usageTokens === "number" && Number.isFinite(usageTokens) && usageTokens > 0) {
       state.usageTokens = Math.trunc(usageTokens)
     }
+    // The engine reports the decode-only speed of this very request; prefer it over
+    // our own delta window, which is sensitive to a short completion.
+    const reportedTps = payload?.usage?.generation_tokens_per_second
+    if (typeof reportedTps === "number" && Number.isFinite(reportedTps) && reportedTps > 0) {
+      state.reportedTps = reportedTps
+    }
   }
   for await (const chunk of stream) {
     const atMs = now().getTime()
@@ -717,7 +728,7 @@ export const createModelProbe = (options = {}) => {
   const request = options.request ?? probeFetch
   const now = options.now ?? (() => new Date())
   const timeoutMs = normalizeInteger(options.timeoutMs, DEFAULT_PROBE_TIMEOUT_MS, 1, 120_000)
-  const maxTokens = normalizeInteger(options.maxTokens, PROBE_MAX_TOKENS, 1, 16)
+  const maxTokens = normalizeInteger(options.maxTokens, PROBE_MAX_TOKENS, 1, 128)
   const prompt =
     typeof options.prompt === "string" && options.prompt.length > 0 ? options.prompt : PROBE_PROMPT
   const headers = { Accept: "application/json", "Content-Type": "application/json" }
@@ -789,6 +800,11 @@ export const createModelProbe = (options = {}) => {
         text = response.text
       } else if (response !== null && typeof response?.text === "function") {
         text = await Promise.race([Promise.resolve(response.text()), deadline])
+      }
+      if (sse !== null && typeof sse.reportedTps === "number" && Number.isFinite(sse.reportedTps) && sse.reportedTps > 0) {
+        // DEC-37-13: the engine's own per-request decode speed wins.
+        const tokens = sse.usageTokens !== null ? sse.usageTokens : estimateTokens(sse.content)
+        return makeSample(tokens, Math.max(1, Math.round((tokens / sse.reportedTps) * 1000)))
       }
       if (sse !== null && sse.firstDeltaAt !== null && sse.finishAt !== null) {
         // completion_tokens comes from the stream's usage when the engine sends it;

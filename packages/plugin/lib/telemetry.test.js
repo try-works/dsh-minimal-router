@@ -508,7 +508,9 @@ test("speed probe: a tiny timed generation records measured tps with source prob
   const payload = JSON.parse(call.init.body)
   assert.equal(payload.model, "local-a")
   assert.equal(payload.max_tokens, telemetryProbe.PROBE_MAX_TOKENS)
-  assert.ok(payload.max_tokens > 0 && payload.max_tokens <= 16, "a probe is a tiny generation")
+  // DEC-37-13: a few-token completion is too short to measure decode speed, so the
+  // probe asks for a run of tokens (still a small, bounded generation).
+  assert.ok(payload.max_tokens >= 32 && payload.max_tokens <= 128, "a probe is a small bounded generation")
   assert.equal(payload.stream, true, "a probe streams by default so decode time can be measured")
   assert.equal(payload.stream_options.include_usage, true)
   assert.equal(payload.messages.length, 1)
