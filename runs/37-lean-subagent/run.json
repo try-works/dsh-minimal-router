@@ -185,6 +185,14 @@
       "decidedBy": "Erik",
       "decidedAt": "2026-12-05",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-37-07",
+      "decision": "oMLX's engine speed measure is a long-run AVERAGE that declines over time and recovers slowly, so it is a LAGGING indicator: after a model recovers the engine can still report below floor on older data. Therefore the direct decode-only PROBE is the authoritative current-speed signal and must be refreshed on a cycle; the engine average is secondary evidence, never the sole gate input for a model it has already marked slow.",
+      "rationale": "Erik, 2026-12-05: 'the omlx engine has an averaged speed that can decline over time and doesnt recover quickly ... even if the model has recovered the engines own speed measure can display as below floor since its based on older data.'",
+      "decidedBy": "Erik",
+      "decidedAt": "2026-12-05",
+      "needsApproval": false
     }
   ],
   "analysis": [
@@ -323,7 +331,7 @@
       ]
     }
   ],
-  "nextAction": "Plugin bundle patch structurally validated (incl the delegation isolate fix). Next restart: confirm both presets register in the picker (custom group), then close Run 37 at Review.",
+  "nextAction": "DEC-37-07: probe is authoritative and must refresh on a cycle (not only when below floor). Implement the refresh/expiry policy so a recovered model is not left at a lagging engine average, then re-verify live.",
   "verification": {
     "entries": [
       {
