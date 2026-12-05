@@ -770,8 +770,10 @@ test("host plugin: the speed prober sweeps the local catalogue and records live 
   assert.deepEqual(swept[0], ["local-a", "local-b"], "the boot sweep covers the local engine catalogue only")
   assert.equal(swept[0].includes("deepseek-v4-pro"), false, "a remote model is never probed")
 
-  const live = await until(() => measured, (value) => value.length > 0)
-  assert.deepEqual(live[0], ["local-a", 64.5], "real traffic refreshes the sample store")
+  // DEC-37-10: the boot snapshot's 64.5 is the engine's lifetime average, so it is
+  // NOT seeded as a measurement; only a real per-request observation or a probe may
+  // enter the store. The sweep still covers the local catalogue above.
+  assert.deepEqual(measured, [], "the engine lifetime average is never seeded as a measurement")
 })
 
 // F-37-02 follow-up: when both catalogue sources are empty (the DSH model list
@@ -871,6 +873,33 @@ test("host plugin: the periodic timer calls both reprobeBelowFloor and refreshAg
   assert.equal(aged[0][1], Math.min(SPEED_SAMPLE_TTL_MS / 2, 2 * 60 * 1000), "refresh uses the probe interval as its staleness")
 })
 
+
+// DEC-37-10 (Owner): oMLX's observedTps is a lifetime aggregate (722,359 tokens /
+// 63,347 s = 18.2 tps) and must never be recorded as a measurement.
+test("host plugin: the engine's lifetime average is never recorded as a measured sample", async () => {
+  const recorded = []
+  const prober = {
+    samples: { measured: (model, tps) => recorded.push({ model, tps }) },
+    sampleFor: () => null,
+    sweep: async () => ({ probed: [], skipped: [], results: [] })
+  }
+  const aggregate = { ...snapshot, observedTps: 18.2, observedTpsSource: "measured", preferredModel: "local-a" }
+  const { ctx, tools, agents } = catalogueContext(["local-a"])
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, {
+    routedSessions: ["session-1"],
+    telemetry: async () => aggregate,
+    telemetrySnapshot: aggregate,
+    speedProber: prober,
+    fetchImpl: engineFetch([{ id: "local-a" }])
+  })
+  await settle()
+  await seedMainModel(tools)
+  const routeTool = tools.find((tool) => tool.name === "router_route")
+  await routeTool.execute({ requestId: "no-average-feed" })
+  assert.deepEqual(recorded, [], "the aggregate 18.2 is not a measurement")
+})
 
 // DEC-37-09 (Owner): the probe reading replaces the engine's observed speed in the
 // snapshot, so the gate and every reader decide on the current probe measurement

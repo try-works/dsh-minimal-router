@@ -213,7 +213,110 @@ const engineError = (message, code) => {
  * @param {object} options - getConnection() and optional fetch/now injection.
  * @returns {object} adapter
  */
-export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {} } = {}) => {
+
+/**
+ * DEC-37-10: read an SSE chat-completions stream and assemble the full completion.
+ * Returns the assembled body plus the DECODE window (first delta -> last delta) and
+ * the engine's usage, so a request can be measured without the prefill/queue time
+ * that made the wall-clock number meaningless (live: 5 s wall for a cold model).
+ */
+export const readSseCompletion = async (response, now) => {
+  const body = { choices: [{ index: 0, message: { role: "assistant" }, finish_reason: null }] }
+  let decodeStart = null
+  let decodeEnd = null
+  let content = ""
+  let reasoning = ""
+  let usage = null
+  let deltas = 0
+  const toolCalls = []
+  const decoder = new TextDecoder()
+  let buffer = ""
+  const note = () => {
+    const at = now()
+    if (decodeStart === null) decodeStart = at
+    decodeEnd = at
+  }
+  const handle = (data) => {
+    if (data.length === 0 || data === "[DONE]") return
+    let event
+    try {
+      event = JSON.parse(data)
+    } catch {
+      return
+    }
+    if (event?.usage) usage = event.usage
+    if (typeof event?.model === "string") body.model = event.model
+    if (typeof event?.id === "string") body.id = event.id
+    const choice = Array.isArray(event?.choices) ? event.choices[0] : undefined
+    if (choice === undefined || choice === null) return
+    if (choice.finish_reason) body.choices[0].finish_reason = choice.finish_reason
+    const delta = choice.delta ?? {}
+    const hasText = typeof delta.content === "string" && delta.content.length > 0
+    const hasReasoning = typeof delta.reasoning_content === "string" && delta.reasoning_content.length > 0
+    const hasTools = Array.isArray(delta.tool_calls) && delta.tool_calls.length > 0
+    if (!hasText && !hasReasoning && !hasTools) return
+    note()
+    deltas += 1
+    if (hasReasoning) reasoning += delta.reasoning_content
+    if (hasText) content += delta.content
+    if (hasTools) {
+      for (const call of delta.tool_calls) {
+        const index = Number.isInteger(call?.index) ? call.index : toolCalls.length
+        const slot = toolCalls[index] ?? (toolCalls[index] = { id: "", type: "function", function: { name: "", arguments: "" } })
+        if (typeof call?.id === "string" && call.id.length > 0) slot.id = call.id
+        if (typeof call?.function?.name === "string" && call.function.name.length > 0) slot.function.name += call.function.name
+        if (typeof call?.function?.arguments === "string" && call.function.arguments.length > 0) slot.function.arguments += call.function.arguments
+      }
+    }
+  }
+  const reader = response.body.getReader()
+  for (;;) {
+    const { done, value } = await reader.read()
+    if (done === true) break
+    buffer += decoder.decode(value, { stream: true })
+    let newline = buffer.indexOf("\n")
+    while (newline >= 0) {
+      const line = buffer.slice(0, newline).trimEnd()
+      buffer = buffer.slice(newline + 1)
+      if (line.startsWith("data:")) handle(line.slice(5).trim())
+      newline = buffer.indexOf("\n")
+    }
+  }
+  if (buffer.startsWith("data:")) handle(buffer.slice(5).trim())
+  const message = body.choices[0].message
+  if (reasoning.length > 0) message.reasoning_content = reasoning
+  if (content.length > 0) message.content = content
+  const calls = toolCalls.filter((call) => call !== undefined && call !== null)
+  if (calls.length > 0) message.tool_calls = calls
+  const tokens = Number.isFinite(Number(usage?.completion_tokens)) && Number(usage.completion_tokens) > 0
+    ? Number(usage.completion_tokens)
+    : deltas
+  return { body, decodeStart, decodeEnd, usage, tokens }
+}
+
+export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null } = {}) => {
+  // DEC-37-10 (Owner): the engine's /admin/api/stats only exposes LIFETIME
+  // aggregates (722,359 completion tokens over 63,347 s -> 18.2 tps), which must
+  // never drive routing. Every request this adapter proxies is therefore measured
+  // as a fresh observation: completion tokens over the wall time of the call.
+  // Non-streaming on the wire (stream:false below), so the decode window cannot be
+  // isolated exactly; this is a real per-request observation, not an average.
+  const reportTps = (model, tps) => {
+    if (typeof onRequestSpeed !== "function") return
+    if (!Number.isFinite(tps) || tps <= 0) return
+    try {
+      onRequestSpeed(model, tps)
+    } catch {}
+  }
+  const reportSpeed = (model, decodeStart, decodeEnd, tokens) => {
+    if (typeof onRequestSpeed !== "function") return
+    if (!Number.isFinite(tokens) || tokens <= 0) return
+    const elapsedMs = decodeEnd - decodeStart
+    if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return
+    try {
+      onRequestSpeed(model, tokens / (elapsedMs / 1000))
+    } catch {}
+  }
   const doFetch = typeof fetchImpl === "function" ? fetchImpl : (...args) => globalThis.fetch(...args)
   let cache = { at: Number.NEGATIVE_INFINITY, base: "", models: [] }
   // Last capability reconciliation: which sources answered, what was excluded.
@@ -413,7 +516,8 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
           const payload = {
             model,
             messages: serializeMessages(options),
-            stream: false,
+            stream: true,
+            stream_options: { include_usage: true },
             ...Array.isArray(options?.tools) && options.tools.length > 0 ? { tools: serializeTools(options.tools) } : {},
             ...Number.isFinite(options?.temperature) ? { temperature: options.temperature } : {},
             ...Number.isFinite(options?.maxTokens) ? { max_tokens: options.maxTokens } : {},
@@ -426,16 +530,45 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
             if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
             throw engineError("engine transport failed: " + (error?.message ?? String(error)), "TRANSPORT")
           }
+          if (!response.ok) {
+            let detail = ""
+            try {
+              detail = String(await response.text()).slice(0, 240)
+            } catch {}
+            const code = response.status === 401 || response.status === 403 ? "AUTH" : response.status === 429 ? "RATE_LIMIT" : response.status >= 500 ? "SERVER" : "INVALID_REQUEST"
+            throw engineError("engine chat request failed (" + response.status + "): " + detail, code)
+          }
+          // DEC-37-10 (Owner): the engine exposes only LIFETIME aggregates, so every
+          // proxied request is measured itself: decode window (first delta -> last
+          // delta) over the engine's completion tokens. Streaming is what makes the
+          // window observable; a non-streaming body falls back to no measurement
+          // rather than recording the wall time (which includes model load/prefill).
+          if (typeof response.body?.getReader === "function") {
+            let assembled
+            try {
+              assembled = await readSseCompletion(response, now)
+            } catch (error) {
+              if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
+              throw engineError("engine stream read failed: " + (error?.message ?? String(error)), "TRANSPORT")
+            }
+            // oMLX reports the per-request generation speed in the usage block
+            // (generation_tokens_per_second) - a true fresh observation from a past
+            // request. Prefer it; fall back to our own decode-window measurement.
+            const reported = Number(assembled.usage?.generation_tokens_per_second)
+            if (Number.isFinite(reported) && reported > 0) {
+              reportTps(model, reported)
+            } else if (assembled.decodeStart !== null && assembled.decodeEnd !== null) {
+              reportSpeed(model, assembled.decodeStart, assembled.decodeEnd, assembled.tokens)
+            }
+            for (const chunk of toChunks(assembled.body)) yield chunk
+            return
+          }
           let text
           try {
             text = await response.text()
           } catch (error) {
             if (options?.signal?.aborted === true) throw engineError("engine request aborted", "ABORTED")
             throw engineError("engine body read failed: " + (error?.message ?? String(error)), "TRANSPORT")
-          }
-          if (!response.ok) {
-            const code = response.status === 401 || response.status === 403 ? "AUTH" : response.status === 429 ? "RATE_LIMIT" : response.status >= 500 ? "SERVER" : "INVALID_REQUEST"
-            throw engineError("engine chat request failed (" + response.status + "): " + text.slice(0, 240), code)
           }
           let body
           try {

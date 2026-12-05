@@ -133,7 +133,8 @@ test("engine adapter: prepareCall streams the engine completion as harness chunk
   assert.deepEqual(chunks.map((chunk) => chunk.type), ["block-start", "text-delta", "block-end", "usage", "finish"])
   const body = JSON.parse(calls[0].init.body)
   assert.equal(body.model, "Inkling-2-Mini-oQ4e-mtp")
-  assert.equal(body.stream, false)
+  assert.equal(body.stream, true, "DEC-37-10: the wire streams so the decode window is observable")
+  assert.deepEqual(body.stream_options, { include_usage: true }, "the engine reports usage in the final chunk")
   assert.equal(calls[0].url, "http://127.0.0.1:8000/v1/chat/completions")
 })
 
@@ -374,4 +375,65 @@ test("engine adapter: prepareCall sends image parts to the engine", async () => 
   }
   assert.equal(sent.messages[0].content[1].type, "image_url")
   assert.equal(sent.messages[0].content[1].image_url.url, "data:image/png;base64,AAAA")
+})
+
+// DEC-37-10 (Owner): the engine's /admin/api/stats exposes only LIFETIME averages,
+// which must never drive routing. Each proxied request is measured instead.
+test("engine adapter: a proxied request records a fresh per-request speed observation", async () => {
+  let clock = 5_000
+  const seen = []
+  const sse = (events) => {
+    const chunks = events.map((event) => "data: " + JSON.stringify(event) + "\n\n")
+    let index = 0
+    const encoded = chunks.map((chunk) => new TextEncoder().encode(chunk))
+    return {
+      ok: true,
+      status: 200,
+      body: {
+        getReader: () => ({
+          read: async () => {
+            if (index >= encoded.length) return { done: true, value: undefined }
+            const value = encoded[index]
+            index += 1
+            clock += 600 // 600 ms between the first and the last delta
+            return { done: false, value }
+          }
+        })
+      }
+    }
+  }
+  const events = [
+    { id: "x", model: "local-a", choices: [{ index: 0, delta: { role: "assistant", content: "po" } }] },
+    { choices: [{ index: 0, delta: { content: "ng" }, finish_reason: "stop" }], usage: { prompt_tokens: 3, completion_tokens: 60, total_tokens: 63 } }
+  ]
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => (url.endsWith("/chat/completions") ? sse(events) : jsonResponse({ data: [{ id: "local-a" }] })),
+    now: () => clock,
+    onRequestSpeed: (model, tps) => seen.push({ model, tps })
+  })
+  const prepared = adapter.prepareCall("engine", "local-a")
+  const chunks = []
+  for await (const chunk of prepared.stream({ messages: [{ role: "user", content: "hi" }] })) chunks.push(chunk)
+  assert.equal(seen.length, 1, "one request, one observation")
+  assert.equal(seen[0].model, "local-a")
+  // 60 completion tokens over the 600 ms decode window (NOT the whole wall time)
+  assert.equal(Math.round(seen[0].tps), 100)
+  const text = chunks.filter((chunk) => chunk.type === "text-delta").map((chunk) => chunk.text).join("")
+  assert.equal(text, "pong", "the streamed deltas are assembled back into the reply")
+})
+
+test("engine adapter: a request without usage tokens records no observation", async () => {
+  const seen = []
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => url.endsWith("/chat/completions")
+      ? jsonResponse({ id: "x", choices: [{ index: 0, message: { role: "assistant", content: "pong" }, finish_reason: "stop" }] })
+      : jsonResponse({ data: [{ id: "local-a" }] }),
+    now: () => 5_000,
+    onRequestSpeed: (model, tps) => seen.push({ model, tps })
+  })
+  const prepared = adapter.prepareCall("engine", "local-a")
+  for await (const _chunk of prepared.stream({ messages: [{ role: "user", content: "hi" }] })) { /* drain */ }
+  assert.equal(seen.length, 0, "no usage, no invented speed")
 })

@@ -512,21 +512,10 @@ export function apply(ctx, config = {}) {
     try {
       void speedProber().sweep(ids)
     } catch {}
-    // The boot read already carries live throughput for the preferred model;
-    // record it once so a model is not "unknown" until the first poll tick.
-    try {
-      const snapshot = application.cache?.snapshot?.()
-      if (
-        snapshot !== null &&
-        typeof snapshot === "object" &&
-        typeof snapshot.preferredModel === "string" &&
-        ids.includes(snapshot.preferredModel) &&
-        typeof snapshot.observedTps === "number" &&
-        Number.isFinite(snapshot.observedTps)
-      ) {
-        speedProber().samples.measured(snapshot.preferredModel, snapshot.observedTps)
-      }
-    } catch {}
+    // DEC-37-10 (Owner): the boot snapshot's observedTps is the engine's LIFETIME
+    // average, not a measurement, so it is no longer seeded into the sample store.
+    // Fresh observations come from the adapter's per-request measurement and from
+    // the probe sweep above; a model stays "unknown" until one of those lands.
   }
   // The per-model floor for the re-probe sweep: a model is below its floor when
   // any configured role chain that uses it has a higher floor than its reading.
@@ -679,20 +668,10 @@ export function apply(ctx, config = {}) {
     const residents = Array.isArray(snapshot.residents)
       ? snapshot.residents.filter((id) => catalogModels.has(id))
       : snapshot.residents
-    // R-36-07: real traffic refreshes the preferred local model's sample. This
-    // is the only writer that is not a background sweep; it never probes.
-    const localIds = localCatalogueIds()
-    if (
-      localIds.length > 0 &&
-      typeof snapshot.preferredModel === "string" &&
-      localIds.includes(snapshot.preferredModel) &&
-      typeof snapshot.observedTps === "number" &&
-      Number.isFinite(snapshot.observedTps)
-    ) {
-      try {
-        speedProber().samples.measured(snapshot.preferredModel, snapshot.observedTps)
-      } catch {}
-    }
+    // DEC-37-10 (Owner): the engine's observedTps is a LIFETIME aggregate and must
+    // never enter the sample store as a measurement. Fresh observations come from
+    // the adapter's per-request measurement (onRequestSpeed) and from the probe.
+    // The previous feed of snapshot.observedTps is deliberately gone.
     // DEC-37-09 (Owner): the probe reading is the router's speed evidence; the
     // engine's own average lags and can stay wrong for minutes. When a fresh probe
     // sample exists for the preferred local model, it REPLACES the engine's
@@ -722,6 +701,12 @@ export function apply(ctx, config = {}) {
     return { ...snapshot, residents }
   }
   const engineAdapter = createEngineAdapter({
+    // DEC-37-10: every proxied request is a fresh speed observation.
+    onRequestSpeed: (modelId, tps) => {
+      try {
+        speedProber().samples.measured(modelId, tps)
+      } catch {}
+    },
     getConnection: () => connection,
     // Injectable transport so a test can serve the engine surfaces without a
     // live engine; production leaves it undefined and uses global fetch.

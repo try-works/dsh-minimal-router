@@ -241,7 +241,20 @@
         "/admin/api/activity returns only live per-model state (activities/generating/prefilling arrays, empty when idle) - the engine has no request history to read.",
         "The current code feeds that lifetime average into the sample store as a 'measured' observation (index.js filteredTelemetry -> samples.measured(snapshot.preferredModel, snapshot.observedTps)), so the engine's lagging number masquerades as a live measurement."
       ],
-      "status": "implementing by r37-fresh-speed"
+      "status": "implemented",
+      "implementation": [
+        "engine-adapter.js now streams the wire request (stream:true + stream_options.include_usage) and assembles the completion via readSseCompletion(), which returns the decode window (first delta -> last delta) and the usage block.",
+        "Every proxied request is recorded as a fresh observation: the engine's own per-request usage.generation_tokens_per_second is preferred (oMLX reports it), else completion tokens over the measured decode window. A non-streaming body records nothing rather than the wall time.",
+        "index.js passes onRequestSpeed -> samples.measured(model, tps); BOTH lifetime-average feeds were removed (filteredTelemetry and sweepLocalCatalogue)."
+      ],
+      "liveEvidence": "createEngineAdapter({getConnection:11238, onRequestSpeed}) + prepareCall('engine','Qwen4-35B-A3B-oQ4e-mtp') over a real request recorded 70.1 tps (engine generation_tokens_per_second) and 111.1 tps on an earlier run via the decode window - never the 18.2 lifetime average.",
+      "tests": [
+        "engine adapter: a proxied request records a fresh per-request speed observation",
+        "engine adapter: a request without usage tokens records no observation",
+        "engine adapter: prepareCall streams the engine completion as harness chunks (wire is streaming)",
+        "host plugin: the engine's lifetime average is never recorded as a measured sample",
+        "host plugin: the speed prober sweeps the local catalogue and records live traffic (aggregate no longer seeded)"
+      ]
     },
     {
       "id": "DEC-37-11",
