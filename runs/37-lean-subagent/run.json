@@ -667,6 +667,19 @@
           "Findings F-37-14..F-37-20 recorded below; wiremap check itself exits 0 (the gaps are evidence accuracy and completeness, not rule breakage).",
           "Also proposed four rules the code enforces but the model omits: adapter registration only from the host (index.js:741), the /api/router/* web server only from the host, remote models only from runtime discovery, and all durable state under the host data dir."
         ]
+      },
+      {
+        "id": "V-37-14",
+        "at": "2026-12-05",
+        "agent": "wm-audit-drift",
+        "verdict": "PASS (gate) / 6 findings",
+        "scope": "wiremap citation-drift audit",
+        "evidence": [
+          "wiremap check -> no output, exit 0. scripts/wiremap.test.mjs -> 2/2 pass (the binary is installed at ~/.local/bin/wiremap, so the first test actually ran rather than skipping).",
+          "All 9 distinct cited snippets exist verbatim in their cited files (24 evidence lines), no near-misses, all cited files exist, and the node sets in model.txt and evidence.txt are identical (6 services + 2 stores, every edge evidenced).",
+          "BUT the gate checks string presence, not meaning: 3 of the 8 edges are cited to code that does something different (client->runtime cites mountRouter which never mentions runtime; host->runtime cites the pruning hook tools/post-execute; remote-provider cites the engine connectionFile), and a 4th reuses that same connectionFile snippet.",
+          "Findings F-37-21..F-37-26 recorded; the auditor also flagged that docs/WIREMAP.md cites wiremap/conventions.md and wiremap/paper-map.json, neither of which exists."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -908,6 +921,54 @@
       "severity": "low",
       "text": "packages/plugin/host/*.ts is a parallel Effect-typed port that is NOT shipped (package.json exports omit it) yet contains its own omlx fetch (host/telemetry.ts:353) and no evidence covers it.",
       "fix": "Mark it as unshipped reference source in the model comment, or evidence it when it ships.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-21",
+      "severity": "high",
+      "text": "call dsh-runtime (client->runtime) is evidenced by 'export const mountRouter = (' in client/mount.ts, a file that contains zero references to runtime - the snippet proves the mount exists, not the edge. The real path is the client's fetch('/api/router/settings') and the host's runtime.get().",
+      "fix": "Cite client/index.ts:54 fetch('/api/router/settings', ...) or the host's runtime.get().",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-22",
+      "severity": "high",
+      "text": "call dsh-runtime (host->runtime) is evidenced by ctx.on('tools/post-execute'), which is the Run-35 tool-result pruning hook and never touches runtime. The real evidence is `const runtime = createRouterRuntime(policySeed ?? initialPolicy())` (index.js:117).",
+      "fix": "Replace the snippet with the createRouterRuntime line.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-23",
+      "severity": "high",
+      "text": "Same as F-37-14 (found independently by two auditors): call remote-provider is evidenced by the engine connectionFile, not the discovery call.",
+      "fix": "Cite `const providers = await llm.listProviders()` (index.js:1051).",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-24",
+      "severity": "medium",
+      "text": "Same as F-37-15 (found independently): write settings-doc is evidenced by connection.json, not the settings-pages.json write.",
+      "fix": "Cite the settingsPagesFile write (index.js:204).",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-25",
+      "severity": "low",
+      "text": "index.js:944-945 says the re-probe runs 'every ten minutes' while the code uses BELOW_FLOOR_REPROBE_MS = 2 minutes (DEC-37-09). The model is right; the code comment drifted.",
+      "fix": "Update the comment to two minutes.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-26",
+      "severity": "low",
+      "text": "docs/WIREMAP.md references wiremap/conventions.md and wiremap/paper-map.json; neither file exists (wiremap/ holds only model.txt and evidence.txt).",
+      "fix": "Create them or strike the references.",
       "at": "2026-12-05",
       "status": "open-audit-finding"
     }
