@@ -29,6 +29,21 @@
 <p class="sub">Measured from the live session projection (<code>session_projcache</code>) and the router's prune log (<code>tool-results.jsonl</code>) after real spawns. Sessions identified by id prefix.</p>
 
 <section>
+  <h2>0 · Summary — the measured gains</h2>
+  <table>
+    <tr><th>Measure</th><th>Without the router</th><th>With the router</th><th>Source</th></tr>
+    <tr><td>Child's system prompt</td><td class="num">32,716 tokens</td><td class="num good">5,904</td><td><code>contextBreakdown.systemTokens</code></td></tr>
+    <tr><td>Child's context window</td><td class="num">1,048,576</td><td class="num good">131,000</td><td><code>contextPressure.contextWindow</code></td></tr>
+    <tr><td>Large tool result reaching the child</td><td class="num">38,893 chars</td><td class="num good">326 chars</td><td><code>tool-results.jsonl</code></td></tr>
+    <tr><td>Speed used for routing</td><td class="num">18.2 tps (engine lifetime average)</td><td class="num good">189.9 tps (per-request) · 228–245 tps (probe)</td><td>oMLX <code>usage</code> vs <code>admin/api/stats</code></td></tr>
+    <tr><td>Local routing under load</td><td class="num">9.3 tps, then remote fallback</td><td class="num good">142.2 / 180.6 tps, floor 30 met</td><td>ledger</td></tr>
+    <tr><td>Four workers at once</td><td class="muted">—</td><td>3 local at 173.9 tps, the 4th at 7.1 tps effective falls back</td><td>ledger</td></tr>
+    <tr><td>Child tool schemas</td><td class="muted">—</td><td class="num good">819 tokens, ~85 tools still callable</td><td><code>contextBreakdown.toolsTokens</code></td></tr>
+  </table>
+  <p class="muted" style="margin:14px 0 0">Each row is measured on a live install and re-checkable from the source named on the right; the sections below show the raw evidence behind them.</p>
+</section>
+
+<section>
   <h2>1 · Role context window — before vs after DEC-37-11</h2>
   <table>
     <tr><th>Session</th><th>Preset</th><th class="num">contextWindow</th><th class="num">surface tokens</th><th>Outcome</th></tr>
