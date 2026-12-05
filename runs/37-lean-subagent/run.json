@@ -821,6 +821,16 @@
       "status": "fixed-by-DEC-37-14",
       "text": "The concurrency ceiling divided the engine's pool throughput by the session count even when a fresh per-request observation existed, so under load the router computed 20.3/4 = 5.1 tps and fell back to remote while the engine actually served four sessions at 46.5 tok/s each (Owner screenshot: 4 generating requests, 6.2k/2.7k/1.3k/341 tokens).",
       "fix": "DEC-37-14: a fresh sample is exempt from the divisor; only the engine aggregate is divided."
+    },
+    {
+      "id": "F-37-12",
+      "at": "2026-12-05",
+      "severity": "medium",
+      "status": "open",
+      "text": "The Activity page cannot show local per-request detail: Prefill reads 'not captured' because contextTokens is 0, and oMLX join reads 'join missing' because omlxRequestId is null. Only Decode (latencyMs, e.g. 659 ms) is recorded. The engine does report everything needed in its streaming usage block (prompt_tokens, time_to_first_token, prompt_eval_duration, generation_duration, generation_tokens_per_second) and each completion carries an id (chatcmpl-...), but the adapter never forwards them to the ledger row.",
+      "impact": "The UI claims to explain every decision but leaves the local-only evidence empty - exactly the numbers that justify local routing.",
+      "plan": "engine-adapter: report { engineRequestId, promptTokens, completionTokens, firstTokenMs, promptEvalMs, generationMs, generationTps, promptTps } from readSseCompletion via an onRequestObserved callback; index.js: wire it to attach the observation to the ledger row of the session that issued the request (correlate via the router's current request key set in the claimed/pre-step path), falling back to model+time matching; evidence.js: expose contextTokens and omlxRequestId from the observation.",
+      "evidence": "Owner screenshot 2026-12-05: Activity row c70529ed-8b97-43df-b149-f138c9faafb4:1 shows Queue floor local, Prefill not captured, Decode 659 ms, oMLX join missing."
     }
   ],
   "analyses": [
