@@ -17,7 +17,9 @@
     "t1Column": "Ready",
     "t1Card": "1B27-0",
     "r9Card": "1B2D-0",
-    "r9Capture": "docs/assets/runs/37-lean-subagent/decisions/DEC-37-08-context-window.jpg"
+    "r9Capture": "docs/assets/runs/37-lean-subagent/decisions/DEC-37-08-context-window.jpg",
+    "r9CardF3708": "1B2V-0",
+    "r9CaptureF3708": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg"
   },
   "stages": {
     "S1": {
@@ -702,7 +704,9 @@
         "route l2/l3 to local first and only fall back on transport failure (floor as a warning, not a gate)",
         "keep the floor but make the probe wait for an idle engine before sampling"
       ],
-      "decidedBy": "Owner"
+      "decidedBy": "Owner",
+      "decisionCard": "1B2V-0",
+      "decisionCapture": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg"
     }
   ],
   "analyses": [
