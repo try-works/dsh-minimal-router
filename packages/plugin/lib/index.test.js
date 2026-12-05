@@ -105,6 +105,9 @@ test("host plugin: registers four tools and the seven host hooks", () => {
     hooks.map((hook) => hook.event),
     [
       "agent/status",
+      // F-37-06: a second agent/status listener re-attempts the child preset once
+      // the session header carries delegationDepth.
+      "agent/status",
       "session/event",
       "session/disposed",
       "agent/inbox/claimed",
@@ -959,6 +962,43 @@ test("host plugin: a below-floor first reading is re-probed shortly after the bo
   })
   const corrected = await until(() => belowFloor, (value) => value.length > 0)
   assert.deepEqual(corrected[0], ["local-a"], "the contended model is re-probed immediately, not in two minutes")
+})
+// F-37-06 (live): agent/created fires before the child's session header carries
+// delegationDepth, so the depth-1 worker stayed on 'ptc'. The preset must be
+// re-attempted from agent/status, where the depth is readable.
+test("host plugin: the child preset is applied from agent/status when the depth is known", async () => {
+  const { ctx, hooks } = createContext()
+  const selected = []
+  ctx.get = (name) => (name === "agentPresets"
+    ? {
+        resolve: async () => ({ id: "lean-worker" }),
+        select: async (agent, preset) => {
+          selected.push({ depth: agent.session.header.delegationDepth, preset })
+        }
+      }
+    : undefined)
+  applyPlugin(ctx)
+
+  const created = hooks.find((hook) => hook.event === "agent/created")
+  const statuses = hooks.filter((hook) => hook.event === "agent/status")
+  assert.equal(statuses.length, 2, "the router listens on agent/status twice")
+
+  // created: the header has no depth yet, so nothing is selected
+  const agent = { id: "child-1", session: { id: "child-1", header: { origin: "subagent" } }, model: { current: () => null, select: () => {} } }
+  created.handler({ agent })
+  await settle()
+  assert.deepEqual(selected, [], "no depth at creation: no preset guessed")
+
+  // status: the depth is populated, so the worker gets its preset
+  agent.session.header.delegationDepth = 1
+  statuses[1].handler({ agent, status: "running" })
+  await settle()
+  assert.deepEqual(selected, [{ depth: 1, preset: "lean-worker" }], "the depth-1 worker gets lean-worker")
+
+  // and it is not applied twice
+  statuses[1].handler({ agent, status: "running" })
+  await settle()
+  assert.equal(selected.length, 1, "selected once per agent")
 })
 
 // R-36-10 (DEC-36-19): the engine's scheduler setting is the concurrency

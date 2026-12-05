@@ -1618,6 +1618,17 @@ export function apply(ctx, config = {}) {
   ctx.tools.register(definitions.router_route)
   ctx.tools.register(definitions.list_tools)
   ctx.on("agent/status", application.handleStatus)
+  // F-37-06: the depth is only readable once the session header exists, so the
+  // child preset is (re)attempted when the agent starts running.
+  ctx.on("agent/status", ({ agent, status } = {}) => {
+    try {
+      if (status !== "running") return
+      if (!isSubagentAgent(agent) || presetApplied.has(agent)) return
+      void selectSubagentPreset(agent)
+    } catch (error) {
+      warnOnce("agent-preset-status:" + errorText(error), "router: the child preset was not applied on status: " + errorText(error))
+    }
+  })
   ctx.on("session/event", application.handleTurnStart)
   ctx.on("session/disposed", application.handleSessionDisposed)
   ctx.on("agent/inbox/claimed", application.handleClaimed)
@@ -1814,6 +1825,12 @@ export function apply(ctx, config = {}) {
     }
     return false
   }
+  // F-37-06 (live): agent/created fires before a child's session header carries
+  // delegationDepth, so the depth-1 worker kept 'ptc' while its own child (depth 1
+  // by then) received 'lean-worker'. The selection is therefore attempted at
+  // creation AND again from agent/status (running), where the depth is populated,
+  // at most once per agent.
+  const presetApplied = new WeakSet()
   const selectSubagentPreset = async (agent) => {
     const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
     if (presets === null || typeof presets !== "object" || typeof presets.select !== "function") return
@@ -1828,6 +1845,7 @@ export function apply(ctx, config = {}) {
         return
       }
       await presets.select(agent, preset)
+      presetApplied.add(agent)
     } catch (error) {
       warnOnce("agent-preset-select:" + errorText(error), "router: the child preset '" + preset + "' was not applied: " + errorText(error))
     }
@@ -1841,7 +1859,7 @@ export function apply(ctx, config = {}) {
           warnOnce("tool-subset-handler:" + errorText(error), "router: the saved tool subset was not applied: " + errorText(error))
         }
         try {
-          if (isSubagentAgent(agent)) return selectSubagentPreset(agent)
+          if (isSubagentAgent(agent) && !presetApplied.has(agent)) return selectSubagentPreset(agent)
         } catch (error) {
           warnOnce("agent-preset-handler:" + errorText(error), "router: the child preset was not applied: " + errorText(error))
         }

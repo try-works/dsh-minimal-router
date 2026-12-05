@@ -674,8 +674,14 @@
       "id": "F-37-06",
       "at": "2026-12-05",
       "severity": "high",
-      "status": "open",
-      "text": "The lean preset is selected for a child whose header already carries delegationDepth, but the depth-1 worker is created before its header depth is set, so it stays on 'ptc' and its own child (depth 2 in the file) is what receives 'lean-worker'. The preset must be selected from the depth known at agent/status (or re-selected once the header is populated), not only at agent/created."
+      "status": "fixed-pending-live",
+      "text": "The lean preset is selected for a child whose header already carries delegationDepth, but the depth-1 worker is created before its header depth is set, so it stays on 'ptc' and its own child (depth 2 in the file) is what receives 'lean-worker'. The preset must be selected from the depth known at agent/status (or re-selected once the header is populated), not only at agent/created.",
+      "fix": "The preset selection is now attempted twice: at agent/created (when the header depth is often absent) and again from a second agent/status listener when the agent starts running and the header carries delegationDepth. A WeakSet guarantees at most one application per agent; the registry guards are unchanged.",
+      "tests": [
+        "host plugin: the child preset is applied from agent/status when the depth is known",
+        "host plugin: registers four tools and the seven host hooks (now two agent/status listeners)"
+      ],
+      "verificationPending": "One restart + a fresh spawn: the depth-1 worker's session header must read lean-worker (previously ptc), and its assistant lean-assistant."
     },
     {
       "id": "F-37-07",
