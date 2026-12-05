@@ -578,7 +578,9 @@ export function apply(ctx, config = {}) {
       baseUrl: connection.endpoint,
       apiKey: effectiveApiKey(),
       timeoutMs: config.timeoutMs,
-      retries: config.retries
+      retries: config.retries,
+      fetchImpl: config.fetchImpl,
+      now: config.now
     }).read
   const backend =
     config.backend ??
@@ -1324,9 +1326,15 @@ export function apply(ctx, config = {}) {
         typeof engineAdapter.capabilitiesReport === "function" ? engineAdapter.capabilitiesReport() : null
     }),
     engine: {
+      // Run 39 (DEC-39-02): the engine fact names the ACTIVE engine. The label comes
+      // from the selected source, so an mlx-serve install never reads "oMLX".
       kind: typeof backend.kind === "string" ? backend.kind : "omlx",
-      label: "oMLX",
-      version: config.backendVersion ?? "0.8.3"
+      label: (() => {
+        const source = activeEngineSource()
+        if (source !== null && typeof source.label === "string") return source.label
+        return typeof backend.kind === "string" && backend.kind !== "omlx" ? backend.kind : "oMLX"
+      })(),
+      version: config.backendVersion ?? (typeof backend.kind === "string" && backend.kind !== "omlx" ? "unknown" : "0.8.3")
     },
     getConnection: () => ({
       endpoint: connection.endpoint,

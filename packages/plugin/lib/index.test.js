@@ -5,6 +5,7 @@ import path from "node:path"
 import { test } from "node:test"
 import { apply, inject, name } from "./index.js"
 import { SPEED_SAMPLE_TTL_MS } from "./telemetry.js"
+import { selectEngineSource } from "./engines/select.js"
 
 const snapshot = {
   fetchedAt: "2026-11-27T09:00:00.000Z",
@@ -2182,3 +2183,14 @@ test("host plugin: an uncorrelated observation leaves the joined fields null, ne
   assert.equal(observations[0].correlation, "none")
   assert.equal(observations[0].rowId, null)
 })
+
+// Run 39 (DEC-39-02): an mlx-serve connection selects the mlx-serve source, whose
+// label is what the host publishes as the engine fact - never "oMLX".
+test("host plugin: the active source labels the engine (mlx-serve, not oMLX)", () => {
+  const selected = selectEngineSource({ kind: "mlx-serve", endpoint: "http://127.0.0.1:8080" })
+  assert.equal(selected.kind, "mlx-serve")
+  assert.equal(selected.source.label, "mlx-serve")
+  const omlx = selectEngineSource({ kind: "omlx", endpoint: "http://127.0.0.1:11238" })
+  assert.equal(omlx.source.label, "oMLX")
+})
+
