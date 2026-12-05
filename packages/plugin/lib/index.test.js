@@ -251,10 +251,12 @@ test("host plugin: status selects before turn/start and pre-step writes one appl
     },
     async () => nextDecision
   )
-  // R-37-03: the prepared call is passed through with the role's context
-  // window injected (default 131k), not returned unchanged.
+  // Run 37 (F-37-04, proven limitation): DSH records the contextWindow only from
+  // the LLM adapter's model metadata, and no plugin surface can cap it below the
+  // model's window - so the pre-step handler passes the decision through
+  // unchanged and injects no contextWindow (capped or null-cap alike).
   assert.equal(returned.kind, "enter")
-  assert.equal(returned.context.contextWindow, 131000)
+  assert.equal(returned.context, undefined, "no contextWindow is injected (F-37-04)")
 
   const ledger = tools.find((tool) => tool.name === "router_ledger")
   const listed = await ledger.execute({ action: "list" })
@@ -1418,6 +1420,132 @@ test("host plugin: a main agent is never restricted and a restrict failure never
   const outcome = await hook.handler({ agent: failing, source: "create" })
   assert.equal(outcome, undefined, "the serial agent/created listener must not reject")
   assert.ok(warnings.some((warning) => /scope exploded/.test(warning)), "the failure is visible")
+})
+
+// --- Run 37 F-37-03: the child's lean preset is SELECTED at spawn, not just
+// displayed. The registry service (dsh-agent-preset-registry) is optional, so
+// the router reads it through ctx.get("agentPresets") and guards when absent.
+
+const presetChild = (delegationDepth, sessionId = "session-child-preset") => ({
+  session: { id: sessionId, header: { origin: "subagent", delegationDepth } },
+  ctx: { tools: { view: () => ({ restrictableNames: new Set(["read", "bash"]) }), restrict: () => {} } }
+})
+
+const registryCtx = (presets) => ({ get: (name) => (name === "agentPresets" ? presets : undefined) })
+
+const presetRegistry = (overrides = {}) => {
+  const calls = { select: [], list: 0, resolve: [] }
+  const presets = {
+    list: async () => {
+      calls.list += 1
+      return [{ id: "lean-worker" }, { id: "lean-assistant" }, { id: "ptc" }, ...overrides.extra ?? []]
+    },
+    resolve: async (id) => {
+      calls.resolve.push(id)
+      return { id }
+    },
+    select: async (agent, agentPreset) => {
+      calls.select.push({ agentId: agent.session.id, agentPreset })
+      return agentPreset
+    },
+    ...overrides.presets
+  }
+  return { presets, calls }
+}
+
+test("host plugin: a depth-1 child selects the lean-worker preset", async () => {
+  const { ctx, hooks } = createContext()
+  const registry = presetRegistry()
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const child = presetChild(1)
+  await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.deepEqual(registry.calls.select, [{ agentId: "session-child-preset", agentPreset: "lean-worker" }], "the depth-1 child selects lean-worker")
+})
+
+test("host plugin: a depth-2 child selects the lean-assistant preset", async () => {
+  const { ctx, hooks } = createContext()
+  const registry = presetRegistry()
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const child = presetChild(2, "session-child-assistant")
+  await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.deepEqual(registry.calls.select, [{ agentId: "session-child-assistant", agentPreset: "lean-assistant" }], "the depth-2 child selects lean-assistant")
+})
+
+test("host plugin: a deeper child selects the lean-assistant preset", async () => {
+  const { ctx, hooks } = createContext()
+  const registry = presetRegistry()
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const child = presetChild(3, "session-child-deep")
+  await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.deepEqual(registry.calls.select, [{ agentId: "session-child-deep", agentPreset: "lean-assistant" }], "a deeper child stays on lean-assistant")
+})
+
+test("host plugin: a child whose role preset is unknown is not selected", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const registry = presetRegistry({ extra: [{ id: "custom-only" }] })
+  // The registry knows nothing about the lean presets: resolve rejects.
+  registry.presets.resolve = async (id) => { throw new Error("Unknown agent preset: " + id) }
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const child = presetChild(1)
+  const outcome = await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.equal(outcome, undefined, "creation still completes")
+  assert.deepEqual(registry.calls.select, [], "an unknown preset id is never selected")
+  assert.ok(warnings.some((warning) => /lean-worker/.test(warning)), "the missing preset is warned about once")
+})
+
+test("host plugin: a throwing preset registry never rejects creation", async () => {
+  const { ctx, hooks, warnings } = createContext()
+  const registry = presetRegistry()
+  registry.presets.select = async () => { throw new Error("registry exploded") }
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const child = presetChild(1)
+  const outcome = await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.equal(outcome, undefined, "the serial agent/created listener must not reject")
+  assert.ok(warnings.some((warning) => /registry exploded/.test(warning)), "the failure is visible")
+})
+
+test("host plugin: a depth-0 child (advisor) keeps its preset and is never lean-selected", async () => {
+  const { ctx, hooks } = createContext()
+  const registry = presetRegistry()
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const child = presetChild(0, "session-child-advisor")
+  await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.deepEqual(registry.calls.select, [], "the advisor/none depth is left alone")
+})
+
+test("host plugin: a main session agent is never preset-selected", async () => {
+  const { ctx, hooks } = createContext()
+  const registry = presetRegistry()
+  ctx.get = registryCtx(registry.presets).get
+  applyPlugin(ctx)
+
+  const main = { session: { id: "session-main-preset", header: { origin: "main" } }, ctx: { tools: { view: () => ({ restrictableNames: new Set(["read"]) }), restrict: () => {} } } }
+  await childHook(hooks).handler({ agent: main, source: "create" })
+  assert.deepEqual(registry.calls.select, [], "only subagent children are preset-selected")
+})
+
+test("host plugin: a host without the agentPresets service is left alone", async () => {
+  const { ctx, hooks } = createContext()
+  const registry = presetRegistry()
+  applyPlugin(ctx)
+
+  const child = presetChild(1)
+  const outcome = await childHook(hooks).handler({ agent: child, source: "create" })
+  assert.equal(outcome, undefined, "creation still completes")
+  assert.deepEqual(registry.calls.select, [], "no registry means no selection")
+  assert.ok(!ctx.get, "the test host genuinely has no agentPresets service")
 })
 
 // Slice C: the lazy-summary block drives the summariser.

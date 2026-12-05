@@ -206,17 +206,21 @@ test("route application: agent/status selects the policy model and one applied r
   assert.equal(later.requestId, "session-1:1")
 
   const localSelection = agent.model.current()
-  // R-37-03/DEC-37-05: the prepared call is passed through with the role's
-  // context window injected (131k for L1), not reference-equal to the next
-  // decision.
+  // Run 37 (F-37-04, proven limitation): DSH records the request contextWindow
+  // only from the LLM adapter's model metadata (preparedCall.context, via
+  // llm.prepareCall), and no plugin surface can cap it below the model's window.
+  // The pre-step handler therefore passes the decision through UNCHANGED: a
+  // capped role (L1 = 131k) and a null-cap role (the Advisor) both inject
+  // nothing, and the recorded window stays the model's.
   const s1 = await app.handlePreStep(preStepPayload(agent, 1, 1, localSelection), nextEnter)
   assert.equal(s1.kind, "enter")
-  assert.equal(s1.context.contextWindow, 131000)
+  assert.equal(s1.context, undefined, "a capped role window is not injected (F-37-04)")
   const s2 = await app.handlePreStep(preStepPayload(agent, 1, 2, localSelection), nextEnter)
-  assert.equal(s2.context.contextWindow, 131000)
+  assert.equal(s2.kind, "enter")
+  assert.equal(s2.context, undefined, "the step decision passes through unchanged")
 
-  // DEC-37-05: a null or absent role window injects nothing (no cap), so the
-  // prepared call carries no injected contextWindow.
+  // DEC-37-05: a null or absent role window (the Advisor's "no cap") also
+  // injects nothing - same passthrough, no cap semantics preserved.
   const uncappedAgent = makeAgent()
   const uncapped = makeApp({
     resolveAgent: () => uncappedAgent.agent,
@@ -226,7 +230,7 @@ test("route application: agent/status selects the policy model and one applied r
   uncapped.app.handleTurnStart(...turnStart(1))
   const s3 = await uncapped.app.handlePreStep(preStepPayload(uncappedAgent.agent, 1, 1), nextEnter)
   assert.equal(s3.kind, "enter")
-  assert.equal(s3.context.contextWindow, undefined, "a null role window injects no contextWindow")
+  assert.equal(s3.context, undefined, "a null role window injects no contextWindow")
 
   const rows = runtime.list().rows
   assert.equal(rows.length, 1, "one decision row per turn")

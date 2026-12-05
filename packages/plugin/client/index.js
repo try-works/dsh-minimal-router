@@ -66505,7 +66505,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "15a3b7ddf6a516f823c393f7ff2f7777cb7773b30ad3919351813e4aa791d8b1" : "";
+var clientBuildId = true ? "20f1cc657b81aee1acf51978be5ffc55881a61ff7642dc44e86c8f405433765b" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -68301,6 +68301,7 @@ var CONTEXT_WINDOW_LABELS = {
 };
 var NO_CAP_VALUE = "none";
 var NO_CAP_LABEL = "no cap";
+var CONTEXT_WINDOW_LIMITATION_NOTE = "advisory only \u2014 DSH records the model's own context window and cannot be capped per role";
 var rolesRows = (roles, catalogue) => {
   const rows = [];
   const known = catalogue == null ? [] : [...catalogue];
@@ -68331,6 +68332,7 @@ var rolesRows = (roles, catalogue) => {
     const windowOptions = role === "advisor" ? [NO_CAP_VALUE, ...CONTEXT_WINDOWS] : [...CONTEXT_WINDOWS];
     const windowLabels = role === "advisor" ? { [NO_CAP_VALUE]: NO_CAP_LABEL, ...CONTEXT_WINDOW_LABELS } : CONTEXT_WINDOW_LABELS;
     rows.push({ kind: "select", label: "context window", path: "roles." + role + ".contextWindow", value: windowValue, options: uniqueValues([...windowOptions, windowValue]), labels: windowLabels });
+    if (settings.contextWindow !== null) rows.push({ kind: "note", text: CONTEXT_WINDOW_LIMITATION_NOTE });
     rows.push({ kind: "note", text: note });
   };
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"];

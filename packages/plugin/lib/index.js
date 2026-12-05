@@ -1741,6 +1741,49 @@ export function apply(ctx, config = {}) {
       warnOnce("tool-subset-restrict:" + errorText(error), "router: the saved tool subset was not applied: " + errorText(error))
     }
   }
+  // F-37-03: the lean presets ship with this plugin (cordis.patch.yml) but a
+  // child INHERITS the parent's preset when nothing selects one, so every child
+  // ran on 'ptc' and the lean instructions (agent-instructions maxBytes 16384)
+  // never applied. Select the role-appropriate preset at spawn: delegationDepth
+  // 1 -> lean-worker, 2 or deeper -> lean-assistant; depth 0 (and any unreadable
+  // depth) is the advisor/none role and is left alone. The registry is optional:
+  // it is read through ctx.get('agentPresets') and guarded when absent, only
+  // presets the registry knows are selected, and any failure is warned once and
+  // never rejects agent creation.
+  const leanPresetForDepth = (depth) => {
+    if (depth === 1) return "lean-worker"
+    if (typeof depth === "number" && Number.isFinite(depth) && depth >= 2) return "lean-assistant"
+    return null
+  }
+  const presetKnown = async (presets, preset) => {
+    if (typeof presets.resolve === "function") {
+      const resolved = await presets.resolve(preset)
+      return resolved !== null && typeof resolved === "object" && resolved.broken === undefined
+    }
+    if (typeof presets.list === "function") {
+      const rows = await presets.list()
+      return Array.isArray(rows) && rows.some((row) => row !== null && typeof row === "object" && row.id === preset)
+    }
+    return false
+  }
+  const selectSubagentPreset = async (agent) => {
+    const presets = typeof ctx.get === "function" ? ctx.get("agentPresets") : undefined
+    if (presets === null || typeof presets !== "object" || typeof presets.select !== "function") return
+    const header = agent !== null && typeof agent === "object" && agent.session !== null && typeof agent.session === "object" ? agent.session.header : undefined
+    const depth = header !== null && typeof header === "object" ? header.delegationDepth : undefined
+    const preset = leanPresetForDepth(typeof depth === "number" ? depth : undefined)
+    if (preset === null) return
+    try {
+      const known = await presetKnown(presets, preset)
+      if (!known) {
+        warnOnce("agent-preset-unknown:" + preset, "router: the child preset was not applied: the registry does not know '" + preset + "'")
+        return
+      }
+      await presets.select(agent, preset)
+    } catch (error) {
+      warnOnce("agent-preset-select:" + errorText(error), "router: the child preset '" + preset + "' was not applied: " + errorText(error))
+    }
+  }
   if (typeof ctx.on === "function") {
     try {
       ctx.on("agent/created", ({ agent } = {}) => {
@@ -1748,6 +1791,11 @@ export function apply(ctx, config = {}) {
           if (isSubagentAgent(agent)) restrictSubagentTools(agent)
         } catch (error) {
           warnOnce("tool-subset-handler:" + errorText(error), "router: the saved tool subset was not applied: " + errorText(error))
+        }
+        try {
+          if (isSubagentAgent(agent)) return selectSubagentPreset(agent)
+        } catch (error) {
+          warnOnce("agent-preset-handler:" + errorText(error), "router: the child preset was not applied: " + errorText(error))
         }
       })
     } catch (error) {

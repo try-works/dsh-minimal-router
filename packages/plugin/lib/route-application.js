@@ -722,22 +722,25 @@ export const createRouteApplication = (options = {}) => {
       }
     }
 
-    // R-37-03/DEC-37-05: cap the prepared call's context window to the role's
-    // window, applied to whatever model the role uses. A null or absent window
-    // (the Advisor's "no cap", or an unknown depth) injects nothing, so the
-    // model's own window stands. The loop reads preparedCall.context.contextWindow
-    // (dsh-agent-loop:1079) for the request/context record and compaction budget.
-    const roles = typeof options.readRoles === "function" ? options.readRoles() : null
-    const role = roleOf(agent)
-    const roleWindow =
-      roles !== null && typeof roles === "object" && !Array.isArray(roles) &&
-        roles[role] !== null && typeof roles[role] === "object" && Number.isFinite(roles[role].contextWindow)
-        ? Math.trunc(roles[role].contextWindow)
-        : null
-    const prepared = stepDecision !== null && typeof stepDecision === "object" && !Array.isArray(stepDecision) ? stepDecision : {}
-    const context = { ...(prepared.context ?? {}) }
-    if (roleWindow !== null) context.contextWindow = roleWindow
-    return { ...prepared, context }
+    // Run 37 (F-37-04, PROVEN LIMITATION): the step decision is passed through
+    // UNCHANGED. DSH records the request contextWindow exclusively from the LLM
+    // adapter's model metadata, and no plugin surface can cap it below the
+    // model's window:
+    //   - dsh-agent-loop buildRequest reads preparedCall.context.contextWindow
+    //     (dsh-agent-loop/lib/index.js:1079) and appends the request/context
+    //     record at :1088 - the only writer of that record.
+    //   - preparedCall is llm.prepareCall's return (dsh-agent-loop:1018), NOT the
+    //     pre-step waterfall result; the pre-step decision carries only
+    //     kind/messages (dsh-agent-loop:706-721).
+    //   - preparedCall.context comes from resolveCallWithInfo's info.context
+    //     (dsh-llm/lib/index.js:2315) - the adapter's declared window. The
+    //     agent/request config's context field is never read there.
+    //   - compaction prices its budget from ctx.llm.resolveModelInfo
+    //     (compaction-basic:955-959), the same adapter path.
+    // The role's contextWindow therefore stays an advisory Roles-page setting
+    // (null = no cap, DEC-37-05) and the Roles page carries the limitation note;
+    // injecting it anywhere would be a dead field, not a cap.
+    return stepDecision
   }
 
   const handleSessionDisposed = (session) => {

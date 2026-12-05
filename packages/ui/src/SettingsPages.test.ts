@@ -20,6 +20,7 @@ import {
   subsetApplied,
   EFFECTIVE_MISSING,
   SUBSET_LIMITATION,
+  CONTEXT_WINDOW_LIMITATION_NOTE,
   KNOWN_TOOLS,
   type Effective,
   type SettingsDoc
@@ -291,6 +292,32 @@ test("roles rows: every role carries a context-window select; levels default to 
   assert.deepEqual(advisor.options, ["none", "131000", "262000", "512000"])
   assert.deepEqual(advisor.labels, { "none": "no cap", "131000": "131k", "262000": "262k", "512000": "512k" })
   assert.notEqual(advisor.editable, false)
+})
+// Run 37 (F-37-04, proven limitation): a numeric tier cannot cap the recorded
+// window (DSH records the model's own window and has no per-role cap), so the
+// Roles page marks a capped role's setting advisory; the Advisor's "no cap"
+// asks for nothing and carries no note.
+test("roles rows: a capped role carries the advisory limitation note; no cap does not", () => {
+  const rows = rolesRows(doc.roles)
+  const limitationNotes = rows.filter(
+    (row) => row.kind === "note" && row.text === CONTEXT_WINDOW_LIMITATION_NOTE
+  )
+  assert.equal(limitationNotes.length, 3, "L1, L2 and L3 (capped by default) each carry the note")
+  // The Advisor defaults to null (no cap): no limitation note for it.
+  const advisorBlockStart = rows.findIndex((row) => row.kind === "eyebrow" && row.text.startsWith("ADVISOR"))
+  assert.ok(advisorBlockStart > 0, "the Advisor block exists")
+  const advisorRows = rows.slice(advisorBlockStart)
+  assert.equal(
+    advisorRows.filter((row) => row.kind === "note" && row.text === CONTEXT_WINDOW_LIMITATION_NOTE).length,
+    0,
+    "the Advisor's no-cap select carries no limitation note"
+  )
+  // A capped Advisor does carry the note.
+  const cappedAdvisor = rolesRows({ ...doc.roles, advisor: { ...doc.roles.advisor, contextWindow: 262000 } })
+  assert.ok(
+    cappedAdvisor.some((row) => row.kind === "note" && row.text === CONTEXT_WINDOW_LIMITATION_NOTE),
+    "a capped Advisor carries the note"
+  )
 })
 // R-37-03: picking a tier stores the token count as a number and the one Save
 // carries roles.<role>.contextWindow through the shared write path.

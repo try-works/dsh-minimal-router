@@ -389,6 +389,13 @@ export const CONTEXT_WINDOW_LABELS: Readonly<Record<string, string>> = {
 // non-empty); picking it stores null on the role, and the Advisor defaults to it.
 export const NO_CAP_VALUE = "none"
 export const NO_CAP_LABEL = "no cap"
+// Run 37 (F-37-04, proven limitation): DSH records the request context window
+// only from the LLM adapter's model metadata and exposes no per-role/per-session
+// cap, so a numeric tier cannot lower the recorded window below the model's.
+// The Roles page says so next to a capped role instead of implying a cap that
+// the runtime does not honour.
+export const CONTEXT_WINDOW_LIMITATION_NOTE =
+  "advisory only — DSH records the model's own context window and cannot be capped per role"
 
 export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | null): ReadonlyArray<SettingsRow> => {
   const rows: SettingsRow[] = []
@@ -432,6 +439,10 @@ export const rolesRows = (roles: RoleChain, catalogue?: ReadonlyArray<string> | 
     const windowOptions = role === "advisor" ? [NO_CAP_VALUE, ...CONTEXT_WINDOWS] : [...CONTEXT_WINDOWS]
     const windowLabels = role === "advisor" ? { [NO_CAP_VALUE]: NO_CAP_LABEL, ...CONTEXT_WINDOW_LABELS } : CONTEXT_WINDOW_LABELS
     rows.push({ kind: "select", label: "context window", path: "roles." + role + ".contextWindow", value: windowValue, options: uniqueValues([...windowOptions, windowValue]), labels: windowLabels })
+    // F-37-04: a numeric tier cannot cap the recorded window (DSH has no
+    // per-role window cap), so the page says the setting is advisory. The
+    // Advisor's "no cap" needs no note - it asks for nothing.
+    if (settings.contextWindow !== null) rows.push({ kind: "note", text: CONTEXT_WINDOW_LIMITATION_NOTE })
     rows.push({ kind: "note", text: note })
   }
   const models = ["deepseek-flash", "deepseek-v4-pro", "flash-next"]

@@ -4,7 +4,7 @@ import { Effect } from "effect"
 import { HtmlLocator, HtmlScene } from "@effect/ui/html/testing"
 import { Locator } from "@effect/ui/testing"
 import { Checkbox, NumberField, Select, Slider } from "@effect/ui-kit"
-import { SettingsPage, SettingsMessage, SaveSettings, KNOWN_TOOLS, SUBSET_LIMITATION, type Effective, type SettingsDoc } from "./SettingsPages.ts"
+import { SettingsPage, SettingsMessage, SaveSettings, KNOWN_TOOLS, SUBSET_LIMITATION, CONTEXT_WINDOW_LIMITATION_NOTE, type Effective, type SettingsDoc } from "./SettingsPages.ts"
 import { defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
 
@@ -473,6 +473,20 @@ test("scene: levels show 131k and the Advisor shows no cap with the tiers plus n
     s.expect(Locator.inside(l2Popup, Locator.text("131k"))).toHaveCount(1)
     s.expect(Locator.inside(l2Popup, Locator.text("262k"))).toHaveCount(1)
     s.expect(Locator.inside(l2Popup, Locator.text("512k"))).toHaveCount(1)
+  })))
+})
+// Run 37 (F-37-04, proven limitation): the Roles page states the context-window
+// setting is advisory - DSH records the model's own window and cannot be capped
+// per role. A capped role shows the note; the Advisor's no-cap default does not.
+test("scene: a capped role shows the advisory limitation note; the no-cap Advisor does not", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const s = yield* HtmlScene.make(SettingsPage, { doc, page: "roles" })
+    s.expect(Locator.text(CONTEXT_WINDOW_LIMITATION_NOTE)).toHaveCount(3)
+  })))
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const capped: SettingsDoc = { ...doc, roles: { ...doc.roles, advisor: { ...doc.roles.advisor, contextWindow: 131000 } } }
+    const s = yield* HtmlScene.make(SettingsPage, { doc: capped, page: "roles" })
+    s.expect(Locator.text(CONTEXT_WINDOW_LIMITATION_NOTE)).toHaveCount(4)
   })))
 })
 // DEC-37-05: picking "no cap" on a capped Advisor stores null and marks the page

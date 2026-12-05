@@ -121,7 +121,7 @@
       "implementation": [
         "packages/domain/src/roles.ts (contextWindow; DEFAULT_ROLE_WINDOW=131000; AdvisorSchema nullable)",
         "packages/plugin/lib/settings-store.js (role schema, validation, migration fill: levels 131k, advisor null)",
-        "packages/plugin/lib/route-application.js (pre-step injects the role window; null = no cap, no injection)",
+        "packages/plugin/lib/route-application.js (pre-step passes the decision through; the role window is advisory - see F-37-04 proven limitation, no injection)",
         "packages/ui/src/SettingsPages.ts (per-role context window select; levels 131k/262k/512k, advisor no cap/131k/262k/512k)"
       ],
       "tests": [
@@ -129,16 +129,19 @@
         "settings-store.test.js: 'levels default to 131k, the Advisor to null, and older docs are filled'",
         "SettingsPages.test.ts: 'roles rows: every role carries a context-window select; levels default to 131k and the Advisor to no cap', 'story: the Advisor defaults to no cap', 'story: picking no cap stores null and saves it', 'story: L2 defaults to 131k...'",
         "SettingsPages.scene.test.ts: 'scene: levels show 131k and the Advisor shows no cap...', 'scene: picking no cap on a capped Advisor writes null and marks dirty'",
-        "route-application.test.js: a null role window injects no contextWindow"
+        "route-application.test.js: 'route application: agent/status selects the policy model and one applied row records the decision' (passthrough: no contextWindow injected for a capped or a null role window)",
+        "SettingsPages.test.ts: 'roles rows: a capped role carries the advisory limitation note; no cap does not'",
+        "SettingsPages.scene.test.ts: 'scene: a capped role shows the advisory limitation note; the no-cap Advisor does not'"
       ],
       "reviews": [
         "pending — R6b"
       ],
       "tdd": [
         "red: advisor defaulted to 131k (capped) and the empty-string select rendered the placeholder",
-        "green: advisor null (no cap), 'none' sentinel, pre-step no-injection on null"
+        "green: advisor null (no cap), 'none' sentinel, pre-step no-injection on null",
+        "red (F-37-04): the 131k injection was a dead field - the recorded window stayed the model's; green: passthrough + the Roles page's advisory limitation note"
       ],
-      "note": "Covered: domain + settings + pre-step injection + Roles UI (levels 131k default, advisor no cap default). Live test that DSH honors the injected window remains an S6 verification item."
+      "note": "Domain + settings + Roles UI shipped (levels 131k default, advisor no cap default). The acceptance item 'the tier is applied to the role's model at spawn' is NOT achievable in DSH: the recorded context window comes only from the LLM adapter's model metadata and no plugin surface can cap it per role (F-37-04, proven limitation, resolved-limitation). The setting stays advisory and the Roles page carries the limitation note; the null-advisor no-cap semantics are preserved."
     }
   ],
   "decisions": [
@@ -189,6 +192,14 @@
       "decidedBy": "Owner",
       "decidedAt": "2026-12-05",
       "needsApproval": false
+    },
+    {
+      "id": "DEC-37-08",
+      "decision": "The per-role context-window tier is advisory, not a runtime cap: DSH records the request context window exclusively from the LLM adapter's model metadata and exposes no per-role/per-session override, so no plugin mechanism can lower the recorded window below the model's. The dead pre-step injection is removed; the Roles page carries the limitation note and the null-advisor no-cap semantics stand.",
+      "rationale": "Proven by source (F-37-04): dsh-agent-loop:1079/:1088 is the only writer of the request/context record and reads preparedCall.context.contextWindow, which comes from llm.prepareCall's adapter model info (dsh-llm:2315), not from any waterfall result; compaction prices from the same adapter path (compaction-basic:955-959). DEC-37-01's 'applied to any model in that role' is therefore not achievable as a runtime cap in DSH.",
+      "decidedBy": "r37-window-apply (investigation)",
+      "decidedAt": "2026-12-05",
+      "needsApproval": true
     },
     {
       "id": "DEC-37-07",
@@ -524,8 +535,11 @@
       "id": "F-37-04",
       "at": "2026-12-05",
       "severity": "medium",
-      "status": "open",
-      "text": "The router's per-role contextWindow injection is not reflected in the persisted context-pressure projection (contextWindow 1048576 = the model window). Either the injected context is overwritten downstream or the projection reads the model capability, so the 131k setting is not demonstrably in effect."
+      "status": "resolved-limitation",
+      "text": "The router's per-role contextWindow injection is not reflected in the persisted context-pressure projection (contextWindow 1048576 = the model window). Either the injected context is overwritten downstream or the projection reads the model capability, so the 131k setting is not demonstrably in effect.",
+      "resolution": "PROVEN LIMITATION - DSH cannot cap a recorded context window below the model's from a plugin. The exact source line that sets the recorded window: dsh-agent-loop/lib/index.js:1079 'const contextWindow = preparedCall?.context?.contextWindow' (appended as the request/context record at :1088 - the only writer). preparedCall is NOT the pre-step handler's return: it is llm.prepareCall's result (dsh-agent-loop:1018), and its context comes from the LLM adapter's model metadata via resolveCallWithInfo's info.context (dsh-llm/lib/index.js:2315) - e.g. OFFICIAL_CONTEXT_WINDOW 1048576 in dsh-llm-deepseek, or the engine adapter's model_context_len. The agent/pre-step waterfall result only carries kind/messages (dsh-agent-loop:706-721), so the router's pre-step injection was a dead field; the agent/request config's context is never read by prepareCall either. Compaction prices its budget from ctx.llm.resolveModelInfo (compaction-basic:955-959), the same adapter path, and the contextPressure projection (dsh-token-meter:457-462) is last-wins on the request/context record. No per-role/per-session window override exists on any honoured surface (checked agent-loop options, subagent spawn, llm/stream, adapter registration). FIX: the pre-step handler now passes the decision through unchanged (no injection anywhere) and the Roles page carries a limitation note ('advisory only - DSH records the model's own context window and cannot be capped per role'); the null-advisor no-cap semantics are preserved. Tests: route-application.test.js 'agent/status selects the policy model and one applied row records the decision' (passthrough assertions), index.test.js 'host plugin: status selects before turn/start and pre-step writes one applied row' (no injection), SettingsPages.test.ts 'roles rows: a capped role carries the advisory limitation note; no cap does not', SettingsPages.scene.test.ts 'scene: a capped role shows the advisory limitation note; the no-cap Advisor does not'. Gates: plugin lib 417/417, tsc 0+0.",
+      "resolvedBy": "r37-window-apply",
+      "resolvedAt": "2026-12-05"
     },
     {
       "id": "F-37-05",
