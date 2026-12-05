@@ -129,6 +129,10 @@ export function createEvidenceAdapter(options = {}) {
   const getRemoteModels = typeof options.getRemoteModels === "function" ? options.getRemoteModels : null
   const getModelCapabilities =
     typeof options.getModelCapabilities === "function" ? options.getModelCapabilities : null
+  // Run 37 F-37-12: a request observation (engine id + prompt tokens) is recorded
+  // after the call returns, so a historical ledger row is joined at read time by
+  // its requestId. Absent observations simply leave the fields unknown.
+  const getObservations = typeof options.getObservations === "function" ? options.getObservations : null
   // Run 30 (DEC-30-02): the host's build id is optional — an adapter without one
   // simply omits the field, so a pre-handshake host can never fail decodeHealth.
   const buildId = typeof options.buildId === "string" && options.buildId.length > 0 ? options.buildId : null
@@ -524,16 +528,46 @@ export function createEvidenceAdapter(options = {}) {
     }
   }
 
+  // Run 37 (F-37-12): the Activity row's local per-request detail is the joined
+  // observation, which index.js attaches to the ledger row once the engine
+  // completes the request. contextTokens is the observation's prompt tokens and
+  // omlxRequestId is its engine id. Both are surfaced exactly as recorded and
+  // never invented: an unattributed row stays 0 / null rather than a guess.
+  const observationFor = (row) => {
+    if (getObservations === null) return null
+    if (typeof row.requestId !== "string" || row.requestId.length === 0) return null
+    try {
+      const found = getObservations(row.requestId)
+      return isRecord(found) ? found : null
+    } catch {
+      return null
+    }
+  }
+  const activityRow = (row) => {
+    const observation = observationFor(row)
+    const promptTokens =
+      typeof row.contextTokens === "number" && Number.isFinite(row.contextTokens) && row.contextTokens > 0
+        ? row.contextTokens
+        : observation !== null && typeof observation.promptTokens === "number" && Number.isFinite(observation.promptTokens)
+          ? observation.promptTokens
+          : 0
+    const joined = typeof row.omlxRequestId === "string" && row.omlxRequestId.length > 0 ? row.omlxRequestId : null
+    const engineId =
+      joined ?? (observation !== null && typeof observation.engineRequestId === "string" && observation.engineRequestId.length > 0
+        ? observation.engineRequestId
+        : null)
+    return { ...row, contextTokens: promptTokens, omlxRequestId: engineId }
+  }
   const activityView = (model) => {
-    const rows = model.ledger.rows
+    const rows = model.ledger.rows.map(activityRow)
     return {
       // S4 contract: the endpoint returns the full ledger, so there is no next page yet.
       nextCursor: null,
-      rows: rows,
+      rows,
       joined: {
         total: rows.length,
-        linked: rows.filter((row) => row.omlxRequestId !== null && row.omlxRequestId !== undefined).length,
-        missing: rows.filter((row) => row.omlxRequestId === null || row.omlxRequestId === undefined).length
+        linked: rows.filter((row) => row.omlxRequestId !== null).length,
+        missing: rows.filter((row) => row.omlxRequestId === null).length
       },
       kpis: {
         total: rows.length,

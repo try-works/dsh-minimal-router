@@ -2011,3 +2011,174 @@ test("host plugin: a new session on the default has no override and routes the r
   status.handler({ agent, status: "running" })
   assert.deepEqual(agent.calls, [{ provider: "engine", model: "local-a" }], "a new session starts on the default")
 })
+
+// --- Run 37 (F-37-12): the engine's per-request observation joins the ledger row ---
+
+const sseChatResponse = (events) => {
+  const encoded = events.map((event) => new TextEncoder().encode("data: " + JSON.stringify(event) + "\n\n"))
+  let index = 0
+  return {
+    ok: true,
+    status: 200,
+    body: {
+      getReader: () => ({
+        read: async () => (index >= encoded.length ? { done: true, value: undefined } : { done: false, value: encoded[index++] })
+      })
+    }
+  }
+}
+
+const chatFetch = (chatEventsByCall) => {
+  let chatCalls = 0
+  return async (url) => {
+    const target = String(url)
+    if (target.endsWith("/chat/completions")) {
+      const events = chatEventsByCall[Math.min(chatCalls, chatEventsByCall.length - 1)]
+      chatCalls += 1
+      return sseChatResponse(events)
+    }
+    if (target.includes("/admin/api/models")) {
+      return { ok: true, json: async () => ({ models: [{ id: "local-a", model_context_length: 262144 }] }) }
+    }
+    return { ok: true, json: async () => ({ data: [{ id: "local-a", name: "local-a", model_type: "llm", max_model_len: 262144 }] }) }
+  }
+}
+
+const drainEngineCall = async (adapter, model) => {
+  const call = adapter.prepareCall("engine", model)
+  for await (const _chunk of call.stream({ messages: [{ role: "user", content: [{ type: "text", text: "hi" }] }], signal: undefined })) void _chunk
+}
+
+test("host plugin: the session's ledger row gains omlxRequestId and contextTokens after the request completes", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-obs-join-"))
+  const { ctx, tools, hooks, agents, adapters } = catalogueContext(["local-a"])
+  const agent = makeAgent()
+  agents.set("session-1", agent)
+  applyPlugin(ctx, {
+    dataDir,
+    routedSessions: ["session-1"],
+    fetchImpl: chatFetch([[
+      { id: "chatcmpl-b0df6131", model: "local-a", choices: [{ index: 0, delta: { role: "assistant", content: "hi" } }] },
+      {
+        choices: [{ index: 0, delta: { content: "!", finish_reason: "stop" } }],
+        usage: { prompt_tokens: 321, completion_tokens: 12, total_tokens: 333, time_to_first_token: 0.18, prompt_eval_duration: 0.52, generation_duration: 0.34 }
+      }
+    ]])
+  })
+  await settle()
+  await seedMainModel(tools)
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  const sessionEvent = hooks.find((hook) => hook.event === "session/event")
+  const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
+  status.handler({ agent, status: "running" })
+  sessionEvent.handler({ id: "session-1" }, { type: "turn/start", data: { turn: 1 } })
+  await preStep.handler(
+    { agent, messages: [], turn: 1, step: 1, signal: new AbortController().signal, modelSelection: agent.model.current() },
+    async () => ({ kind: "enter", messages: [] })
+  )
+
+  // The engine completes the request; the adapter's onRequestObserved joins it.
+  await drainEngineCall(adapters[0].adapter, "local-a")
+
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  assert.equal(listed.rows.length, 1)
+  assert.equal(listed.rows[0].requestId, "session-1:1")
+  assert.equal(listed.rows[0].omlxRequestId, "chatcmpl-b0df6131", "the engine id becomes the oMLX join")
+  assert.equal(listed.rows[0].contextTokens, 321, "prompt tokens become the prefill/context figure")
+
+  const observations = fs.readFileSync(path.join(dataDir, "request-observations.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line))
+  assert.equal(observations.length, 1)
+  assert.equal(observations[0].correlation, "key")
+  assert.equal(observations[0].requestId, "session-1:1")
+  assert.equal(observations[0].engineRequestId, "chatcmpl-b0df6131")
+  assert.equal(observations[0].promptTokens, 321)
+})
+
+test("host plugin: two concurrent sessions never cross-attribute an observation", async () => {
+  const { ctx, tools, hooks, agents, adapters } = catalogueContext(["local-a"])
+  const agent1 = makeAgent()
+  const agent2 = makeAgent()
+  agent2.id = "session-2"
+  agent2.session = { id: "session-2", header: { origin: "subagent", delegationDepth: 0 } }
+  agents.set("session-1", agent1)
+  agents.set("session-2", agent2)
+  applyPlugin(ctx, {
+    routedSessions: ["session-1", "session-2"],
+    fetchImpl: chatFetch([
+      [
+        { id: "chatcmpl-1111", model: "local-a", choices: [{ index: 0, delta: { role: "assistant", content: "a" } }] },
+        { choices: [{ index: 0, delta: { content: "A", finish_reason: "stop" } }], usage: { prompt_tokens: 111, completion_tokens: 1 } }
+      ],
+      [
+        { id: "chatcmpl-2222", model: "local-a", choices: [{ index: 0, delta: { role: "assistant", content: "b" } }] },
+        { choices: [{ index: 0, delta: { content: "B", finish_reason: "stop" } }], usage: { prompt_tokens: 222, completion_tokens: 2 } }
+      ]
+    ])
+  })
+  await settle()
+  await seedMainModel(tools)
+
+  const status = hooks.find((hook) => hook.event === "agent/status")
+  const sessionEvent = hooks.find((hook) => hook.event === "session/event")
+  const preStep = hooks.find((hook) => hook.event === "agent/pre-step")
+  const enter = async () => ({ kind: "enter", messages: [] })
+
+  status.handler({ agent: agent1, status: "running" })
+  status.handler({ agent: agent2, status: "running" })
+  sessionEvent.handler({ id: "session-1" }, { type: "turn/start", data: { turn: 1 } })
+  sessionEvent.handler({ id: "session-2" }, { type: "turn/start", data: { turn: 1 } })
+  await preStep.handler(
+    { agent: agent1, messages: [], turn: 1, step: 1, signal: new AbortController().signal, modelSelection: agent1.model.current() },
+    enter
+  )
+  await preStep.handler(
+    { agent: agent2, messages: [], turn: 1, step: 1, signal: new AbortController().signal, modelSelection: agent2.model.current() },
+    enter
+  )
+
+  // Both keys are set before either observation arrives; drain session-1 first.
+  await drainEngineCall(adapters[0].adapter, "local-a")
+  await drainEngineCall(adapters[0].adapter, "local-a")
+
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  const bySession = Object.fromEntries(listed.rows.map((row) => [row.agentId, row]))
+  assert.equal(bySession["session-1"].omlxRequestId, "chatcmpl-1111", "session-1 keeps its own engine id")
+  assert.equal(bySession["session-1"].contextTokens, 111)
+  assert.equal(bySession["session-2"].omlxRequestId, "chatcmpl-2222", "session-2 keeps its own engine id")
+  assert.equal(bySession["session-2"].contextTokens, 222)
+})
+
+test("host plugin: an uncorrelated observation leaves the joined fields null, never guessed", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-obs-none-"))
+  const { ctx, tools, adapters } = catalogueContext(["local-a"])
+  applyPlugin(ctx, {
+    dataDir,
+    fetchImpl: chatFetch([[
+      { id: "chatcmpl-orphan", model: "ghost-model", choices: [{ index: 0, delta: { role: "assistant", content: "x" } }] },
+      { choices: [{ index: 0, delta: { content: "y", finish_reason: "stop" } }], usage: { prompt_tokens: 999, completion_tokens: 2 } }
+    ]])
+  })
+  await settle()
+  await seedMainModel(tools)
+
+  // A row exists (written through the tool, no claimed/pre-step key), but the
+  // observation is for a model the row and key set do not name.
+  const route = tools.find((tool) => tool.name === "router_route")
+  await route.execute({ turn: 2, step: 1, contextTokens: 0 }, { agent: makeAgent(), callId: "call-orphan", signal: new AbortController().signal })
+
+  await drainEngineCall(adapters[0].adapter, "ghost-model")
+
+  const ledger = tools.find((tool) => tool.name === "router_ledger")
+  const listed = await ledger.execute({ action: "list" })
+  assert.equal(listed.rows.length, 1, "the observation invented no second row")
+  assert.equal(listed.rows[0].omlxRequestId, null, "an unattributable id is left null")
+  assert.equal(listed.rows[0].contextTokens, 0, "an unattributable context is left uncaptured")
+
+  const observations = fs.readFileSync(path.join(dataDir, "request-observations.jsonl"), "utf8").trim().split("\n").map((line) => JSON.parse(line))
+  assert.equal(observations.length, 1)
+  assert.equal(observations[0].correlation, "none")
+  assert.equal(observations[0].rowId, null)
+})

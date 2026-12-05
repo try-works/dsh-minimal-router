@@ -852,21 +852,37 @@
       "id": "F-37-12",
       "at": "2026-12-05",
       "severity": "medium",
-      "status": "open",
+      "status": "fixed",
       "text": "The Activity page cannot show local per-request detail: Prefill reads 'not captured' because contextTokens is 0, and oMLX join reads 'join missing' because omlxRequestId is null. Only Decode (latencyMs, e.g. 659 ms) is recorded. The engine does report everything needed in its streaming usage block (prompt_tokens, time_to_first_token, prompt_eval_duration, generation_duration, generation_tokens_per_second) and each completion carries an id (chatcmpl-...), but the adapter never forwards them to the ledger row.",
       "impact": "The UI claims to explain every decision but leaves the local-only evidence empty - exactly the numbers that justify local routing.",
       "plan": "engine-adapter: report { engineRequestId, promptTokens, completionTokens, firstTokenMs, promptEvalMs, generationMs, generationTps, promptTps } from readSseCompletion via an onRequestObserved callback; index.js: wire it to attach the observation to the ledger row of the session that issued the request (correlate via the router's current request key set in the claimed/pre-step path), falling back to model+time matching; evidence.js: expose contextTokens and omlxRequestId from the observation.",
-      "evidence": "Owner screenshot 2026-12-05: Activity row c70529ed-8b97-43df-b149-f138c9faafb4:1 shows Queue floor local, Prefill not captured, Decode 659 ms, oMLX join missing."
+      "evidence": "Owner screenshot 2026-12-05: Activity row c70529ed-8b97-43df-b149-f138c9faafb4:1 shows Queue floor local, Prefill not captured, Decode 659 ms, oMLX join missing.",
+      "fix": "engine-adapter reports { engineRequestId, promptTokens, completionTokens, firstTokenMs, promptEvalMs, generationMs, generationTps, promptTps } from the engine's usage block via onRequestObserved; index.js correlates it to the session's requestId (per-session key map, FIFO by model), attaches omlxRequestId + contextTokens to the ledger row, persists request-observations.jsonl, and evidence.js joins historical rows at read time by requestId so Prefill and the oMLX join survive a restart.",
+      "tests": [
+        "engine adapter: a proxied request reports the engine id and prompt/generation timings",
+        "engine adapter: observationOf leaves every field null when the engine reports nothing",
+        "host plugin: the session's ledger row gains omlxRequestId and contextTokens after the request completes",
+        "host plugin: two concurrent sessions never cross-attribute an observation",
+        "host plugin: an uncorrelated observation leaves the joined fields null, never guessed",
+        "evidence adapter: the activity row exposes the joined values and never invents them",
+        "evidence adapter: a historical activity row is joined to its request observation",
+        "evidence adapter: without an observation the joined fields stay unknown"
+      ],
+      "caveats": [
+        "The engine's time_to_first_token / prompt_eval_duration are assumed to be seconds (consistent with the observed generation_duration 0.34 s); flagged in observationOf.",
+        "Only rows observed since this build are joined; rows from before the feature have no observation to join."
+      ]
     },
     {
       "id": "F-37-13",
       "at": "2026-12-05",
       "severity": "medium",
-      "status": "open",
+      "status": "partially-addressed",
       "text": "The Routing page's Ceiling card shows three gaps, two of them from unknown data presented as fact: (a) every context band reads em-dash because contextBuckets counts rows.filter(row.contextTokens > bucket.min) and every ledger row has contextTokens 0 (root cause F-37-12); (b) the header reads 'pool · 3 slots' because slots = headroomCeiling(medianContextTokens(rows)) and a median of 0 yields 3 - an invented number derived from missing data; (c) 'limit —' because limits.engineMax is null when the snapshot carries no engineMax and the selected decision records no concurrencyCeiling.",
       "evidence": "Owner screenshot 2026-12-05: Ceiling card, pool · 3 slots, ≤8k/≤32k/≤128k/≤256k/>256k all '—', '4 active · limit —', footer '30 tps floor · memory guard 230 GB · 65.2 / 230 GB used'.",
       "fix": "After F-37-12 lands: (1) bands fill from real contextTokens; (2) when no row has a known context, report slots/contextBucket as unknown instead of deriving from 0; (3) surface the binding ceiling: limits.concurrencyCeiling from the snapshot's engineMax and the selected decision's concurrencyCeiling, so 'limit' is real or explicitly unknown.",
-      "dependsOn": "F-37-12 (contextTokens capture), in flight with r37-local-telemetry"
+      "dependsOn": "F-37-12 (contextTokens capture), in flight with r37-local-telemetry",
+      "note": "The bands now fill from real contextTokens (F-37-12 join). The '3 slots from a median of 0' and the missing limit remain open."
     },
     {
       "id": "F-37-14",

@@ -709,6 +709,136 @@ export function apply(ctx, config = {}) {
     }
     return { ...snapshot, residents }
   }
+  // Run 37 (F-37-12): join the engine's per-request observation onto the ledger
+  // row of the session that issued the request. The claimed/pre-step path knows
+  // sessionId + requestId, so the host keeps a per-session map of the LATEST
+  // request key and the adapter's onRequestObserved callback consumes and clears
+  // it (a session has at most one in-flight engine request). Only when no key is
+  // set does the host fall back to model + nearest-time matching; the correlation
+  // actually used is recorded on the persisted observation so an unattributable
+  // case is visible, never guessed into a row.
+  const sessionIdOfAgent = (agent) => {
+    const id = agent?.id ?? agent?.session?.id ?? agent?.session?.header?.id
+    return typeof id === "string" ? id : null
+  }
+  const nowMs = () => {
+    const value = config.now ? config.now() : new Date()
+    return value instanceof Date ? value.getTime() : Number(value)
+  }
+  const requestKeysBySession = new Map() // sessionId -> { requestId, model, issuedAt }
+  const observationsFile = path.join(dataDir, "request-observations.jsonl")
+  const markRequestKey = (sessionId, requestId, model) => {
+    if (typeof sessionId !== "string" || sessionId.length === 0) return
+    if (typeof requestId !== "string" || requestId.length === 0) return
+    requestKeysBySession.set(sessionId, {
+      requestId,
+      model: typeof model === "string" && model.length > 0 ? model : null,
+      issuedAt: nowMs()
+    })
+  }
+  const ledgerRows = () => {
+    const listed = runtime.list()
+    return Array.isArray(listed?.rows) ? listed.rows : []
+  }
+  const attachObservationToRow = (row, observation) => {
+    if (row === null || typeof row !== "object") return false
+    if (typeof observation.engineRequestId === "string" && observation.engineRequestId.length > 0) {
+      row.omlxRequestId = observation.engineRequestId
+    }
+    if (typeof observation.promptTokens === "number" && Number.isFinite(observation.promptTokens)) {
+      row.contextTokens = observation.promptTokens
+    }
+    return true
+  }
+  const persistObservation = (observation) => {
+    try {
+      fs.mkdirSync(dataDir, { recursive: true })
+      fs.appendFileSync(observationsFile, JSON.stringify(observation) + "\n")
+    } catch {}
+  }
+  const correlateObservation = (model, observation) => {
+    // Primary: the per-session request key whose model matches, oldest first
+    // (FIFO so two sessions on one model keep their own observations).
+    let winner = null
+    for (const [sessionId, entry] of requestKeysBySession) {
+      if (entry.model !== model) continue
+      if (winner === null || entry.issuedAt < winner.issuedAt) winner = { sessionId, ...entry }
+    }
+    if (winner !== null) {
+      requestKeysBySession.delete(winner.sessionId)
+      return { correlation: "key", sessionId: winner.sessionId, requestId: winner.requestId, row: null }
+    }
+    // Fallback: the most recent unjoined ledger row for the model (nearest time).
+    const unjoined = ledgerRows()
+      .filter(
+        (row) =>
+          row !== null &&
+          typeof row === "object" &&
+          row.model === model &&
+          (row.omlxRequestId === null || row.omlxRequestId === undefined)
+      )
+      .sort((a, b) => {
+        const aAt = typeof a.at === "string" ? Date.parse(a.at) : Number.NaN
+        const bAt = typeof b.at === "string" ? Date.parse(b.at) : Number.NaN
+        return (Number.isFinite(bAt) ? bAt : 0) - (Number.isFinite(aAt) ? aAt : 0)
+      })
+    const row = unjoined[0] ?? null
+    if (row !== null) {
+      return {
+        correlation: "fallback",
+        sessionId: typeof row.agentId === "string" ? row.agentId : null,
+        requestId: typeof row.requestId === "string" ? row.requestId : null,
+        row
+      }
+    }
+    return { correlation: "none", sessionId: null, requestId: null, row: null }
+  }
+  const handleRequestObserved = (model, observation) => {
+    const result = correlateObservation(model, observation)
+    const row =
+      result.row ??
+      (result.correlation === "key" && result.requestId !== null
+        ? ledgerRows().find((entry) => entry !== null && typeof entry === "object" && entry.requestId === result.requestId) ?? null
+        : null)
+    attachObservationToRow(row, observation)
+    persistObservation({
+      ...observation,
+      model,
+      observedAt: new Date(nowMs()).toISOString(),
+      correlation: result.correlation,
+      sessionId: result.sessionId,
+      requestId: result.requestId,
+      rowId: row !== null && typeof row === "object" && typeof row.id === "string" ? row.id : null
+    })
+  }
+  // F-37-12: read-time join source for the Activity page - the newest observation
+  // for a requestId. Cached on the file's mtime so a read does not re-parse it.
+  let observationCache = { at: -1, byRequest: new Map() }
+  const observationsForRequest = (requestId) => {
+    if (typeof requestId !== "string" || requestId.length === 0) return null
+    try {
+      const stat = fs.statSync(observationsFile)
+      if (stat.mtimeMs !== observationCache.at) {
+        const byRequest = new Map()
+        for (const line of fs.readFileSync(observationsFile, "utf8").split("\n")) {
+          if (line.length === 0) continue
+          let entry
+          try {
+            entry = JSON.parse(line)
+          } catch {
+            continue
+          }
+          if (entry !== null && typeof entry === "object" && typeof entry.requestId === "string") {
+            byRequest.set(entry.requestId, entry)
+          }
+        }
+        observationCache = { at: stat.mtimeMs, byRequest }
+      }
+      return observationCache.byRequest.get(requestId) ?? null
+    } catch {
+      return null
+    }
+  }
   const engineAdapter = createEngineAdapter({
     // DEC-37-11: a role-scoped provider route returns the role's context window.
     roleWindowFor: (role) => {
@@ -721,6 +851,9 @@ export function apply(ctx, config = {}) {
         speedProber().samples.measured(modelId, tps)
       } catch {}
     },
+    // DEC-37-12: every proxied request also forwards its engine id and token/timing
+    // usage; the host joins it onto the issuing session's ledger row.
+    onRequestObserved: handleRequestObserved,
     getConnection: () => connection,
     // Injectable transport so a test can serve the engine surfaces without a
     // live engine; production leaves it undefined and uses global fetch.
@@ -1101,6 +1234,9 @@ export function apply(ctx, config = {}) {
     now: config.now,
     cacheMaxAgeMs: config.cacheMaxAgeMs,
     getRemoteModels: () => remoteModels,
+    // Run 37 F-37-12: join a historical ledger row to its recorded request
+    // observation so Prefill and the oMLX join survive a restart.
+    getObservations: observationsForRequest,
     getModelCapabilities: () => ({
       models: engineModelInfo,
       report:
@@ -1622,8 +1758,28 @@ export function apply(ctx, config = {}) {
   })
   ctx.on("session/event", application.handleTurnStart)
   ctx.on("session/disposed", application.handleSessionDisposed)
-  ctx.on("agent/inbox/claimed", application.handleClaimed)
-  ctx.on("agent/pre-step", application.handlePreStep)
+  // Run 37 (F-37-12): mark the latest request key for the session as the
+  // claimed/pre-step path applies the decision, so the adapter's completion
+  // observation can be joined back to the ledger row this session just wrote.
+  ctx.on("agent/inbox/claimed", (payload = {}) => {
+    const pending = application.handleClaimed(payload)
+    const sessionId = sessionIdOfAgent(payload?.agent)
+    if (sessionId !== null && pending !== null && typeof pending.requestId === "string") {
+      markRequestKey(sessionId, pending.requestId, pending.route?.model ?? null)
+    }
+    return pending
+  })
+  ctx.on("agent/pre-step", async (payload = {}, next) => {
+    const stepDecision = await application.handlePreStep(payload, next)
+    const sessionId = sessionIdOfAgent(payload?.agent)
+    if (sessionId !== null) {
+      const pending = application.pendingFor(sessionId)
+      if (pending !== null && typeof pending.requestId === "string") {
+        markRequestKey(sessionId, pending.requestId, pending.route?.model ?? null)
+      }
+    }
+    return stepDecision
+  })
 
   // Run 35 (R-35-01..03): the saved Context document drives pruning, the tool
   // subset and the inline summariser, and every value is read live at use - a

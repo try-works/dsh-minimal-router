@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { createEngineAdapter, engineBaseUrl, serializeMessages, serializeTools, toChunks } from "./engine-adapter.js"
+import { createEngineAdapter, engineBaseUrl, observationOf, serializeMessages, serializeTools, toChunks } from "./engine-adapter.js"
 
 const jsonResponse = (body, status = 200) => ({
   ok: status >= 200 && status < 300,
@@ -468,4 +468,75 @@ test("engine adapter: an unknown role route is not invented", async () => {
   })
   const unknown = await adapter.resolveModel("engine-xyz", "local-a")
   assert.equal(unknown.context.contextWindow, 262_144, "only known role routes are role-scoped")
+})
+
+// DEC-37-12: the adapter reports the engine's own request id and token/timing
+// usage as one observation through onRequestObserved (onRequestSpeed stays as-is).
+test("engine adapter: a proxied request reports the engine id and prompt/generation timings", async () => {
+  let clock = 5_000
+  const seen = []
+  const sse = (events) => {
+    const encoded = events.map((event) => new TextEncoder().encode("data: " + JSON.stringify(event) + "\n\n"))
+    let index = 0
+    return {
+      ok: true,
+      status: 200,
+      body: {
+        getReader: () => ({
+          read: async () => (index >= encoded.length ? { done: true, value: undefined } : { done: false, value: encoded[index++] })
+        })
+      }
+    }
+  }
+  const events = [
+    { id: "chatcmpl-b0df6131", model: "local-a", choices: [{ index: 0, delta: { role: "assistant", content: "hi" } }] },
+    {
+      choices: [{ index: 0, delta: { content: "!", finish_reason: "stop" } }],
+      usage: {
+        prompt_tokens: 321,
+        completion_tokens: 12,
+        total_tokens: 333,
+        time_to_first_token: 0.18,
+        prompt_eval_duration: 0.52,
+        generation_duration: 0.34,
+        generation_tokens_per_second: 189.9,
+        prompt_tokens_per_second: 617.3
+      }
+    }
+  ]
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => (url.endsWith("/chat/completions") ? sse(events) : jsonResponse({ data: [{ id: "local-a" }] })),
+    now: () => clock,
+    onRequestObserved: (model, observation) => seen.push({ model, observation })
+  })
+  const prepared = adapter.prepareCall("engine", "local-a")
+  for await (const _chunk of prepared.stream({ messages: [{ role: "user", content: "hi" }] })) void _chunk
+  assert.equal(seen.length, 1, "one request, one observation")
+  assert.equal(seen[0].model, "local-a")
+  assert.deepEqual(seen[0].observation, {
+    engineRequestId: "chatcmpl-b0df6131",
+    promptTokens: 321,
+    completionTokens: 12,
+    firstTokenMs: 180,
+    promptEvalMs: 520,
+    generationMs: 340,
+    generationTps: 189.9,
+    promptTps: 617.3
+  })
+})
+
+test("engine adapter: observationOf leaves every field null when the engine reports nothing", () => {
+  assert.deepEqual(observationOf({ choices: [] }, {}), {
+    engineRequestId: null,
+    promptTokens: null,
+    completionTokens: null,
+    firstTokenMs: null,
+    promptEvalMs: null,
+    generationMs: null,
+    generationTps: null,
+    promptTps: null
+  })
+  assert.deepEqual(observationOf(undefined, undefined).engineRequestId, null, "a missing body is not a guessed id")
+  assert.equal(observationOf({ id: "" }, { prompt_tokens: 4 }).promptTokens, 4, "the id stays null but the tokens are read")
 })

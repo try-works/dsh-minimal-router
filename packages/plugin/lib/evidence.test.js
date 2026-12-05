@@ -1110,3 +1110,51 @@ test("evidence adapter: engine and health carry the capability report", () => {
   assert.equal(health.capabilities.advertised, 7)
   assert.equal(health.capabilities.excluded, 1)
 })
+
+// Run 37 (F-37-12): the Activity row carries the joined observation values
+// (contextTokens from prompt tokens, omlxRequestId from the engine id), and an
+// unattributed row keeps 0 / null instead of a guessed value.
+test("evidence adapter: the activity row exposes the joined values and never invents them", () => {
+  const joined = row("joined", { omlxRequestId: "chatcmpl-b0df6131", contextTokens: 321 })
+  const unattributed = row("unattributed", { omlxRequestId: null, contextTokens: 0 })
+  const host = adapter({ rows: [joined, unattributed] })
+  const activity = host.activity()
+  assert.equal(activity.view.rows[0].omlxRequestId, "chatcmpl-b0df6131")
+  assert.equal(activity.view.rows[0].contextTokens, 321)
+  assert.equal(activity.view.rows[1].omlxRequestId, null)
+  assert.equal(activity.view.rows[1].contextTokens, 0)
+  assert.deepEqual(activity.view.joined, { total: 2, linked: 1, missing: 1 })
+})
+
+// Run 37 F-37-12: a historical ledger row is joined to its recorded request
+// observation at read time, so Prefill and the oMLX join survive a restart.
+test("evidence adapter: a historical activity row is joined to its request observation", () => {
+  const observations = {
+    "session-a:1": { engineRequestId: "chatcmpl-b0df6131", promptTokens: 5718, completionTokens: 42 }
+  }
+  const row = { id: "row-1", requestId: "session-a:1", role: "l2", decision: "local", gate: "floor", applied: true, at: "2026-11-27T09:00:00.000Z", contextTokens: 0, omlxRequestId: null }
+  const adapter = createEvidenceAdapter({
+    runtime: runtime([row]),
+    backend: { kind: "omlx", baseUrl: "http://127.0.0.1:11238" },
+    cache: cache(),
+    getObservations: (requestId) => observations[requestId] ?? null
+  })
+  const view = adapter.activity().view
+  const joined = view.rows.find((entry) => entry.requestId === "session-a:1")
+  assert.ok(joined, "the row is present")
+  assert.equal(joined.contextTokens, 5718, "prompt tokens come from the observation")
+  assert.equal(joined.omlxRequestId, "chatcmpl-b0df6131", "the engine id is the join")
+})
+
+test("evidence adapter: without an observation the joined fields stay unknown", () => {
+  const row = { id: "row-1", requestId: "session-a:1", role: "l2", decision: "local", gate: "floor", applied: true, at: "2026-11-27T09:00:00.000Z", contextTokens: 0, omlxRequestId: null }
+  const adapter = createEvidenceAdapter({
+    runtime: runtime([row]),
+    backend: { kind: "omlx", baseUrl: "http://127.0.0.1:11238" },
+    cache: cache(),
+    getObservations: () => null
+  })
+  const joined = adapter.activity().view.rows.find((entry) => entry.requestId === "session-a:1")
+  assert.equal(joined.contextTokens, 0, "not captured")
+  assert.equal(joined.omlxRequestId, null, "join missing")
+})

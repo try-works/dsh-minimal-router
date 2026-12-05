@@ -172,6 +172,39 @@ const usageOf = (usage) => {
 }
 
 /**
+ * Build the per-request observation the adapter reports after a completion.
+ * Every field is null unless the engine actually reports it - the adapter never
+ * invents a token count or a timing. oMLX reports durations in seconds (a live
+ * 64-token request read generation_duration 0.34 s), so the observation carries
+ * milliseconds; the per-second rates pass through unchanged.
+ * @param {object} body - the assembled chat-completion body (carries the id).
+ * @param {object} [usage] - the engine's usage block.
+ * @returns {{ engineRequestId: string|null, promptTokens: number|null, completionTokens: number|null, firstTokenMs: number|null, promptEvalMs: number|null, generationMs: number|null, generationTps: number|null, promptTps: number|null }}
+ */
+export const observationOf = (body, usage) => {
+  const u = usage !== null && typeof usage === "object" ? usage : body?.usage ?? {}
+  const finite = (value) => {
+    const number = Number(value)
+    return Number.isFinite(number) ? number : null
+  }
+  const secondsToMs = (value) => {
+    const number = Number(value)
+    return Number.isFinite(number) ? Math.round(number * 1000) : null
+  }
+  const id = typeof body?.id === "string" && body.id.length > 0 ? body.id : null
+  return {
+    engineRequestId: id,
+    promptTokens: finite(u.prompt_tokens),
+    completionTokens: finite(u.completion_tokens),
+    firstTokenMs: secondsToMs(u.time_to_first_token),
+    promptEvalMs: secondsToMs(u.prompt_eval_duration),
+    generationMs: secondsToMs(u.generation_duration),
+    generationTps: finite(u.generation_tokens_per_second),
+    promptTps: finite(u.prompt_tokens_per_second)
+  }
+}
+
+/**
  * Convert one non-streaming chat-completion body into the harness chunk protocol.
  * @param {object} body - engine response JSON.
  * @returns {Array<object>} StreamChunk sequence ending with finish.
@@ -308,7 +341,7 @@ export const readSseCompletion = async (response, now) => {
   return { body, decodeStart, decodeEnd, usage, tokens }
 }
 
-export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null, roleWindowFor = null } = {}) => {
+export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null, onRequestObserved = null, roleWindowFor = null } = {}) => {
   // The role's configured context window for a role-scoped provider route, or null
   // when the route is not role-scoped / the role has no finite window (the Advisor's
   // "no cap", DEC-37-05).
@@ -342,6 +375,15 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
     if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return
     try {
       onRequestSpeed(model, tokens / (elapsedMs / 1000))
+    } catch {}
+  }
+  // DEC-37-12: every proxied request also forwards its engine id and token/timing
+  // usage as one observation, so the ledger can join the local per-request facts
+  // (context tokens, oMLX request id) that the Activity page otherwise cannot see.
+  const reportObserved = (model, observation) => {
+    if (typeof onRequestObserved !== "function") return
+    try {
+      onRequestObserved(model, observation)
     } catch {}
   }
   const doFetch = typeof fetchImpl === "function" ? fetchImpl : (...args) => globalThis.fetch(...args)
@@ -589,6 +631,7 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
             } else if (assembled.decodeStart !== null && assembled.decodeEnd !== null) {
               reportSpeed(model, assembled.decodeStart, assembled.decodeEnd, assembled.tokens)
             }
+            reportObserved(model, observationOf(assembled.body, assembled.usage))
             for (const chunk of toChunks(assembled.body)) yield chunk
             return
           }
@@ -605,6 +648,7 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
           } catch {
             throw engineError("engine returned a non-JSON chat response", "SERVER")
           }
+          reportObserved(model, observationOf(body, body?.usage))
           for (const chunk of toChunks(body)) yield chunk
         })()
       }
