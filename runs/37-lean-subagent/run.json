@@ -1195,6 +1195,18 @@
       "fix": "Re-evidence the client edge with a real fetch line and redefine or drop dsh-runtime.",
       "at": "2026-12-05",
       "status": "fixed-in-wiremap-repair"
+    },
+    {
+      "id": "F-37-46",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "fixed",
+      "text": "The Overview's engine-status meter read the engine's lifetime average (23.9 tps, drawn red below the 30 floor) while the same model was measuring 230+ tps on real requests, because evidence.js projected engineTps straight from snapshot.observedTps instead of the fresh sample the floor routes on.",
+      "fix": "evidence.js now takes a getSpeed resolver and prefers a fresh probe/measured sample for the preferred model, reporting engineTpsSource 'live'; the engine reading remains the fallback with its own source preserved. Wired in index.js from speedProber().sampleFor(modelId).",
+      "tests": [
+        "evidence adapter: the overview engine tps prefers the fresh sample over the engine average",
+        "evidence adapter: without a fresh sample the overview keeps the engine reading"
+      ]
     }
   ],
   "analyses": [

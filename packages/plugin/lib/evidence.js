@@ -133,6 +133,10 @@ export function createEvidenceAdapter(options = {}) {
   // after the call returns, so a historical ledger row is joined at read time by
   // its requestId. Absent observations simply leave the fields unknown.
   const getObservations = typeof options.getObservations === "function" ? options.getObservations : null
+  // Run 37 DEC-37-09/14: the Overview's engine meter must show the FRESH speed the
+  // floor routes on, not the engine's lifetime average (which read 23.9 tps while
+  // the same model measured 230+ on real requests).
+  const getSpeed = typeof options.getSpeed === "function" ? options.getSpeed : null
   // Run 30 (DEC-30-02): the host's build id is optional — an adapter without one
   // simply omits the field, so a pre-handshake host can never fail decodeHealth.
   const buildId = typeof options.buildId === "string" && options.buildId.length > 0 ? options.buildId : null
@@ -329,8 +333,23 @@ export function createEvidenceAdapter(options = {}) {
       headroom: { used, atFloor, engineMax },
       // P2: the Overview's engine status Meter reads the same observed
       // throughput and memory headroom the Models/Routing evidence carries.
-      engineTps: snapshot === null ? null : snapshot.observedTps,
-      engineTpsSource: snapshot === null ? null : snapshot.observedTpsSource,
+      engineTps: (() => {
+        const fresh =
+          getSpeed !== null && snapshot !== null && typeof snapshot.preferredModel === "string"
+            ? getSpeed(snapshot.preferredModel)
+            : null
+        if (fresh !== null && typeof fresh === "object" && Number.isFinite(fresh.tps)) return fresh.tps
+        return snapshot === null ? null : snapshot.observedTps
+      })(),
+      engineTpsSource: (() => {
+        const fresh =
+          getSpeed !== null && snapshot !== null && typeof snapshot.preferredModel === "string"
+            ? getSpeed(snapshot.preferredModel)
+            : null
+        if (fresh !== null && typeof fresh === "object" && Number.isFinite(fresh.tps)) return "live"
+        if (snapshot === null) return null
+        return snapshot.observedTpsSource === "live" ? "live" : "historical"
+      })(),
       headroomRatio: snapshot === null ? null : snapshot.headroomRatio,
       ctxBucket,
       recent,

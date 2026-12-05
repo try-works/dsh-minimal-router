@@ -1158,3 +1158,30 @@ test("evidence adapter: without an observation the joined fields stay unknown", 
   assert.equal(joined.contextTokens, 0, "not captured")
   assert.equal(joined.omlxRequestId, null, "join missing")
 })
+
+// Run 37 DEC-37-09/14: the Overview's engine meter must read the FRESH speed the
+// floor routes on, not the engine's lifetime average.
+test("evidence adapter: the overview engine tps prefers the fresh sample over the engine average", () => {
+  const adapter = createEvidenceAdapter({
+    runtime: runtime([]),
+    backend: { kind: "omlx", baseUrl: "http://127.0.0.1:11238" },
+    cache: cache(),
+    getSpeed: (modelId) => (modelId === snapshot().preferredModel ? { tps: 240.5, source: "probe" } : null)
+  })
+  const view = adapter.overview()
+  const overview = view.view ?? view
+  assert.equal(overview.engineTps, 240.5, "the fresh probe reading wins over the average")
+  assert.equal(overview.engineTpsSource, "live")
+})
+
+test("evidence adapter: without a fresh sample the overview keeps the engine reading", () => {
+  const adapter = createEvidenceAdapter({
+    runtime: runtime([]),
+    backend: { kind: "omlx", baseUrl: "http://127.0.0.1:11238" },
+    cache: cache(),
+    getSpeed: () => null
+  })
+  const view = adapter.overview()
+  const overview = view.view ?? view
+  assert.equal(overview.engineTps, snapshot().observedTps, "the engine reading is the fallback")
+})

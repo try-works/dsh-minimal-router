@@ -1237,6 +1237,24 @@ export function apply(ctx, config = {}) {
     // Run 37 F-37-12: join a historical ledger row to its recorded request
     // observation so Prefill and the oMLX join survive a restart.
     getObservations: observationsForRequest,
+    // DEC-37-09/14: the Overview's engine meter shows the fresh probe/measured
+    // reading, never the engine's lifetime average.
+    getSpeed: (modelId) => {
+      try {
+        const sample = speedProber().sampleFor(modelId)
+        if (
+          sample !== null &&
+          typeof sample === "object" &&
+          sample.expired !== true &&
+          (sample.source === "probe" || sample.source === "measured") &&
+          typeof sample.tps === "number" &&
+          Number.isFinite(sample.tps)
+        ) {
+          return { tps: sample.tps, source: sample.source }
+        }
+      } catch {}
+      return null
+    },
     getModelCapabilities: () => ({
       models: engineModelInfo,
       report:
