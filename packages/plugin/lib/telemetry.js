@@ -481,17 +481,19 @@ export const createSpeedSamples = (options = {}) => {
     }
     if (!unknown && Number.isFinite(input.tokens)) sample.tokens = Math.max(0, Math.trunc(input.tokens))
     if (Number.isFinite(input.elapsedMs)) sample.elapsedMs = Math.max(0, Math.trunc(input.elapsedMs))
-    // R-37-02: the engine's historical average (source "measured") is polluted by
-    // prefill and short requests, so it must not overwrite a fresh DIRECT probe,
-    // which measures decode-only. The probe stays authoritative until it expires;
-    // the engine average is the fallback when no probe exists.
+    // R-37-02 / DEC-37-06 (Erik): the engine's own speed measure gates the floor
+    // at routing time, but the engine average is slow to move, so a model that fell
+    // below the floor needs a PROBE to show its recovery. Both are evidence that
+    // the model is AT LEAST that fast, so a fresh reading is never lowered or
+    // nulled by a weaker or failed one; once it expires the next reading rules.
     const existing = samples.get(modelId)
-    if (
-      input.source === "measured" &&
+    const existingAt = existing === undefined ? null : asDate(existing.at, now)
+    const existingFresh =
       existing !== undefined &&
-      existing.source === "probe" &&
-      ageOf(existing, asDate(sample.at, now)) < ttlMs
-    ) {
+      existingAt !== null &&
+      ageOf(existing, asDate(sample.at, now)) < ttlMs &&
+      typeof existing.tps === "number"
+    if (existingFresh && (unknown || existing.tps > sample.tps)) {
       return { ...existing }
     }
     samples.set(modelId, sample)

@@ -373,6 +373,27 @@ test("speed samples: an engine average never overwrites a fresh probe sample", (
   assert.equal(afterExpiry.source, "measured")
 })
 
+// DEC-37-06 (Erik): the engine's own measure gates the floor; a probe is the
+// recovery signal for a below-floor model. Both are evidence the model is at
+// least that fast, so a fresh reading is never lowered by a weaker one.
+test("speed samples: a fresh reading is never lowered by a weaker or failed one", () => {
+  const clock = speedClock()
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+
+  samples.record({ modelId: "local-a", tps: 60, source: "measured", at: clock.now() })
+  const lowered = samples.record({ modelId: "local-a", tps: 12, source: "probe", at: clock.now() })
+  assert.equal(lowered.tps, 60, "a probe does not lower the engine's fresh reading")
+  assert.equal(lowered.source, "measured")
+
+  samples.record({ modelId: "local-b", tps: 13.9, source: "measured", at: clock.now() })
+  const recovered = samples.record({ modelId: "local-b", tps: 127, source: "probe", at: clock.now() })
+  assert.equal(recovered.tps, 127, "a probe shows recovery above a stale engine average")
+  assert.equal(recovered.source, "probe")
+
+  const failed = samples.record({ modelId: "local-b", tps: null, source: "unknown", error: { kind: "timeout", message: "x" }, at: clock.now() })
+  assert.equal(failed.tps, 127, "a failed probe does not null a fresh good reading")
+})
+
 test("speed samples: an expired sample is unknown and cannot skip a model", () => {
   const clock = speedClock()
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
