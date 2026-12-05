@@ -371,3 +371,19 @@ test("buildMismatchCopy names both ids and the direction-agnostic remedy 'reload
   assert.match(copy, /Reload the page/)
   assert.match(copy, /restart DSH/)
 })
+
+// After a restart the plugin's route table can come up a moment after the page's
+// first fetch. A single 404 must not be reported as "not mounted".
+test("evidence client: a 404 is retried once before being reported", async () => {
+  const payload = fixtureModelsPayload()
+  let attempts = 0
+  const fetchImpl = (async () => {
+    attempts += 1
+    return attempts === 1
+      ? { ok: false, status: 404, json: async () => ({}) }
+      : { ok: true, status: 200, json: async () => payload }
+  }) as unknown as typeof fetch
+  const result = await fetchEvidence("models", { fetchImpl })
+  assert.equal(attempts, 2, "the 404 is retried exactly once")
+  assert.equal(result.ok, true, "the retry's payload is used")
+})

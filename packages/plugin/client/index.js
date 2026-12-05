@@ -66482,14 +66482,19 @@ var fetchEvidence = async (tab, options = {}) => {
   if (typeof request3 !== "function") {
     return { ok: false, status: null, message: "No fetch implementation is available.", retryable: false };
   }
+  const call = () => request3(evidencePath(tab, options.probe === true), {
+    method: "GET",
+    headers: { accept: "application/json" },
+    credentials: "same-origin",
+    cache: "no-store",
+    ...options.signal === void 0 ? {} : { signal: options.signal }
+  });
   try {
-    const response = await request3(evidencePath(tab, options.probe === true), {
-      method: "GET",
-      headers: { accept: "application/json" },
-      credentials: "same-origin",
-      cache: "no-store",
-      ...options.signal === void 0 ? {} : { signal: options.signal }
-    });
+    let response = await call();
+    if (response.status === 404) {
+      await new Promise((resolve7) => setTimeout(resolve7, 750));
+      if (options.signal?.aborted !== true) response = await call();
+    }
     if (!response.ok) {
       return { ok: false, status: response.status, message: evidenceStatusMessage(response.status), retryable: true };
     }

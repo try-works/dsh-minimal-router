@@ -291,14 +291,22 @@ export const fetchEvidence = async (
   if (typeof request !== "function") {
     return { ok: false, status: null, message: "No fetch implementation is available.", retryable: false }
   }
-  try {
-    const response = await request(evidencePath(tab, options.probe === true), {
+  const call = () =>
+    request(evidencePath(tab, options.probe === true), {
       method: "GET",
       headers: { accept: "application/json" },
       credentials: "same-origin",
       cache: "no-store",
       ...(options.signal === undefined ? {} : { signal: options.signal })
     })
+  try {
+    let response = await call()
+    // A 404 right after a restart means the route table is not up yet: retry once
+    // before telling the Owner the route is not mounted.
+    if (response.status === 404) {
+      await new Promise((resolve) => setTimeout(resolve, 750))
+      if (options.signal?.aborted !== true) response = await call()
+    }
     if (!response.ok) {
       return { ok: false, status: response.status, message: evidenceStatusMessage(response.status), retryable: true }
     }
