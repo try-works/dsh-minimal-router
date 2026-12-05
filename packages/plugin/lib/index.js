@@ -404,6 +404,8 @@ export function apply(ctx, config = {}) {
   // OFF for every session until the user enables it in that session. A profile
   // may pre-enable a session list for tests/CI via config.routedSessions.
   const sessionRouting = new Map()
+  // F-37-51: the recent-session rows the Overview lists, refreshed by the host.
+  let recentSessionsCache = []
   const sessionRoutingFile = path.join(dataDir, "session-routing.json")
   const persistSessionRouting = () => {
     try {
@@ -1094,6 +1096,7 @@ export function apply(ctx, config = {}) {
     } catch {}
   }, config.reprobeIntervalMs ?? BELOW_FLOOR_REPROBE_MS)
   speedReprobeTimer.unref?.()
+
   if (typeof ctx.effect === "function") {
     ctx.effect(() => () => clearInterval(speedReprobeTimer), "router.speedReprobe()")
   }
@@ -1255,6 +1258,8 @@ export function apply(ctx, config = {}) {
     // Run 37 F-37-12: join a historical ledger row to its recorded request
     // observation so Prefill and the oMLX join survive a restart.
     getObservations: observationsForRequest,
+    // F-37-51: the Overview's sessions card reads the cached recent-session list.
+    readSessions: () => recentSessionsCache,
     // DEC-37-09/14: the Overview's engine meter shows the fresh probe/measured
     // reading, never the engine's lifetime average.
     getSpeed: (modelId) => {
@@ -1458,6 +1463,22 @@ export function apply(ctx, config = {}) {
     // identity comes from DSH's sessionQuery when it is mounted; otherwise the
     // ledger's recent sessions are the honest fallback (a session that never made
     // a decision is only visible through sessionQuery).
+    const refreshRecentSessions = async () => {
+      try {
+        recentSessionsCache = await recentSessionRouting()
+      } catch {}
+      return recentSessionsCache
+    }
+    // F-37-51: keep the Overview's session list current (5 s is enough for a list
+    // that only changes when a session is created or a toggle flips).
+    const startSessionsRefresh = () => {
+      const timer = setInterval(() => void refreshRecentSessions(), 5_000)
+      timer.unref?.()
+      if (typeof webCtx.effect === "function") {
+        webCtx.effect(() => () => clearInterval(timer), "router.sessions()")
+      }
+      void refreshRecentSessions()
+    }
     const recentSessionRouting = async () => {
       const limit = 5
       const entries = []
@@ -1566,12 +1587,14 @@ export function apply(ctx, config = {}) {
         }
         sessionRouting.set(sessionId, { enabled, mainModel })
         persistSessionRouting()
+        void refreshRecentSessions()
         respondJson(res, 200, { sessionId, enabled, mainModel })
         return
       }
       res.writeHead(405, { "content-type": "text/plain; charset=utf-8", allow: "GET, POST", [AUTH_HEADER]: authLabel() })
       res.end()
     }
+    startSessionsRefresh()
     const sessionRoutingRoute = { kind: "exact", path: "/api/router/session-routing", handler: sessionRoutingHandler }
     if (typeof webCtx.effect === "function") {
       webCtx.effect(() => webCtx.webServer.register(sessionRoutingRoute), "router: /api/router/session-routing")

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs"
 import { test } from "node:test"
 import { Effect } from "effect"
 import { Story } from "@effect/ui/testing"
-import { Overview, OverviewMessage, SaveSettings, engineStatus, engineHost, roleSentence } from "./Overview.ts"
+import { Overview, OverviewMessage, OverviewSessionLabel, OverviewSessionStateText, SaveSettings, engineStatus, engineHost, roleSentence } from "./Overview.ts"
 import { fixturePolicy } from "../../domain/src/policy.ts"
 import { defaultContextSettings } from "../../domain/src/context-settings.ts"
 import { defaultRoleChain } from "../../domain/src/roles.ts"
@@ -277,4 +277,17 @@ test("source: the Overview writes the settings document and never the policy", (
   assert.match(source, /putSettings\(/)
   assert.doesNotMatch(source, /"\/api\/router\/policy"/, "DEC-34-13: no second write path")
   assert.doesNotMatch(source, /CommittedScope/, "the policy sentence editors are gone with the policy statements")
+})
+
+// F-37-51: routing is per session, so the Overview lists recent sessions and their
+// own state; the toggle writes the same store the model picker writes.
+test("overview: the sessions card lists each session's routing state", () => {
+  const sessions = [
+    { id: "s-1", title: "stateful language models", updatedAt: "2026-12-05T16:00:00.000Z", live: true, enabled: false },
+    { id: "s-2", title: null, updatedAt: null, live: false, enabled: true }
+  ]
+  assert.equal(OverviewSessionLabel(sessions[0]), "stateful language models", "the title wins when present")
+  assert.equal(OverviewSessionLabel(sessions[1]), "s-2", "the id is the fallback, never an empty row")
+  assert.equal(OverviewSessionStateText(sessions[0]), "Routing off")
+  assert.equal(OverviewSessionStateText(sessions[1]), "Routing on")
 })

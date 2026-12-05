@@ -137,6 +137,9 @@ export function createEvidenceAdapter(options = {}) {
   // floor routes on, not the engine's lifetime average (which read 23.9 tps while
   // the same model measured 230+ on real requests).
   const getSpeed = typeof options.getSpeed === "function" ? options.getSpeed : null
+  // F-37-51: the recent-session rows the Overview's routing card lists (a cached
+  // read the host refreshes; the page never blocks on DSH session enumeration).
+  const readSessions = typeof options.readSessions === "function" ? options.readSessions : null
   // Run 30 (DEC-30-02): the host's build id is optional — an adapter without one
   // simply omits the field, so a pre-handshake host can never fail decodeHealth.
   const buildId = typeof options.buildId === "string" && options.buildId.length > 0 ? options.buildId : null
@@ -378,7 +381,9 @@ export function createEvidenceAdapter(options = {}) {
       // The four role chips read this document (roles.l1/l2/l3/advisor.model and
       // roles.l3.enabled); the local-engine line reads the adapter block below.
       settings: readSettings(),
-      engine: engineProjection()
+      engine: engineProjection(),
+      // F-37-51: routing is per session - the recent sessions and their state.
+      sessions: readSessions !== null ? readSessions() : []
     }
   }
 

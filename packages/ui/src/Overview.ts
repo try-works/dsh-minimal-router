@@ -62,6 +62,13 @@ export const OverviewCss = [
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
+  ".router-sessions { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); width: 100%; }",
+  ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); }",
+  ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
+  ".router-sessions-meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-meta); }",
+  ".router-session-row { display: flex; align-items: center; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 6px 0; font-family: var(--font-ui); font-size: var(--text-meta); }",
+  ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); }",
+  ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); color: var(--color-meta); }",
   ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
   /* The page's own error line (the one error role) and the recent-calls list:
      classes, not inline styles (F-34-15). The two remaining inline values are
@@ -122,6 +129,19 @@ const OverviewViewSchema = Schema.NullOr(
     // source), so the field accepts null as well as absence.
     engineTpsSource: Schema.optional(Schema.NullOr(Schema.Literals(["live", "historical"]))),
     headroomRatio: Schema.optional(Schema.NullOr(Schema.Number)),
+    // F-37-51: routing is per session, so the Overview lists the recent sessions
+    // and their state instead of claiming a global on/off.
+    sessions: Schema.optional(
+      Schema.Array(
+        Schema.Struct({
+          id: Schema.String,
+          title: Schema.NullOr(Schema.String),
+          updatedAt: Schema.NullOr(Schema.String),
+          live: Schema.Boolean,
+          enabled: Schema.Boolean
+        })
+      )
+    ),
     // DEC-34-13: the same settings document the Roles page loads, mirrored to
     // policy.mainModel by the host on every read.
     settings: Schema.optional(Schema.NullOr(SettingsDocSchema)),
@@ -148,7 +168,21 @@ export const OverviewMessage = UiSchema.TaggedEnum({
     field: Schema.String,
     message: Schema.String
   },
-  RetryRoleSave: {}
+  RetryRoleSave: {},
+  // F-37-51: the per-session routing toggle. It writes the same store the model
+  // picker writes, so the two can never disagree.
+  RequestedToggleSession: { sessionId: Schema.String, enabled: Schema.Boolean },
+  SessionRoutingChanged: {
+    sessions: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        title: Schema.NullOr(Schema.String),
+        updatedAt: Schema.NullOr(Schema.String),
+        live: Schema.Boolean,
+        enabled: Schema.Boolean
+      })
+    )
+  }
 })
 
 type OverviewMessageType = typeof OverviewMessage.Type
@@ -434,6 +468,63 @@ export const SaveSettings = Command.make(
     )
 )
 
+/**
+ * F-37-51: toggle one session's routing through /api/router/session-routing - the
+ * same endpoint and body the model picker's auto-routing switch posts, so the two
+ * controls share one store and cannot disagree.
+ */
+export const ToggleSessionRouting = Command.make(
+  "ToggleSessionRouting",
+  { args: { sessionId: Schema.String, enabled: Schema.Boolean } },
+  ({ sessionId, enabled }) =>
+    Effect.gen(function* () {
+      const response = yield* Effect.tryPromise({
+        try: () =>
+          fetch("/api/router/session-routing", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: { "content-type": "application/json", accept: "application/json" },
+            body: JSON.stringify({ sessionId, enabled })
+          }),
+        catch: () => "network"
+      }).pipe(Effect.catch(() => Effect.succeed(null)))
+      if (response === null || typeof response.json !== "function") {
+        return OverviewMessage.SessionRoutingChanged({ sessions: [] })
+      }
+      const settled = yield* Effect.tryPromise({
+        try: () => response.json(),
+        catch: () => null
+      }).pipe(Effect.catch(() => Effect.succeed(null)))
+      const listed = yield* Effect.tryPromise({
+        try: () =>
+          fetch("/api/router/session-routing", {
+            credentials: "same-origin",
+            cache: "no-store",
+            headers: { accept: "application/json" }
+          }).then((res) => res.json()),
+        catch: () => null
+      }).pipe(Effect.catch(() => Effect.succeed(null)))
+      const rows = listed !== null && typeof listed === "object" && Array.isArray(listed.sessions) ? listed.sessions : []
+      return OverviewMessage.SessionRoutingChanged({
+        sessions: rows.filter((row: { id?: unknown }) => row !== null && typeof row === "object" && typeof row.id === "string").map((row: { id: string; title?: unknown; updatedAt?: unknown; live?: unknown; enabled?: unknown }) => ({
+          id: row.id,
+          title: typeof row.title === "string" ? row.title : null,
+          updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
+          live: row.live === true,
+          enabled: row.enabled === true
+        }))
+      })
+    })
+)
+
+/** F-37-51: a session row's label - the title when it has one, else its id. */
+export const OverviewSessionLabel = (row: { id: string; title: string | null }): string =>
+  row.title !== null && row.title.length > 0 ? row.title : row.id
+
+/** F-37-51: the routing state word a row's toggle carries. */
+export const OverviewSessionStateText = (row: { enabled: boolean }): string =>
+  row.enabled ? "Routing on" : "Routing off"
+
 const OverviewDef = Html.component({
   name: "Overview",
   props: Schema.Struct({
@@ -453,6 +544,16 @@ const OverviewDef = Html.component({
     // did not carry one (the page then says so instead of inventing values).
     settings: Schema.NullOr(SettingsDocSchema),
     engine: Schema.NullOr(EngineInfoSchema),
+    // F-37-51: the recent-session rows the toggle list renders.
+    sessions: Schema.Array(
+      Schema.Struct({
+        id: Schema.String,
+        title: Schema.NullOr(Schema.String),
+        updatedAt: Schema.NullOr(Schema.String),
+        live: Schema.Boolean,
+        enabled: Schema.Boolean
+      })
+    ),
     selectOpen: Schema.NullOr(Schema.String),
     pending: Schema.Boolean,
     saveError: Schema.NullOr(Schema.String),
@@ -467,6 +568,7 @@ const OverviewDef = Html.component({
 export const Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
+    sessions: Array.isArray(props.overview?.sessions) ? props.overview.sessions : [],
     overview: props.overview,
     models: props.models,
     policyError: props.policyError,
@@ -483,6 +585,12 @@ export const Overview = OverviewDef.make({
   // document; there is nothing to preserve in place (Run 20 R-20-01 retired the
   // editor that needed it).
   update: {
+    RequestedToggleSession: ($, { sessionId, enabled }) => {
+      // Optimistic: the row flips at once, then the command re-reads the list.
+      const flipped = $.model.sessions.map((row) => (row.id === sessionId ? { ...row, enabled } : row))
+      return $.evolve({ sessions: flipped }).run(ToggleSessionRouting.make({ sessionId, enabled }))
+    },
+    SessionRoutingChanged: ($, { sessions }) => ($.model.sessions.length === 0 && sessions.length === 0 ? $.model : $.evolve({ sessions })),
     RequestedOpenSelect: ($, { path }) => $.evolve({ selectOpen: path }),
     RequestedCloseSelect: ($, { path }) =>
       $.model.selectOpen === path ? $.evolve({ selectOpen: null }) : $.model,
@@ -590,6 +698,35 @@ export const Overview = OverviewDef.make({
             h.div.class("router-meter-status").children(status.statusLine)
           )
     })
+    const sessions = model.sessions
+    // F-37-51: routing is per session, so the page lists the recent sessions and
+    // their own state. A toggle writes the same store the model picker writes.
+    const sessionsCard = h.div
+      .class("router-sessions")
+      .attr("data-sessions-card", "")
+      .children(
+        h.div.class("router-sessions-head").children(
+          h.span.class("router-sessions-label").children("Sessions · routing"),
+          h.span.class("router-sessions-meta").children(sessions.length === 0 ? "none" : String(sessions.length))
+        ),
+        ...(sessions.length === 0
+          ? [h.p.class("router-note").children("No recent sessions")]
+          : sessions.map((row: { id: string; title: string | null; updatedAt: string | null; live: boolean; enabled: boolean }) =>
+              h.div.class("router-session-row").attr("data-session-row", row.id).children(
+                h.span.class("router-session-title").children(OverviewSessionLabel(row)),
+                h.span.class("router-session-meta").children(
+                  (row.live ? "live · " : "") + (row.updatedAt === null ? "" : row.updatedAt.slice(11, 16))
+                ),
+                Button(h, {
+                  onPress: OverviewMessage.RequestedToggleSession({ sessionId: row.id, enabled: !row.enabled })
+                })
+                  .class("router-session-toggle")
+                  .attr("data-control", "")
+                  .attr("data-session-enabled", row.enabled ? "true" : "false")
+                  .children(OverviewSessionStateText(row))
+              )
+            ))
+      )
     const recent = model.overview === null ? [] : model.overview.recent
     return PageFrame(h, {
       // Run 34 P3 (DEC-34-04 / DEC-34-07): no footer status line and no page
@@ -631,6 +768,7 @@ export const Overview = OverviewDef.make({
               ]),
           Separator(h).class("router-rule"),
           meter,
+          sessionsCard,
           Separator(h).class("router-rule"),
           ...(recent.length === 0
             ? [

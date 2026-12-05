@@ -65290,6 +65290,13 @@ var OverviewCss = [
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
+  ".router-sessions { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); width: 100%; }",
+  ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); }",
+  ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
+  ".router-sessions-meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-meta); }",
+  ".router-session-row { display: flex; align-items: center; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 6px 0; font-family: var(--font-ui); font-size: var(--text-meta); }",
+  ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); }",
+  ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); color: var(--color-meta); }",
   ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
   /* The page's own error line (the one error role) and the recent-calls list:
      classes, not inline styles (F-34-15). The two remaining inline values are
@@ -65346,6 +65353,19 @@ var OverviewViewSchema = Schema_exports.NullOr(
     // source), so the field accepts null as well as absence.
     engineTpsSource: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Literals(["live", "historical"]))),
     headroomRatio: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
+    // F-37-51: routing is per session, so the Overview lists the recent sessions
+    // and their state instead of claiming a global on/off.
+    sessions: Schema_exports.optional(
+      Schema_exports.Array(
+        Schema_exports.Struct({
+          id: Schema_exports.String,
+          title: Schema_exports.NullOr(Schema_exports.String),
+          updatedAt: Schema_exports.NullOr(Schema_exports.String),
+          live: Schema_exports.Boolean,
+          enabled: Schema_exports.Boolean
+        })
+      )
+    ),
     // DEC-34-13: the same settings document the Roles page loads, mirrored to
     // policy.mainModel by the host on every read.
     settings: Schema_exports.optional(Schema_exports.NullOr(SettingsDocSchema)),
@@ -65369,7 +65389,21 @@ var OverviewMessage = UiSchema_exports.TaggedEnum({
     field: Schema_exports.String,
     message: Schema_exports.String
   },
-  RetryRoleSave: {}
+  RetryRoleSave: {},
+  // F-37-51: the per-session routing toggle. It writes the same store the model
+  // picker writes, so the two can never disagree.
+  RequestedToggleSession: { sessionId: Schema_exports.String, enabled: Schema_exports.Boolean },
+  SessionRoutingChanged: {
+    sessions: Schema_exports.Array(
+      Schema_exports.Struct({
+        id: Schema_exports.String,
+        title: Schema_exports.NullOr(Schema_exports.String),
+        updatedAt: Schema_exports.NullOr(Schema_exports.String),
+        live: Schema_exports.Boolean,
+        enabled: Schema_exports.Boolean
+      })
+    )
+  }
 });
 var engineHost = (endpoint) => {
   if (endpoint === null) return "the configured engine";
@@ -65536,6 +65570,48 @@ var SaveSettings = Command_exports.make(
     )
   )
 );
+var ToggleSessionRouting = Command_exports.make(
+  "ToggleSessionRouting",
+  { args: { sessionId: Schema_exports.String, enabled: Schema_exports.Boolean } },
+  ({ sessionId, enabled }) => Effect_exports.gen(function* () {
+    const response = yield* Effect_exports.tryPromise({
+      try: () => fetch("/api/router/session-routing", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ sessionId, enabled })
+      }),
+      catch: () => "network"
+    }).pipe(Effect_exports.catch(() => Effect_exports.succeed(null)));
+    if (response === null || typeof response.json !== "function") {
+      return OverviewMessage.SessionRoutingChanged({ sessions: [] });
+    }
+    const settled2 = yield* Effect_exports.tryPromise({
+      try: () => response.json(),
+      catch: () => null
+    }).pipe(Effect_exports.catch(() => Effect_exports.succeed(null)));
+    const listed = yield* Effect_exports.tryPromise({
+      try: () => fetch("/api/router/session-routing", {
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { accept: "application/json" }
+      }).then((res) => res.json()),
+      catch: () => null
+    }).pipe(Effect_exports.catch(() => Effect_exports.succeed(null)));
+    const rows = listed !== null && typeof listed === "object" && Array.isArray(listed.sessions) ? listed.sessions : [];
+    return OverviewMessage.SessionRoutingChanged({
+      sessions: rows.filter((row) => row !== null && typeof row === "object" && typeof row.id === "string").map((row) => ({
+        id: row.id,
+        title: typeof row.title === "string" ? row.title : null,
+        updatedAt: typeof row.updatedAt === "string" ? row.updatedAt : null,
+        live: row.live === true,
+        enabled: row.enabled === true
+      }))
+    });
+  })
+);
+var OverviewSessionLabel = (row) => row.title !== null && row.title.length > 0 ? row.title : row.id;
+var OverviewSessionStateText = (row) => row.enabled ? "Routing on" : "Routing off";
 var OverviewDef = Html_exports.component({
   name: "Overview",
   props: Schema_exports.Struct({
@@ -65555,6 +65631,16 @@ var OverviewDef = Html_exports.component({
     // did not carry one (the page then says so instead of inventing values).
     settings: Schema_exports.NullOr(SettingsDocSchema),
     engine: Schema_exports.NullOr(EngineInfoSchema),
+    // F-37-51: the recent-session rows the toggle list renders.
+    sessions: Schema_exports.Array(
+      Schema_exports.Struct({
+        id: Schema_exports.String,
+        title: Schema_exports.NullOr(Schema_exports.String),
+        updatedAt: Schema_exports.NullOr(Schema_exports.String),
+        live: Schema_exports.Boolean,
+        enabled: Schema_exports.Boolean
+      })
+    ),
     selectOpen: Schema_exports.NullOr(Schema_exports.String),
     pending: Schema_exports.Boolean,
     saveError: Schema_exports.NullOr(Schema_exports.String),
@@ -65568,6 +65654,7 @@ var OverviewDef = Html_exports.component({
 var Overview = OverviewDef.make({
   init: ({ props }) => ({
     policy: props.initialPolicy,
+    sessions: Array.isArray(props.overview?.sessions) ? props.overview.sessions : [],
     overview: props.overview,
     models: props.models,
     policyError: props.policyError,
@@ -65584,6 +65671,11 @@ var Overview = OverviewDef.make({
   // document; there is nothing to preserve in place (Run 20 R-20-01 retired the
   // editor that needed it).
   update: {
+    RequestedToggleSession: ($, { sessionId, enabled }) => {
+      const flipped = $.model.sessions.map((row) => row.id === sessionId ? { ...row, enabled } : row);
+      return $.evolve({ sessions: flipped }).run(ToggleSessionRouting.make({ sessionId, enabled }));
+    },
+    SessionRoutingChanged: ($, { sessions: sessions2 }) => $.model.sessions.length === 0 && sessions2.length === 0 ? $.model : $.evolve({ sessions: sessions2 }),
     RequestedOpenSelect: ($, { path }) => $.evolve({ selectOpen: path }),
     RequestedCloseSelect: ($, { path }) => $.model.selectOpen === path ? $.evolve({ selectOpen: null }) : $.model,
     PickedRoleSetting: ($, { path, value: value3 }) => {
@@ -65665,6 +65757,24 @@ var Overview = OverviewDef.make({
         h3.div.class("router-meter-status").children(status.statusLine)
       )
     });
+    const sessions2 = model.sessions;
+    const sessionsCard = h3.div.class("router-sessions").attr("data-sessions-card", "").children(
+      h3.div.class("router-sessions-head").children(
+        h3.span.class("router-sessions-label").children("Sessions \xB7 routing"),
+        h3.span.class("router-sessions-meta").children(sessions2.length === 0 ? "none" : String(sessions2.length))
+      ),
+      ...sessions2.length === 0 ? [h3.p.class("router-note").children("No recent sessions")] : sessions2.map(
+        (row) => h3.div.class("router-session-row").attr("data-session-row", row.id).children(
+          h3.span.class("router-session-title").children(OverviewSessionLabel(row)),
+          h3.span.class("router-session-meta").children(
+            (row.live ? "live \xB7 " : "") + (row.updatedAt === null ? "" : row.updatedAt.slice(11, 16))
+          ),
+          Button(h3, {
+            onPress: OverviewMessage.RequestedToggleSession({ sessionId: row.id, enabled: !row.enabled })
+          }).class("router-session-toggle").attr("data-control", "").attr("data-session-enabled", row.enabled ? "true" : "false").children(OverviewSessionStateText(row))
+        )
+      )
+    );
     const recent = model.overview === null ? [] : model.overview.recent;
     return PageFrame(h3, {
       // Run 34 P3 (DEC-34-04 / DEC-34-07): no footer status line and no page
@@ -65693,6 +65803,7 @@ var Overview = OverviewDef.make({
           ],
           Separator(h3).class("router-rule"),
           meter,
+          sessionsCard,
           Separator(h3).class("router-rule"),
           ...recent.length === 0 ? [
             h3.div.class("router-recent-empty").children("No calls yet")
@@ -66515,7 +66626,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "27a469aa589b95825fcad0f8d7a39593fe2557b00a2ca0500cdb2afc67267b7a" : "";
+var clientBuildId = true ? "05bec211f5afe235f2510ce06128a98aa892db2e48f29d84d53d5093c2fc8bba" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;

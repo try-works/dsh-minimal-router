@@ -655,6 +655,8 @@ test("host plugin: injects webServer and mounts the nine exact routes", async ()
     "router: /api/router/engine",
     "router: /api/router/overview",
     "router: /api/router/settings",
+    // F-37-51: the sessions refresh effect sits between the route registrations.
+    "router.sessions()",
     "router: /api/router/session-routing",
     "router: /api/router/policy",
     "router: /api/router/settings/pages",
