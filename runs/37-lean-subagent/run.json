@@ -786,6 +786,20 @@
       "impact": "No live A/B is possible by file edit; verification must use the API, a restart, or an isolated instance.",
       "evidence": "runs/37-lean-subagent/verification/arm-with.json and arm-without.json are byte-identical in every measured field.",
       "note": "Not a regression: settings changed through the Settings UI apply live; only an on-disk edit needs a restart. Recorded for a later run."
+    },
+    {
+      "id": "F-37-10",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "open",
+      "text": "An explicitly requested model for a spawned child is overridden by the depth role: spawning the advisor auditor with provider deepseek-official / model deepseek-v4-pro produced ledger row 'l2 | Qwen4-35B | 277.1 tps meets floor' - the child ran on the local L2 model. roleOf() maps only depth -> l1/l2/l3 and its own comment says 'The Advisor is a spawn role, not a depth, so it never appears here', so roles.advisor.model is unreachable through the subagent tool.",
+      "impact": "The Advisor role cannot be selected by a caller; any request that names a model for a child is silently replaced. That contradicts the DSH subagent tool's model-selection contract and makes the advisor configuration decorative.",
+      "options": [
+        "honour an explicitly requested provider/model for a child (skip role routing when the caller pinned one)",
+        "add an advisor marker the tool sets (agent_preset or a dedicated param) that roleOf maps to 'advisor'",
+        "document the advisor as unavailable for spawned children"
+      ],
+      "evidence": "ledger 02:44:35 l2 Qwen4-35B-A3B-oQ4e-mtp 277.1 tps (the requested deepseek-v4-pro was not used); routing.js roleOf (depth only)."
     }
   ],
   "analyses": [
