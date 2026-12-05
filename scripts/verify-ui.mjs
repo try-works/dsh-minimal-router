@@ -297,7 +297,7 @@ const committedHash = createHash("sha256").update(committed).digest("hex")
 const probe = committed.slice(Math.floor(committed.length / 2), Math.floor(committed.length / 2) + 400)
 const identity = await ev(`(async () => {
   const entries = performance.getEntriesByType("resource").map((e) => e.name)
-  const url = entries.find((u) => u.includes("@dsh-local-router/plugin/client"))
+  const url = entries.find((u) => u.includes("@try-works/dsh-minimal-router/client"))
   if (url === undefined) return { url: null }
   const body = await (await fetch(url, { credentials: "same-origin" })).text()
   const offset = body.indexOf(` + JSON.stringify(probe) + `)
@@ -318,7 +318,7 @@ const buildIdSource = (await import("node:fs")).readFileSync("packages/plugin/li
 const committedBuildId = (/export const buildId = "([0-9a-f]{64})"/.exec(buildIdSource) ?? [])[1] ?? null
 const handshake = await ev(`(async () => {
   const entries = performance.getEntriesByType("resource").map((e) => e.name)
-  const url = entries.find((u) => u.includes("@dsh-local-router/plugin/client"))
+  const url = entries.find((u) => u.includes("@try-works/dsh-minimal-router/client"))
   let hostBuildId = null
   try {
     const health = await (await fetch("/api/router/health", { credentials: "same-origin" })).json()

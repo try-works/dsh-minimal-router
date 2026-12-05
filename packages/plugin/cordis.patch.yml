@@ -1,6 +1,6 @@
 - insert:
     - id: router
-      name: "@dsh-local-router/plugin"
+      name: "@try-works/dsh-minimal-router"
       config:
         localSelectionProvider: engine
         policy:

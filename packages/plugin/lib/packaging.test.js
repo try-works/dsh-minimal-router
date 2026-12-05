@@ -9,7 +9,7 @@ const pluginRoot = join(here, "..")
 const pkg = JSON.parse(readFileSync(join(pluginRoot, "package.json"), "utf8"))
 
 test("packaging: the plugin is a versioned, packable package", () => {
-  assert.equal(pkg.name, "@dsh-local-router/plugin")
+  assert.equal(pkg.name, "@try-works/dsh-minimal-router")
   assert.match(pkg.version, /^\d+\.\d+\.\d+$/)
   assert.notEqual(pkg.version, "0.0.0")
   assert.notEqual(pkg.private, true, "private:true blocks a package artifact")

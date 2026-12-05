@@ -1,5 +1,5 @@
 window.__ModuleLoader__.load({
-  id: "@dsh-local-router/plugin",
+  id: "@try-works/dsh-minimal-router",
   factory(require) {
     var module = { exports: {} };
     var exports = module.exports;

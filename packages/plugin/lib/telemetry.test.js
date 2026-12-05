@@ -409,6 +409,35 @@ test("speed prober: a boot sweep probes over an engine-only sample", async () =>
   assert.equal(prober.sampleFor("local-a").tps, 120, "the probe replaces the lagging average")
 })
 
+// F-37-02 (decisive): the prober is created with baseUrl/apiKey but the default
+// probe path dropped them and fell back to DEFAULT_OMLX_BASE_URL (port 8000, no
+// auth), so the host's sweep probed a dead port and oMLX total_requests never
+// moved. The default probe must honour the configured endpoint and key.
+test("speed prober: the default probe targets the configured baseUrl with the api key", async () => {
+  const calls = []
+  const headers = []
+  const originalFetch = globalThis.fetch
+  globalThis.fetch = async (url, init) => {
+    calls.push(String(url))
+    headers.push(init?.headers ?? {})
+    return {
+      status: 200,
+      body: undefined,
+      text: async () => JSON.stringify({ choices: [{ message: { content: "pong" } }], usage: { completion_tokens: 1 } })
+    }
+  }
+  try {
+    const prober = telemetryProbe.createSpeedProber({ baseUrl: "http://127.0.0.1:11238", apiKey: "sk-erik" })
+    const result = await prober.sweep(["local-a"])
+    assert.deepEqual(result.probed, ["local-a"], "the boot sweep probes the local model")
+    assert.equal(calls.length, 1)
+    assert.equal(calls[0], "http://127.0.0.1:11238/v1/chat/completions", "the probe targets the configured endpoint, not the 8000 default")
+    assert.equal(headers[0].Authorization, "Bearer sk-erik", "the probe carries the configured api key")
+  } finally {
+    globalThis.fetch = originalFetch
+  }
+})
+
 test("speed samples: an expired sample is unknown and cannot skip a model", () => {
   const clock = speedClock()
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })

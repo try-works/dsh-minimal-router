@@ -69,7 +69,7 @@ if (!bundled.ok) {
 }
 const wrapped =
   'window.__ModuleLoader__.load({\n' +
-  '  id: "@dsh-local-router/plugin",\n' +
+  '  id: "@try-works/dsh-minimal-router",\n' +
   '  factory(require) {\n' +
   '    var module = { exports: {} };\n' +
   '    var exports = module.exports;\n' +
