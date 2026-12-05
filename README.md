@@ -1,42 +1,81 @@
 # dsh-minimal-router
 
-A DSH plugin that routes agent and subagent requests between the local oMLX pool and
-remote models — and explains every decision.
+A DSH plugin that routes every agent turn - including every spawned worker and assistant - between your **local MLX engine** and **remote models**, and shows exactly why. It also makes subagents *small*: a lean preset, a role-scoped context window and tool results pruned to references before they ever reach the child.
 
-The router is configured through **Story UX**: settings are rendered as a sentence whose
-fragments are the configuration, and each fragment is a clickable chip that opens its own
-editor. The model and role fragments write the role/context settings document; the floor and
-the policy revision live in the policy itself. Every other page is evidence for that sentence.
+Every number in this README was measured on a live install (macOS, oMLX 0.8.3 serving Qwen4-35B-A3B, DSH desktop). Sources are given per row so you can re-check them.
 
-- [Architecture](docs/ARCHITECTURE.md) — prose context; the architecture blueprint and diagrams live in Paper ([page p-3-0](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-3-0)) and are maintained with `.agents/skills/architecture-blueprint`
-- [Design system](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-4-0) — pages, surfaces, foundations/theme, components/variants, states and page compositions
-- [States and state machines](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-G-0) — canonical SM1–SM4, maintained across runs
-- [Task board](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-5-0) — every T1 task has a run page; intents without a run page live on T5; templates, run protocol and card anatomy
-- [Run 01 — 01-m0-mount-spike](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-B-0) — first real run: R1, S1–S7, R8, run and subagent scratch
-- [Process 01 — foundations setup](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-6-0) — archived process record, not a real run
-- [Process 02 — workflow adaptation](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-7-0) — archived process record
-- [Process 03 — agent bridge](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-8-0) — archived process record
-- [Process 04 — run template](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-A-0) — the template: R1, S1–S7 artifacts, R8, run and per-subagent scratch; copy per run
-- [Run 04 — 04-m2-host-routing](https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-E-0) — M2 host routing with real oMLX telemetry, backend-agnostic LocalBackend and DSH model selection
-- [Workflow](docs/WORKFLOW.md) — approved task-first, eight-gate, R1–R8 run contract
-- [Agent bridge](docs/AGENT-BRIDGE.md) — DSH teams/subagents/shared tasks → Paper R8
-- [Paper MCP](docs/PAPER-MCP.md) — required profile bridge, verification and P0 runbook
-- [Story UX](docs/STORY-UX.md)
-- [Vendoring](docs/VENDORING.md) — Effect, Effect UI, Alchemy Domain and UI SDK are pinned
-  under `vendor/` (`pnpm vendor`, `pnpm vendor:verify`, `pnpm smoke`)
-- [Agent guide](AGENTS.md) — vision, stack, plugin knowledge and conventions
-- [DSH UI](docs/DSH-UI.md) — the full screen set inside DSH, the three entry slots, and the per-page specs
-- Design source: Paper file `01M886MM65ERCVH3JBN3RP81N8` ("dsh-concurrency-scheduler", page "Model router")
-- Documentation plugins live in their own repositories, separate from this router project:
-  [`../dsh-effect-ts`](../dsh-effect-ts/README.md) — Effect TS v4 (11 skills, 76 guides,
-  462-module API reference); [`../dsh-effect-ui`](../dsh-effect-ui/README.md) — Effect UI
-  (13 skills, 48 kit components, 22 ai-docs, Story/Scene P1);
-  [`../dsh-ui-sdk`](../dsh-ui-sdk/README.md) — UI SDK (5 skills, 55 components);
-  [`../dsh-alchemy-domain`](../dsh-alchemy-domain/README.md) — Alchemy Domain (7 skills,
-  44 docs pages, 43-module API reference). All four are installed in the desktop and
-  headless DSH profiles and inject a brief prompt overview with progressive disclosure.
+---
 
-Status: M0/M1/M2 implemented. Run 04 delivered backend-agnostic host routing, real
-oMLX telemetry and DSH model selection (approved 2026-11-27). Next: M3 evidence pages.
-`dsh-local-router` is the working name. The four documentation plugins are
-installed and readable by agents (desktop + headless DSH profiles, prompt overview hooks).
+## What it does
+
+- **Routes by role.** L1 (main session), L2 (workers), L3 (assistants) and the Advisor each have their own model, fallback chain and speed floor. Decision order: *residency -> headroom -> floor -> fallback*. Every step ends `applied` or `not applied` **with a reason**, never deferred.
+- **Measures the engine instead of trusting its average.** oMLX reports a lifetime average (it read **18.2 tps** while the same model delivered **189.9 tps** on a real request). The router measures every request it proxies and probes each local model, and routes on those fresh readings.
+- **Spawns small children.** A worker/assistant runs the plugin's **lean preset**, gets the **role's context window**, and receives large tool results as **references**, not bodies.
+- **Explains itself.** A ledger records one row per decision; the UI (Overview / Models / Routing / Activity / Engine / Context / Roles) shows the reasoning and the live numbers.
+
+## How it works
+
+| Piece | What it does |
+|---|---|
+| **Engine adapter** | The only transport to the local engine. Streams each request, assembles the reply, and records the decode window plus the engine's own `generation_tokens_per_second` as a fresh speed sample. |
+| **Probe sweep** | Re-probes every local model every 2 minutes (64-token generation), so the floor always compares against a current reading, not the engine's lifetime average. |
+| **Role routes** | The adapter is registered as `engine`, `engine-l1`, `engine-l2`, `engine-l3`, `engine-advisor`. A role route answers `resolveModel()` with **that role's context window**, which DSH records as the request window *and* uses to price the role's compaction. |
+| **Lean presets** | `lean-worker` (delegation depth 1) and `lean-assistant` (depth 2 and deeper) ship inside the plugin: lean instructions, 9 core tools, a compaction group and the PTC executor. The Advisor keeps the full preset and no window cap. |
+| **Tool subset** | A spawned child sees 9 core tools plus `cua` and `list_tools`; every other tool stays reachable through `list_tools` + `run_code` without paying for its schema. |
+| **Pruning** | A tool result above the configured threshold becomes a short reference (body spilled to disk) before it reaches the child, driven by your saved Context document. |
+| **Ledger** | One row per decision with role, model, gate, tps, tps source and reason. |
+
+## What you gain - measured
+
+| Measure | Without the router | With the router | Source |
+|---|---|---|---|
+| **System prompt of a child** | 32,716 tokens (full preset) | **5,904 tokens** (lean preset) | `contextBreakdown.systemTokens`, main session vs worker |
+| **Context window a child runs with** | 1,048,576 (the model's own) | **131,000** (the role's setting) | `contextPressure.contextWindow` |
+| **Pruning of a large tool result** | 38,893 chars into the child's context | **326 chars** (reference + spilled body) | `tool-results.jsonl` |
+| **Decode speed used for routing** | 18.2 tps (engine lifetime average) | **189.9 tps** (engine per-request) - **228 to 245 tps** (probe) | oMLX `usage` vs `admin/api/stats` |
+| **Local routing under load** | 9.3 tps, then remote fallback | **142.2 tps** (L2) and **180.6 tps** (L3), floor 30 met | ledger rows |
+| **Four workers at once** | not modelled | 3 local at 173.9 tps, the 4th measures 7.1 tps effective and correctly falls back | ledger rows |
+| **Tool schemas for a child** | not measured | **819 tokens**, with ~85 tools still callable via `list_tools` | `contextBreakdown.toolsTokens` |
+
+The two numbers that matter most in practice: a child starts with a **5.5x smaller system prompt** and runs against a **131k window instead of 1M**, so it compacts far later and costs a fraction of the context; and local turns are routed on **~190-245 tps measurements instead of an 18.2 tps lifetime average**, which is the difference between always remote and actually using your GPU.
+
+## Install
+
+    npm i @try-works/dsh-minimal-router
+
+Add it to a DSH profile; it registers the router, the two lean presets and the client UI (one sidebar entry, one main page, one Settings section):
+
+    - insert:
+        - id: router
+          name: "@try-works/dsh-minimal-router"
+
+## Configure
+
+Everything is editable in the UI and stored in one document (`settings-pages.json`):
+
+- **Roles** - model, fallbacks, floor (tps) and context window per role. The Advisor's window is *no cap* by default.
+- **Context** - tool subset, pruning (mode / trigger / thresholds / spill) and the inline summariser.
+- **Engine** - endpoint, API key, adapter kind and health.
+- **Policy** - the default role chain and the global floor.
+
+## Verify it yourself
+
+    node scripts/verify-run37-live.mjs                        # presets + context windows of the newest children
+    node scripts/spawn-ab-capture.mjs <label> <session-id>    # capture one spawn as an arm JSON
+    pnpm test                                                 # plugin suite, wiremap gate, projection cache
+
+The side-by-side report for the spawn measurements is [docs/assets/runs/37-lean-subagent/verification/spawn-verification.html](docs/assets/runs/37-lean-subagent/verification/spawn-verification.html).
+
+## Limitations (honest)
+
+- **Remote role windows are not applied yet.** DSH reads a window only from the adapter, and the built-in remote provider id is fixed, so a remote child keeps the provider's own window. The fix - a router-owned mirror provider per remote role - is recorded as an intent (T5 `I-37-01`), not implemented.
+- **Settings are read at boot.** Editing `settings-pages.json` on disk does not take effect until a restart; use the Settings UI, which updates the live document (F-37-09).
+- **The Advisor has no cap** by design - it is meant for large remote models.
+- **Probe cost:** one 64-token generation per local model every 2 minutes.
+
+## Docs
+
+- [Architecture](docs/ARCHITECTURE.md) - prose context; the blueprint and diagrams live in Paper
+- [Story UX](docs/STORY-UX.md) - the sentence model behind the UI
+- [Wiremap](docs/WIREMAP.md) - the architecture model in the repo, with its drift gate
+- [Workflow](docs/WORKFLOW.md) - how runs, gates and reviews work
