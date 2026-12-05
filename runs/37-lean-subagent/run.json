@@ -694,6 +694,20 @@
           "Run 37's own wiring is COMMENT-ONLY in the model (model.txt:20-30), so wiremap check cannot see it: exactly the blind spot docs/WIREMAP.md admits. Commit 5f93e370 introduced the asymmetry (Paper gained a full Engine-adapter row, the model gained prose).",
           "Also: the gate skips silently when the wiremap binary is missing; '2-minute probe cycle' is a naming drift (the code is a below-floor reprobe interval, BELOW_FLOOR_REPROBE_MS); the dsh-runtime evidence reuses the host's inject line."
         ]
+      },
+      {
+        "id": "V-37-16",
+        "at": "2026-12-05",
+        "agent": "wm-audit-complete",
+        "verdict": "FAIL (completeness) / 11 findings",
+        "scope": "wiremap completeness audit against the code",
+        "evidence": [
+          "The four declared rules still hold, which is exactly why the gate stays green: every write and every engine call originates from dsh-router-host.",
+          "But five persisted stores are undeclared (settings-pages.json, connection.json, session-routing.json, request-observations.jsonl, tool-results.jsonl + spill dir).",
+          "Four DSH-core boundaries are undeclared: the settings WRITE (subagent.maxDepth via ctx.get('settings').update, a revision-guarded mutation outside both declared stores), dsh-llm (listProviders/listModels for remote enumeration, registerAdapter for the role routes - the most load-bearing boundary in the model - and stream for the inline summariser), the tools surface, and the webServer route surface (~11 routes, two with no client consumer).",
+          "Real code bug found: host.js defines and exports router_routing but index.js never registers it - a dead tool definition.",
+          "Also: settingsSave keeps ledgerDir/pollSeconds/advisory in memory only, so those three reset on restart while the model implies persistence; the Run-37 comment says the preset is chosen on agent/created when the code also re-attempts on agent/status."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -1063,6 +1077,94 @@
       "severity": "low",
       "text": "The dsh-runtime evidence block reuses the host's inject line as its own evidence.",
       "fix": "Give dsh-runtime a distinct snippet.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-35",
+      "severity": "high",
+      "text": "Five persisted stores are undeclared (settings-pages.json, connection.json, session-routing.json, request-observations.jsonl, tool-results.jsonl + spill dir); only ledger and settings-doc are in the model.",
+      "fix": "Add store nodes with host-only write edges and evidence at each path.join/write site.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-36",
+      "severity": "high",
+      "text": "The host WRITES DSH core settings (subagent.maxDepth via ctx.get('settings').update with a revision guard and SETTINGS_CONFLICT) - a third writable routing surface that neither declared store nor rule covers.",
+      "fix": "Declare a dsh-settings service node with an update-subagent-maxDepth edge and evidence at the update call.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-37",
+      "severity": "high",
+      "text": "dsh-llm is undeclared although it is the most load-bearing boundary: registerAdapter makes engine-l1/l2/l3/advisor resolve, listProviders/listModels enumerate remote models, and stream drives the inline summariser.",
+      "fix": "Declare dsh-llm with three edges (registerAdapter, listProviders/listModels, stream) and their evidence.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-38",
+      "severity": "high",
+      "text": "The remote-provider node has no code path in this plugin - remote models are enumerated through dsh-llm, never called over HTTP - and its 'on http' evidence cites connection.json.",
+      "fix": "Re-evidence it as enumeration via dsh-llm, or drop the node and fold remote models into the dsh-llm edge.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-39",
+      "severity": "medium",
+      "text": "host.js defines and exports router_routing but index.js never registers it - a dead tool definition shipped in the return object.",
+      "fix": "Register it or remove it from the return.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-40",
+      "severity": "medium",
+      "text": "The tools surface (4 registered tools + the list_tools allowlist carve-out that keeps discovery callable) and the tools/post-execute hook that feeds the ledger are undeclared.",
+      "fix": "Declare a tools node/edge group with the register calls and the allowlist carve-out.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-41",
+      "severity": "medium",
+      "text": "The webServer transport and its ~11 /api/router/* routes are undeclared; two routes (policy, engine-provider) have no client consumer, and the client's POST /api/router/engine save is not modelled.",
+      "fix": "Declare webServer as a transport with one edge per route group, marking verification-only routes.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-42",
+      "severity": "medium",
+      "text": "Route auth depends on an undeclared conditional Connection service (ctx.connection.requestRejection); when absent the /api/router/* routes are unauthenticated, a limitation documented in code but not in the model.",
+      "fix": "Declare the conditional connection read edge and carry the ROUTE_AUTH_LIMITATION note.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-43",
+      "severity": "medium",
+      "text": "settingsSave keeps ledgerDir/pollSeconds/advisory in memory only; changing ledgerDir re-points the live ledger without persisting, so the model's settings-doc store implies persistence these fields do not have.",
+      "fix": "Persist the three fields with the document, or document the process-local limitation.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-44",
+      "severity": "low",
+      "text": "The Run-37 comment block is stale on the preset trigger (says agent/created; the code also re-attempts on agent/status->running) and the omlx evidence cites only /v1/models although the adapter also reads the admin surface.",
+      "fix": "Update the comment and extend the evidence snippet.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-45",
+      "severity": "low",
+      "text": "The dsh-runtime node and the client->host / client->runtime edges share one mountRouter snippet that calls neither; the node's own evidence is the host's inject line.",
+      "fix": "Re-evidence the client edge with a real fetch line and redefine or drop dsh-runtime.",
       "at": "2026-12-05",
       "status": "open-audit-finding"
     }
