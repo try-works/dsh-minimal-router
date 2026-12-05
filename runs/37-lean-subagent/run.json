@@ -303,9 +303,19 @@
         "Moved the two preset entries from the live profile's cordis.patch.yml into packages/plugin/cordis.patch.yml (2 insert blocks: router + the two presets). Restored the profile from the backup (227 lines, 0 preset rows) so there is no duplicate declaration.",
         "On install: the plugin bundle registers lean-worker (order 10) and lean-assistant (order 11); the advisor reuses the built-in ptc."
       ]
+    },
+    {
+      "id": "R1a-11",
+      "kind": "validation",
+      "at": "2026-12-05",
+      "where": "packages/plugin/cordis.patch.yml (parsed with yaml@2.9.1)",
+      "key": [
+        "Parsed the plugin bundle patch with a real YAML parser: 2 blocks, no duplicate ids, 2 presets, 12 top-level rows each, PTC executor present, all plugin rows named; the live profile still parses with no duplicate preset rows.",
+        "Caught a mount-failure risk: tool-subagent registers delegation Services, so a bare row would leak to the root realm and fail the mount ('Preset services require isolate realms'). Wrapped it in a 'delegation' cordis:group with isolate { workflowEngine: true }, mirroring the built-in ptc row. Re-validated: both presets now nest tool-subagent correctly."
+      ]
     }
   ],
-  "nextAction": "Presets now ship with the plugin bundle. Next restart: confirm both register in the picker (custom group), then close Run 37 at Review for Erik's approval.",
+  "nextAction": "Plugin bundle patch structurally validated (incl the delegation isolate fix). Next restart: confirm both presets register in the picker (custom group), then close Run 37 at Review.",
   "verification": {
     "entries": [
       {

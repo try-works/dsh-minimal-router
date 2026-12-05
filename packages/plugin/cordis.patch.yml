@@ -54,13 +54,22 @@
             name: '@deepseek-ai/dsh-tool-todo'
             config:
               allowParallelInProgress: true
-          - id: tool-subagent
-            name: '@deepseek-ai/dsh-tool-subagent'
+          # tool-subagent registers delegation services, so it lives in an isolate
+          # group like the built-in ptc preset's 'delegation' row; a bare Service
+          # row leaks to the root realm and fails the mount.
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
             config:
-              provider: spawn
-              toolName: subagent
-              modelSelection: true
-              modelDiscovery: true
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
           - id: compaction
             name: cordis:group
             group: true
@@ -110,13 +119,22 @@
             name: '@deepseek-ai/dsh-tool-todo'
             config:
               allowParallelInProgress: true
-          - id: tool-subagent
-            name: '@deepseek-ai/dsh-tool-subagent'
+          # tool-subagent registers delegation services, so it lives in an isolate
+          # group like the built-in ptc preset's 'delegation' row; a bare Service
+          # row leaks to the root realm and fails the mount.
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
             config:
-              provider: spawn
-              toolName: subagent
-              modelSelection: true
-              modelDiscovery: true
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelection: true
+                  modelDiscovery: true
           - id: compaction
             name: cordis:group
             group: true
