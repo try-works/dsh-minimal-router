@@ -117,7 +117,7 @@
         "the default is 131k",
         "the tier is applied to the role's model at spawn regardless of model"
       ],
-      "status": "covered",
+      "status": "partial",
       "implementation": [
         "packages/domain/src/roles.ts (contextWindow; DEFAULT_ROLE_WINDOW=131000; AdvisorSchema nullable)",
         "packages/plugin/lib/settings-store.js (role schema, validation, migration fill: levels 131k, advisor null)",
@@ -141,7 +141,7 @@
         "green: advisor null (no cap), 'none' sentinel, pre-step no-injection on null",
         "red (F-37-04): the 131k injection was a dead field - the recorded window stayed the model's; green: passthrough + the Roles page's advisory limitation note"
       ],
-      "note": "Domain + settings + Roles UI shipped (levels 131k default, advisor no cap default). The acceptance item 'the tier is applied to the role's model at spawn' is NOT achievable in DSH: the recorded context window comes only from the LLM adapter's model metadata and no plugin surface can cap it per role (F-37-04, proven limitation, resolved-limitation). The setting stays advisory and the Roles page carries the limitation note; the null-advisor no-cap semantics are preserved."
+      "note": "Domain + settings + Roles UI shipped (levels 131k default, advisor no cap default). The acceptance item 'the tier is applied to the role's model at spawn' CANNOT be met: DSH records the request context window only from the LLM adapter's model metadata and offers no per-role override a plugin can honour (F-37-04, source-cited). The dead injection was removed and the UI now labels the tier advisory-only. R-37-03 closes when Owner confirms DEC-37-08 (advisory reading) - pending approval."
     }
   ],
   "decisions": [
@@ -374,7 +374,7 @@
       ]
     }
   ],
-  "nextAction": "R-37-01 independently verified (V-37-06 PASS). Open: F-37-03 (children still use preset ptc - needs allowedAgentPresets + agent_preset), F-37-04 (131k window not visible in the context projection). Then Owner approval.",
+  "nextAction": "Awaiting Owner: (1) approve DEC-37-08 (context-window tier is advisory, not a runtime cap - changes R-37-03's meaning), and (2) one restart to verify F-37-03 live (child session header should read agentPreset lean-worker / lean-assistant).",
   "verification": {
     "entries": [
       {
