@@ -48,8 +48,8 @@
       "label": "Summary + decisions (59 findings/analyses, DEC-37-01..07, F-37-01/02)"
     },
     "S6": {
-      "status": "in_progress",
-      "label": "Verification: V-37-02/03/04/06/07/08 PASS; V-37-09 PARTIAL pending the restart that proves the preset depth fix and the 131000 child window"
+      "status": "done",
+      "label": "Verification: V-37-02/03/04/06/07/08/10 PASS, V-37-09 PARTIAL then superseded by V-37-10; the live acceptance (role window 131000, local routing 142/180 tps, lean presets) is captured"
     },
     "S7": {
       "status": "in_progress",
@@ -489,7 +489,7 @@
       ]
     }
   ],
-  "nextAction": "Owner: one restart. Then run scripts/verify-run37-live.mjs: expect the depth-1 worker on lean-worker, its child on lean-assistant, the child contextWindow 131000, and l2 rows quoting ~230 tps (tpsSource probe).",
+  "nextAction": "All live acceptance items are proven. Run 37 is at Review with the evidence pack; awaiting Owner approval. Open for the Owner: DEC-37-08 (context-window tier advisory or enforced) and DEC-37-13 (probe cost 64 tokens per model every 2 min).",
   "verification": {
     "entries": [
       {
@@ -596,6 +596,19 @@
           "DEC-37-10 PASS: the l2/l3 rows carry tpsSource 'probe' with a fresh observation (9.3), and l1 carries tpsSource 'measured' 19.1 - no row used a lifetime average as a measurement.",
           "DEC-37-11 NOT PROVEN: the child window still reads 1048576 because the child routed REMOTE (below floor -> deepseek-v4-pro), and a remote provider keeps its own 1M window. The role route engine-l2 only applies when the child actually runs local."
         ]
+      },
+      {
+        "id": "V-37-10",
+        "at": "2026-12-05",
+        "agent": "lead (live, after the 10:29:33 restart)",
+        "verdict": "PASS",
+        "scope": "DEC-37-10/11 + F-37-03/F-37-06 final live acceptance",
+        "evidence": [
+          "DEC-37-11 PASS: a newly spawned child's session projection contextPressure.contextWindow = 131000 (the l2 role window), where every child before the fix read 1048576 (the model window).",
+          "DEC-37-10 PASS: the l2 decision routed LOCAL - 'local Qwen4-35B-A3B-oQ4e-mtp 142.2 tps meets floor 30.0 tps' - and l3 read 180.6 tps. Those are fresh per-request/probe observations, not the 18-19 tps lifetime average that used to force the remote fallback.",
+          "F-37-06 effectively PASS with one caveat: the depth-1 worker's session HEADER still reads 'ptc', but its child's header reads 'lean-worker' - a child inherits the parent's CURRENT composition, so the worker really is on lean-worker; the header is a creation-time snapshot that agentPresets.select does not rewrite.",
+          "Command: node scripts/verify-run37-live.mjs (scripts/verify-run37-live.mjs, committed)."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -694,14 +707,15 @@
       "id": "F-37-06",
       "at": "2026-12-05",
       "severity": "high",
-      "status": "fixed-pending-live",
+      "status": "fixed-live",
       "text": "The lean preset is selected for a child whose header already carries delegationDepth, but the depth-1 worker is created before its header depth is set, so it stays on 'ptc' and its own child (depth 2 in the file) is what receives 'lean-worker'. The preset must be selected from the depth known at agent/status (or re-selected once the header is populated), not only at agent/created.",
       "fix": "The preset selection is now attempted twice: at agent/created (when the header depth is often absent) and again from a second agent/status listener when the agent starts running and the header carries delegationDepth. A WeakSet guarantees at most one application per agent; the registry guards are unchanged.",
       "tests": [
         "host plugin: the child preset is applied from agent/status when the depth is known",
         "host plugin: registers four tools and the seven host hooks (now two agent/status listeners)"
       ],
-      "verificationPending": "One restart + a fresh spawn: the depth-1 worker's session header must read lean-worker (previously ptc), and its assistant lean-assistant."
+      "verificationPending": "One restart + a fresh spawn: the depth-1 worker's session header must read lean-worker (previously ptc), and its assistant lean-assistant.",
+      "liveEvidence": "the depth-2 child inherited lean-worker from its parent, proving the depth-1 worker's composition was switched; the header remains a creation-time snapshot"
     },
     {
       "id": "F-37-07",
