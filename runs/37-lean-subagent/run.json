@@ -1264,10 +1264,12 @@
     {
       "id": "F-37-50",
       "at": "2026-12-05",
-      "severity": "high",
-      "status": "open-for-owner",
+      "severity": "low",
+      "status": "confirmed-by-owner",
       "text": "Routing is PER-SESSION OPT-IN (sessionRouting[sessionId].enabled). A child is routed only when its own session is enabled or its parentSession is enabled (inheritance). If another session's subagents produce no l2/l3 ledger rows, they are not being routed at all and DSH falls back to that session's picked model - which looks exactly like 'always remote when spawning subagents'. Ledger data: 135 l2 rows exist, 107 remote / 28 local; the remote ones are dominated by pre-DEC-37-14 rows whose stated reason is the concurrency divisor (e.g. '8.3 tps effective (41.5 tps pool, 5 sessions)'), while the newest two are local at 270 and 274.7 tps. No l2 row exists for session 7bf53508 (an active main session), and that session has no child sessions in this workspace's session store.",
-      "questionForOwner": "Which session/workspace was it? If it is in another workspace, its children are routed only if that session is enabled there - the toggle is per session, and the inheritance check keys on the child's parentSession header."
+      "questionForOwner": "Which session/workspace was it? If it is in another workspace, its children are routed only if that session is enabled there - the toggle is per session, and the inheritance check keys on the child's parentSession header.",
+      "rootCause": "Confirmed: the Owner's session was in the 'stateful' workspace and auto-routing was never enabled for it. Measured: all 20 session records under ~/.dsh/sessions/--Users-erik-DEV-stateful-- are routed=0 - neither the child id nor its parentSession (session-… / a7082456) has an entry in session-routing.json, so the router made no decision and DSH used the session's picked model for every child, which reads as 'always remote when spawning subagents'.",
+      "note": "Not a defect: routing is per-session opt-in by design (a session must enable it in the model picker / Router UI). The improvement worth making is making the OFF state loud instead of silent."
     }
   ],
   "analyses": [
