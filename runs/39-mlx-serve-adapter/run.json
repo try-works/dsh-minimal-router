@@ -377,7 +377,51 @@
     ]
   },
   "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived.",
-  "nextAction": "S3-6: wire selectEngineSource into index.js + telemetry so only the active engine is ever read (probe, catalogue, activity, memory), then S3-7 UI.",
+  "nextAction": "Advisor + two implementers running (r39-wire: engines/snapshot.js; r39-ui: Engine/Models copy). Then lead reviews and gates, then r39-verify in an isolated dsh instance with DevTools and 1440/390 captures.",
   "findings": [],
-  "verification": []
+  "verification": [],
+  "agents": [
+    {
+      "name": "lead",
+      "role": "lead, owner of T-044",
+      "provider": null,
+      "model": null,
+      "status": "running"
+    },
+    {
+      "name": "r39-advisor",
+      "role": "advisor: reviews the seam and the honest-copy rules, no writes",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "status": "running"
+    },
+    {
+      "name": "r39-wire",
+      "role": "implementer: engines/snapshot.js reading only the active source (+ tests)",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "status": "running"
+    },
+    {
+      "name": "r39-ui",
+      "role": "implementer: Engine/Models pages active kind + unavailable reasons (+ tests)",
+      "provider": "deepseek-official",
+      "model": "deepseek-v4-pro",
+      "status": "running"
+    },
+    {
+      "name": "r39-verify",
+      "role": "verifier: separate dsh instance/profile, DevTools state+dispatch, visual captures at 1440 and 390",
+      "provider": null,
+      "model": null,
+      "status": "pending"
+    },
+    {
+      "name": "r39-review",
+      "role": "reviewer: independent of the author, APPROVE/REVISE with findings",
+      "provider": null,
+      "model": null,
+      "status": "pending"
+    }
+  ]
 }
