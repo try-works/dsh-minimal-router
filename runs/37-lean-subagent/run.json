@@ -19,7 +19,8 @@
     "r9Card": "1B2D-0",
     "r9Capture": "docs/assets/runs/37-lean-subagent/decisions/DEC-37-08-context-window.jpg",
     "r9CardF3708": "1B2V-0",
-    "r9CaptureF3708": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg"
+    "r9CaptureF3708": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg",
+    "verificationCard": "1B33-0"
   },
   "stages": {
     "S1": {
@@ -47,8 +48,8 @@
       "label": "Summary + decisions (59 findings/analyses, DEC-37-01..07, F-37-01/02)"
     },
     "S6": {
-      "status": "done",
-      "label": "Verification: V-37-02 (4/4 independent), V-37-03 (child 11 tools incl list_tools), V-37-04 (l2 routed to Qwen4 at 173.9 tps live)"
+      "status": "in_progress",
+      "label": "Verification: V-37-02/03/04/06/07/08 PASS; V-37-09 PARTIAL pending the restart that proves the preset depth fix and the 131000 child window"
     },
     "S7": {
       "status": "in_progress",
@@ -488,7 +489,7 @@
       ]
     }
   ],
-  "nextAction": "Awaiting Owner: (1) approve DEC-37-08 (context-window tier is advisory, not a runtime cap - changes R-37-03's meaning), and (2) one restart to verify F-37-03 live (child session header should read agentPreset lean-worker / lean-assistant).",
+  "nextAction": "Owner: one restart. Then run scripts/verify-run37-live.mjs: expect the depth-1 worker on lean-worker, its child on lean-assistant, the child contextWindow 131000, and l2 rows quoting ~230 tps (tpsSource probe).",
   "verification": {
     "entries": [
       {
