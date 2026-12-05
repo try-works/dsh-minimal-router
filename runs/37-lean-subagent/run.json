@@ -311,7 +311,7 @@
       "id": "DEC-37-13",
       "at": "2026-12-05",
       "decidedBy": "lead (live measurement)",
-      "needsApproval": true,
+      "needsApproval": false,
       "decision": "The probe must measure decode speed over a meaningful window and prefer the engine's own per-request figure. PROBE_MAX_TOKENS 8 -> 64 with a prompt that reliably produces a long completion, and the probe now uses the engine's usage.generation_tokens_per_second when reported. An 8-token window let token startup and scheduling dominate: the same model read 9-125 tps on an 8-token probe while the engine reported 189.9 tps over 64 tokens.",
       "evidence": [
         "Live engine usage for a 64-token request: completion_tokens 64, generation_duration 0.34 s, generation_tokens_per_second 189.9.",
@@ -322,7 +322,17 @@
       "tests": [
         "speed probe: a tiny timed generation records measured tps with source probe (probe size bound updated)",
         "speed probe: streaming measures decode time and ignores prefill delay"
-      ]
+      ],
+      "approvedBy": "Owner 2026-12-05 ('yes thats ok')"
+    },
+    {
+      "id": "DEC-37-08",
+      "at": "2026-12-05",
+      "decidedBy": "Owner",
+      "needsApproval": false,
+      "status": "resolved",
+      "decision": "Priority is a per-role context window for LOCAL models, and it is delivered: a spawned child's recorded window is 131000 (V-37-10) instead of the model's 1M, and the same value prices its compaction. Remote roles are a separate, feasible follow-up: DSH reads the window only from adapter.resolveModel, the built-in deepseek provider id is a fixed constant (a second row would be DUPLICATE_ADAPTER), so remote role windows require the router to register its OWN mirror provider per role via the exported registerDeepSeekProvider, reusing resolveAdapterOptions/resolveDeepSeekApiKey from @deepseek-ai/dsh-llm-deepseek and the real model ids on the wire.",
+      "followUp": "Recorded as a T5 intent for a later run, not implemented in Run 37."
     }
   ],
   "analysis": [
@@ -811,5 +821,15 @@
         "Paper p-3-0 A8: new 'Engine adapter' row 1B2Q-0 (cells 1B2U/1B2T/1B2S/1B2R) + the frozen caption GBK-0 now names the Run 37 delta"
       ]
     }
-  }
+  },
+  "intents": [
+    {
+      "id": "I-37-01",
+      "at": "2026-12-05",
+      "title": "Remote role context windows via a router-owned mirror provider",
+      "state": "T5 intent (not a task until it has a run page)",
+      "scope": "register one mirror provider per remote role (router-l1, router-advisor) with the role's contextWindow per model row, reusing the exported registerDeepSeekProvider + resolveAdapterOptions + resolveDeepSeekApiKey and the real model ids; the route mapper selects router-<role> for remote decisions of that role; tests: resolveModel(router-l1, deepseek-flash).context.contextWindow is the role value, the wire still sends the real model id, auth resolves from the same credential",
+      "risk": "must not re-implement streaming; the mirror delegates to the module's own adapter"
+    }
+  ]
 }
