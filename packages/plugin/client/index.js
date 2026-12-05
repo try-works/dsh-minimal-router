@@ -65301,17 +65301,9 @@ var OverviewCss = [
   /* F-37-51: the session list reads like the recent-calls list - one row per
      session, the kit checkbox first, the id reduced to its tail. */
   ".router-sessions { display: flex; flex-direction: column; gap: 0; width: 100%; }",
-  ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-2); }",
-  ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
-  ".router-session-hint { padding-top: var(--spacing-2); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",
-  ".router-session-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 10px 0; transition-property: background-color; transition-duration: 120ms; transition-timing-function: ease; }",
-  ".router-session-row:hover { background: var(--color-subtle); }",
-  ".router-session-row:focus-within { background: var(--color-subtle); }",
-  ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); }",
-  ".router-session-state { flex-shrink: 0; width: 72px; text-align: right; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
-  '.router-session-row[data-session-state="on"] .router-session-state { color: var(--color-ink); }',
-  ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
-  ".router-session-empty { border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); color: var(--color-meta); }",
+  ,
+  ,
+  ".router-session-hint { padding: var(--spacing-3) 0 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",
   ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
   /* The page's own error line (the one error role) and the recent-calls list:
      classes, not inline styles (F-34-15). The two remaining inline values are
@@ -65325,6 +65317,7 @@ var OverviewCss = [
   /* P8 (ui-review finding 14 + §5): 166P-0/175S-0 the id is Inter 13/18. */
   ".router-recent-id { flex: 1 1 auto; min-width: 0; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; }",
   ".router-recent-meta { font-family: var(--font-mono); color: var(--color-meta); }",
+  '.router-recent-row[data-session-state="on"] .router-recent-meta { color: var(--color-ink); }',
   /* P8 (ui-review finding 14): 175Q-0 stacks the 390 recent row — time + id on
      the first line, the meta on its own full-width second line — so a request id
      can no longer wrap mid-token. 1756-0's meter block tightens to gap 8 / pad 20. */
@@ -65573,11 +65566,7 @@ var SaveSettings = Command_exports.make(
 );
 var OverviewSessionShortId = (id2) => id2.length <= 8 ? id2 : "\u2026" + id2.slice(-8);
 var OverviewSessionLabel = (row) => row.title !== null && row.title.length > 0 ? row.title : OverviewSessionShortId(row.id);
-var OverviewSessionMeta = (row) => {
-  const at = row.updatedAt === null ? "" : row.updatedAt.slice(11, 16);
-  const hasTitle = row.title !== null && row.title.length > 0;
-  return [row.live ? "live" : null, at.length === 0 ? null : at, hasTitle ? OverviewSessionShortId(row.id) : null].filter((part) => part !== null).join(" \xB7 ");
-};
+var OverviewSessionTime = (row) => row.updatedAt === null ? "" : row.updatedAt.slice(11, 16);
 var OverviewDef = Html_exports.component({
   name: "Overview",
   props: Schema_exports.Struct({
@@ -65727,12 +65716,12 @@ var Overview = OverviewDef.make({
           sessions2.length === 0 ? "none" : `${onCount} of ${sessions2.length} routing`
         )
       ),
-      ...sessions2.length === 0 ? [h3.div.class("router-session-empty").children("No recent sessions")] : sessions2.map(
-        (row) => h3.div.class("router-session-row").attr("data-session-row", row.id).attr("data-session-state", row.enabled ? "on" : "off").children(
-          h3.span.class("router-session-title").children(OverviewSessionLabel(row)),
-          h3.span.class("router-session-meta").children(OverviewSessionMeta(row)),
-          h3.span.class("router-session-state").children(
-            row.enabled ? "routing" : "not routing"
+      ...sessions2.length === 0 ? [h3.div.class("router-recent-empty").children("No recent sessions")] : sessions2.map(
+        (row) => h3.div.class("router-recent-row").attr("data-session-row", row.id).attr("data-session-state", row.enabled ? "on" : "off").children(
+          h3.span.class("router-recent-time").children(OverviewSessionTime(row)),
+          h3.span.class("router-recent-id").children(OverviewSessionLabel(row)),
+          h3.span.class("router-recent-meta").children(
+            (row.live ? "live \xB7 " : "") + (row.enabled ? "routing" : "not routing")
           )
         )
       ),

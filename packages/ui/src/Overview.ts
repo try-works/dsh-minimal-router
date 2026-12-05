@@ -65,17 +65,9 @@ export const OverviewCss = [
   /* F-37-51: the session list reads like the recent-calls list - one row per
      session, the kit checkbox first, the id reduced to its tail. */
   ".router-sessions { display: flex; flex-direction: column; gap: 0; width: 100%; }",
-  ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-2); }",
-  ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
-  ".router-session-hint { padding-top: var(--spacing-2); font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",
-  ".router-session-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 10px 0; transition-property: background-color; transition-duration: 120ms; transition-timing-function: ease; }",
-  ".router-session-row:hover { background: var(--color-subtle); }",
-  ".router-session-row:focus-within { background: var(--color-subtle); }",
-  ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); }",
-  ".router-session-state { flex-shrink: 0; width: 72px; text-align: right; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
-  ".router-session-row[data-session-state=\"on\"] .router-session-state { color: var(--color-ink); }",
-  ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
-  ".router-session-empty { border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); color: var(--color-meta); }",
+  ,
+  ,
+  ".router-session-hint { padding: var(--spacing-3) 0 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",
   ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
   /* The page's own error line (the one error role) and the recent-calls list:
      classes, not inline styles (F-34-15). The two remaining inline values are
@@ -88,7 +80,8 @@ export const OverviewCss = [
   ".router-recent-time { width: 44px; flex-shrink: 0; font-family: var(--font-mono); color: var(--color-meta); }",
   /* P8 (ui-review finding 14 + §5): 166P-0/175S-0 the id is Inter 13/18. */
   ".router-recent-id { flex: 1 1 auto; min-width: 0; font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); overflow: hidden; text-overflow: ellipsis; }",
-  ".router-recent-meta { font-family: var(--font-mono); color: var(--color-meta); }",
+  ".router-recent-meta { font-family: var(--font-mono); color: var(--color-meta); }"
+  ,".router-recent-row[data-session-state=\"on\"] .router-recent-meta { color: var(--color-ink); }",
   /* P8 (ui-review finding 14): 175Q-0 stacks the 390 recent row — time + id on
      the first line, the meta on its own full-width second line — so a request id
      can no longer wrap mid-token. 1756-0's meter block tightens to gap 8 / pad 20. */
@@ -485,6 +478,10 @@ export const OverviewSessionMeta = (row: {
     .join(" · ")
 }
 
+/** F-37-51: the row's clock time, the same column the recent-calls table uses. */
+export const OverviewSessionTime = (row: { updatedAt: string | null }): string =>
+  row.updatedAt === null ? "" : row.updatedAt.slice(11, 16)
+
 /** F-37-51: the routing state word a row carries. */
 export const OverviewSessionStateText = (row: { enabled: boolean }): string =>
   row.enabled ? "routing" : "not routing"
@@ -668,6 +665,10 @@ export const Overview = OverviewDef.make({
     // a switch on a status row says nothing about what it switches. The card is a
     // status table now; routing is turned on where it belongs, in the model
     // picker, and the card says so once.
+    // Owner review (2026-12-05): the sessions table uses the SAME row recipe as
+    // the recent-calls table below it (time · label · right meta), so the page has
+    // one table rhythm instead of two layouts with a two-line state column that
+    // made every row tall.
     const sessionsCard = h.div
       .class("router-sessions")
       .attr("data-sessions-card", "")
@@ -679,17 +680,17 @@ export const Overview = OverviewDef.make({
           )
         ),
         ...(sessions.length === 0
-          ? [h.div.class("router-session-empty").children("No recent sessions")]
+          ? [h.div.class("router-recent-empty").children("No recent sessions")]
           : sessions.map((row: { id: string; title: string | null; updatedAt: string | null; live: boolean; enabled: boolean }) =>
               h.div
-                .class("router-session-row")
+                .class("router-recent-row")
                 .attr("data-session-row", row.id)
                 .attr("data-session-state", row.enabled ? "on" : "off")
                 .children(
-                  h.span.class("router-session-title").children(OverviewSessionLabel(row)),
-                  h.span.class("router-session-meta").children(OverviewSessionMeta(row)),
-                  h.span.class("router-session-state").children(
-                    row.enabled ? "routing" : "not routing"
+                  h.span.class("router-recent-time").children(OverviewSessionTime(row)),
+                  h.span.class("router-recent-id").children(OverviewSessionLabel(row)),
+                  h.span.class("router-recent-meta").children(
+                    (row.live ? "live · " : "") + (row.enabled ? "routing" : "not routing")
                   )
                 )
             )),
