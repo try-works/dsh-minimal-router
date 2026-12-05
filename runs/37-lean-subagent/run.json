@@ -76,7 +76,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "R1a-6 (review): built-in presets are dsh-web-app/presets/{standard,ptc,minimal,cordis}.patch.yml. 9-core -> 7 plugin rows + tool-executor-ptc. lean-worker/lean-assistant = 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc. KEY REVIEW POINT: the preset composes the preset-scoped tool set, but dsh-base still registers global tools, so Run 35's tools.restrict remains the actual hiding mechanism - the two must work together. token-meter is global (do not re-list: it would leak as a Service row and fail the mount)."
+      "note": "R1a-6 (review): built-in presets are dsh-web-app/presets/{standard,ptc,minimal,cordis}.patch.yml. 9-core -> 7 plugin rows + tool-executor-ptc. lean-worker/lean-assistant = 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc. KEY REVIEW POINT: the preset composes the preset-scoped tool set, but dsh-base still registers global tools, so Run 35's tools.restrict remains the actual hiding mechanism - the two must work together. token-meter is global (do not re-list: it would leak as a Service row and fail the mount). UPDATED (Erik): the presets ship in the plugin bundle (packages/plugin/cordis.patch.yml), so installing the plugin installs them; the profile hand-edit was reverted."
     },
     {
       "id": "R-37-02",
@@ -292,9 +292,20 @@
         "LIVE (post-restart): a spawned child has 11 tools = 9 core + cua + list_tools, has_list_tools true. F-37-01 is fixed in the running app.",
         "The child's trimming is still done by the Run 35 restrict (the child inherits the parent ptc preset); the lean PRESET adds leaner INSTRUCTIONS (agent-instructions maxBytes 16384 vs 65536), not the tool set. Preset registration (custom group) is still unconfirmed - the DSH API is auth-gated and no fresh boot log was written; needs the preset picker to confirm."
       ]
+    },
+    {
+      "id": "R1a-10",
+      "kind": "fix",
+      "at": "2026-12-05",
+      "where": "packages/plugin/cordis.patch.yml",
+      "key": [
+        "Erik's correction: presets belong to the PLUGIN, so installing the plugin installs them. The plugin already declares dsh.bundle.patch './cordis.patch.yml' and ships that file; its profile install is a SYMLINK to packages/plugin, so the bundle patch is live on the next restart.",
+        "Moved the two preset entries from the live profile's cordis.patch.yml into packages/plugin/cordis.patch.yml (2 insert blocks: router + the two presets). Restored the profile from the backup (227 lines, 0 preset rows) so there is no duplicate declaration.",
+        "On install: the plugin bundle registers lean-worker (order 10) and lean-assistant (order 11); the advisor reuses the built-in ptc."
+      ]
     }
   ],
-  "nextAction": "Live spawn confirms F-37-01 fixed (11 tools incl list_tools). Confirm the two presets registered in the preset picker (custom group), then close Run 37 at Review for Erik's approval.",
+  "nextAction": "Presets now ship with the plugin bundle. Next restart: confirm both register in the picker (custom group), then close Run 37 at Review for Erik's approval.",
   "verification": {
     "entries": [
       {
