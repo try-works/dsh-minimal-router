@@ -602,6 +602,26 @@
         "does the child preset/model selection accept a role provider route?",
         "compaction: confirm resolveModelInfo hits the adapter for the role provider"
       ]
+    },
+    {
+      "id": "R1a-16",
+      "at": "2026-12-05",
+      "title": "Source-verified mechanism for a per-role context window (supersedes R1a-15 details)",
+      "finding": "ONE chokepoint: adapter.resolveModel(provider, model) output's context.contextWindow (dsh-llm:2226 resolveModel -> :2231 normalizeModelInfo -> :2248); resolveCallWithInfo attaches context only from info.context (:2315) and reads only maxTokens/reasoningEffort from the request config (:2293-2318), so a config contextWindow is ignored and not even compared (call-config.js:18-28). agent-loop:1018 prepareCall -> :1079 contextWindow -> :1088 request/context event. compaction-basic:955-959 prices from ctx.llm.resolveModelInfo(...).context.contextWindow - so the SAME value drives the compaction budget.",
+      "options": [
+        "A: role-scoped mirror providers via the exported registerDeepSeekProvider (dsh-llm-deepseek:2981) with the REAL model ids and a per-role contextWindow; route mapper points remote at router-<role>. Blocker: must duplicate DeepSeek connection facts (no API to read another provider's options()) and keep resolveAuth on the real credential ref.",
+        "B: thin duck-typed adapter registered with ctx.llm.registerAdapter that returns context:{contextWindow: roleWindow} from resolveModel and delegates to ctx.llm.stream({provider:'deepseek-official', model:realId}). Reuses live config/auth; re-enters the llm/stream waterfall, more moving parts.",
+        "C (local, recommended first): the router already owns the ENGINE adapter, and contextWindow is per (provider, model) under adapter control - register role-scoped engine provider routes (engine-l2/engine-l3) whose resolveModel returns the role window, and select provider=engine-<role> per child. Covers workers and assistants (both local) with no mirror and no credential duplication."
+      ],
+      "citations": [
+        "dsh-llm:1948-1978 registerAdapter (duplicate provider throws DUPLICATE_ADAPTER)",
+        "dsh-llm:1839-1845 LlmAdapter.resolveModel shape including context?:{contextWindow}",
+        "dsh-agent-loop:1018/1079/1088",
+        "dsh-compaction-basic:955-959",
+        "dsh-subagent child-agent.js:49-61 children inherit the parent's request-header route",
+        "dsh-agent-preset-registry:766-786 select() chooses a composition, NOT a model"
+      ],
+      "conclusion": "A per-role window at spawn IS achievable. Because workers/assistants are local (Qwen4), option C is the smallest complete implementation; options A/B extend it to remote roles. Neither needs a DSH change."
     }
   ]
 }
