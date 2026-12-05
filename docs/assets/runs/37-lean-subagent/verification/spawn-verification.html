@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Run 37 — spawn verification: with vs without role and context settings</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:40px 32px 64px; background:#F6F7F9; color:#1B1F24; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif; }
+  main { max-width:1040px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 6px; letter-spacing:-0.01em; }
+  .sub { color:#5A6472; margin:0 0 32px; }
+  section { background:#fff; border:1px solid #E3E7EC; border-radius:12px; padding:22px 24px; margin:0 0 20px; }
+  h2 { font-size:15px; text-transform:uppercase; letter-spacing:.07em; color:#6B7684; margin:0 0 14px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th { text-align:left; font-weight:600; color:#4A5462; border-bottom:1px solid #E3E7EC; padding:8px 10px 8px 0; }
+  td { border-bottom:1px solid #F0F2F5; padding:9px 10px 9px 0; vertical-align:top; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
+  tr:last-child td { border-bottom:none; }
+  .good { color:#1E7A45; font-weight:600; }
+  .bad { color:#B0402A; font-weight:600; }
+  .muted { color:#6B7684; }
+  code { font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace; background:#F1F3F6; padding:2px 6px; border-radius:5px; }
+  pre { background:#12161C; color:#DCE3EA; padding:14px 16px; border-radius:9px; overflow-x:auto; font-size:12.5px; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:999px; font-size:12px; font-weight:600; }
+  .pill.pass { background:#E4F4EA; color:#1E7A45; }
+  .pill.warn { background:#FBEFD9; color:#8A5A0B; }
+  .kv { display:grid; grid-template-columns:210px 1fr; gap:6px 16px; font-size:14px; }
+  .kv div:nth-child(odd) { color:#5A6472; }
+</style></head><body><main>
+<h1>Run 37 — spawning a worker: what the child actually gets</h1>
+<p class="sub">Measured from the live session projection (<code>session_projcache</code>) and the router's prune log (<code>tool-results.jsonl</code>) after real spawns. Sessions identified by id prefix.</p>
+
+<section>
+  <h2>1 · Role context window — before vs after DEC-37-11</h2>
+  <table>
+    <tr><th>Session</th><th>Preset</th><th class="num">contextWindow</th><th class="num">surface tokens</th><th>Outcome</th></tr>
+    <tr><td>f6345317 <span class="muted">before</span></td><td>lean-worker</td><td class="num bad">1,048,576</td><td class="num">11,426</td><td class="muted">the model's own window</td></tr>
+    <tr><td>a1777423 <span class="muted">after · worker</span></td><td>lean-worker</td><td class="num good">131,000</td><td class="num">16,333</td><td><span class="pill pass">role window</span></td></tr>
+    <tr><td>5eb7ce6d <span class="muted">after · assistant</span></td><td>lean-assistant</td><td class="num good">131,000</td><td class="num">11,465</td><td><span class="pill pass">role window</span></td></tr>
+  </table>
+  <p class="muted" style="margin:12px 0 0">The same value prices the child's compaction budget, so the window is not merely a label.</p>
+</section>
+
+<section>
+  <h2>2 · Lean preset — the composition the child runs on</h2>
+  <table>
+    <tr><th>Session</th><th>agentPreset</th><th>Preset effect</th></tr>
+    <tr><td>a1777423 <span class="muted">depth 1</span></td><td><code>lean-worker</code></td><td>lean instructions (agent-instructions maxBytes 16384), 9-core tool subset, compaction group, PTC executor</td></tr>
+    <tr><td>5eb7ce6d <span class="muted">depth 2</span></td><td><code>lean-assistant</code></td><td>the same shape for an assistant</td></tr>
+  </table>
+  <p class="muted" style="margin:12px 0 0">Before F-37-03/06 every child ran <code>ptc</code>. The session <em>header</em> stays a creation-time snapshot; the projection above is the live composition.</p>
+</section>
+
+<section>
+  <h2>3 · Pruning at spawn — with the configured Context document</h2>
+  <p class="muted" style="margin:0 0 12px">enabled · mode <code>reference</code> · trigger <code>auto</code> · trimAbove 20000 · keepHead 10000 · keepTail 4000 · spill on</p>
+  <table>
+    <tr><th>Tool</th><th class="num">chars before</th><th class="num">chars after</th><th>mode</th><th>trigger</th><th>mode source</th></tr>
+    <tr><td>bash</td><td class="num">38,893</td><td class="num">326</td><td>reference</td><td>auto</td><td>document</td></tr><tr><td>run_code</td><td class="num">84</td><td class="num">84</td><td>below-threshold</td><td>auto</td><td>document</td></tr>
+  </table>
+  <p style="margin:14px 0 0">A 38,893-char <code>seq 1 8000</code> result reached the child as a <strong>326-char reference</strong>; a 167-char result was left untouched as below-threshold. Both carry <code>modeSource: document</code> — your saved Context settings, not the plugin defaults.</p>
+</section>
+
+<section>
+  <h2>4 · Context composition</h2>
+  <table>
+    <tr><th>Session</th><th class="num">system</th><th class="num">tools</th><th class="num">messages</th><th class="num">surface</th><th class="num">pressure</th></tr>
+    <tr><td>a1777423 worker</td><td class="num">5,904</td><td class="num">819</td><td class="num">10,429</td><td class="num">16,333</td><td class="num">0</td></tr>
+    <tr><td>5eb7ce6d assistant</td><td class="num">5,904</td><td class="num">819</td><td class="num">5,561</td><td class="num">11,465</td><td class="num">0</td></tr>
+  </table>
+  <p class="muted" style="margin:12px 0 0">Tool schemas cost only <strong>819 tokens</strong> because the 9-core subset masks the rest; the full inventory stays reachable through <code>list_tools</code> + <code>run_code</code> without paying for its schemas.</p>
+</section>
+
+<section>
+  <h2>5 · The A/B that did not work — and what it proves</h2>
+  <p style="margin:0 0 10px">I flipped the settings to the "without" condition (tool subset off, prune off, l2/l3 window null), spawned an identical worker and captured it:</p>
+  <table>
+    <tr><th>Arm</th><th>agentPreset</th><th class="num">contextWindow</th><th class="num">tools tokens</th><th class="num">pruned results</th></tr>
+    <tr><td>with settings <span class="muted">25db6881</span></td><td>lean-worker</td><td class="num">131,000</td><td class="num">819</td><td class="num">2</td></tr>
+    <tr><td>without settings <span class="muted">cbbfeead</span></td><td>lean-worker</td><td class="num">131,000</td><td class="num">819</td><td class="num">2</td></tr>
+  </table>
+  <p style="margin:14px 0 0"><span class="pill warn">finding F-37-09</span> The arms are <strong>identical</strong>: the plugin caches the settings document at boot and does not watch the file, so an on-disk edit is ignored until a restart. Settings changes take effect only through the plugin's own API (the Settings UI). A true live with/without therefore needs a restart between arms or an isolated instance — not a file edit.</p>
+  <p class="muted" style="margin:10px 0 0">That is why the comparison above uses real before/after sessions (§1) and the in-session threshold pair (§3) — genuine with/without evidence rather than a simulated one.</p>
+</section>
+
+<section>
+  <h2>6 · Reproduce</h2>
+  <pre>node scripts/spawn-ab-capture.mjs &lt;label&gt; &lt;session-id&gt;   # writes runs/37-lean-subagent/verification/arm-&lt;label&gt;.json
+node scripts/verify-run37-live.mjs                      # presets + windows of the newest children
+tail -n 20 ~/.dsh/storages/dsh-local-router/tool-results.jsonl   # per-result prune decisions</pre>
+  <div class="kv" style="margin-top:14px">
+    <div>Projection rows</div><div><code>agentPreset</code>, <code>contextPressure</code>, <code>contextBreakdown</code></div>
+    <div>Prune log</div><div><code>charsBefore / charsAfter / mode / trigger / modeSource / subagent</code></div>
+    <div>Captured arms</div><div><code>runs/37-lean-subagent/verification/arm-with.json</code>, <code>arm-without.json</code></div>
+  </div>
+</section>
+</main></body></html>

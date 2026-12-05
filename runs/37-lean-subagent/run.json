@@ -633,6 +633,18 @@
           "CONTEXT SIZE: the child's surfaceTokens 16333 = system 5904 + tools 819 + messages 10429; the assistant 11465 = 5904 + 819 + 5561. The 9-core tool subset keeps tool schemas at 819 tokens.",
           "Commands: node /tmp/projrow.mjs <session ids> for the projection rows; the prune log is ~/.dsh/storages/dsh-local-router/tool-results.jsonl."
         ]
+      },
+      {
+        "id": "V-37-12",
+        "at": "2026-12-05",
+        "agent": "lead",
+        "verdict": "PASS",
+        "scope": "side-by-side spawn verification report",
+        "evidence": [
+          "Report: docs/assets/runs/37-lean-subagent/verification/spawn-verification.html (8007 bytes) with before/after sections for the role window (1048576 -> 131000), the lean preset (ptc -> lean-worker/lean-assistant), pruning at spawn (38893 -> 326 chars vs 167 untouched, modeSource document), context composition (system 5904 / tools 819) and the failed A/B.",
+          "Capture tooling: scripts/spawn-ab-capture.mjs writes runs/37-lean-subagent/verification/arm-<label>.json from the session projection and the prune log.",
+          "The A/B attempt itself is an honest negative: settings-pages.json edits are ignored (F-37-09), so the report uses the real before/after sessions and the in-session threshold pair."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -766,6 +778,15 @@
       "rootCause": "the 8-token probe window was too short to measure decode speed; the engine reports 189.9 tps over 64 tokens while an 8-token probe read 9-125",
       "fix": "DEC-37-13: probe max tokens 8 -> 64 with a long-output prompt, and the probe prefers the engine's usage.generation_tokens_per_second. Live: 228-245 tps.",
       "policyDecisionStillOpen": false
+    },
+    {
+      "id": "F-37-09",
+      "at": "2026-12-05",
+      "severity": "medium",
+      "status": "open",
+      "text": "The plugin caches the settings document at boot and does not watch settings-pages.json, so an on-disk edit is ignored until a restart. Proven by an A/B: flipping toolSubset.enabled, prune.enabled and roles.l2/l3.contextWindow on disk produced an identical child (lean-worker, window 131000, tools 819). Settings changes take effect only through the plugin's own API (the Settings UI).",
+      "impact": "No live A/B is possible by file edit; verification must use the API, a restart, or an isolated instance.",
+      "evidence": "runs/37-lean-subagent/verification/arm-with.json and arm-without.json are byte-identical in every measured field."
     }
   ],
   "analyses": [

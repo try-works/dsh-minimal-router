@@ -1,0 +1,59 @@
+{
+  "label": "with",
+  "sessionId": "25db6881-33f1-4849-804b-f60b58d9d2d1",
+  "capturedAt": "2026-12-05T02:36:29.239Z",
+  "settings": {
+    "toolSubset": {
+      "enabled": true,
+      "tools": [
+        "read",
+        "write",
+        "edit",
+        "bash",
+        "grep",
+        "glob",
+        "todo_write",
+        "working_directory",
+        "subagent"
+      ]
+    },
+    "prune": {
+      "enabled": true,
+      "mode": "reference",
+      "trigger": "auto",
+      "trimAbove": 20000,
+      "keepHead": 10000,
+      "keepTail": 4000,
+      "spill": true
+    },
+    "l2Window": 131000,
+    "l3Window": 131000
+  },
+  "agentPreset": "lean-worker",
+  "contextWindow": 131000,
+  "surfaceTokens": 12060,
+  "pressureTokens": 0,
+  "breakdown": {
+    "systemTokens": 5904,
+    "toolsTokens": 819,
+    "messageTokens": 6156
+  },
+  "prunedResults": [
+    {
+      "tool": "bash",
+      "charsBefore": 38893,
+      "charsAfter": 326,
+      "mode": "reference",
+      "trigger": "auto",
+      "modeSource": "document"
+    },
+    {
+      "tool": "run_code",
+      "charsBefore": 84,
+      "charsAfter": 84,
+      "mode": "below-threshold",
+      "trigger": "auto",
+      "modeSource": "document"
+    }
+  ]
+}
