@@ -425,7 +425,8 @@ test("speed probe: a tiny timed generation records measured tps with source prob
   assert.equal(payload.model, "local-a")
   assert.equal(payload.max_tokens, telemetryProbe.PROBE_MAX_TOKENS)
   assert.ok(payload.max_tokens > 0 && payload.max_tokens <= 16, "a probe is a tiny generation")
-  assert.equal(payload.stream, false)
+  assert.equal(payload.stream, true, "a probe streams by default so decode time can be measured")
+  assert.equal(payload.stream_options.include_usage, true)
   assert.equal(payload.messages.length, 1)
   assert.equal(typeof payload.messages[0].content, "string")
 })
@@ -493,6 +494,113 @@ test("speed probe: an HTTP failure or an unreadable body is a typed error", asyn
   const networkResult = await networkProbe.probeModel("local-a")
   assert.equal(networkResult.ok, false)
   assert.equal(networkResult.error.kind, "network")
+})
+
+// --- Run 37 (F-37-02): the probe measures decode-only throughput. ---
+
+test("speed probe: streaming measures decode time and ignores prefill delay", async () => {
+  const clock = speedClock()
+  // A fake SSE stream: 0.5s of prefill/connect overhead before the first token,
+  // then 9 tokens decode in a 40ms window. Decode-only math reads 225 tps while
+  // total-time math would read 9 / 0.54s = 16.7 tps.
+  const stream = (async function* () {
+    clock.advance(500)
+    yield 'data: {"choices":[{"index":0,"delta":{"content":"p"},"finish_reason":null}]}\n\n'
+    clock.advance(20)
+    yield 'data: {"choices":[{"index":0,"delta":{"content":"ong"},"finish_reason":null}]}\n\n'
+    clock.advance(20)
+    yield 'data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"completion_tokens":9}}\n\n'
+    yield "data: [DONE]\n\n"
+  })()
+  const calls = []
+  const request = async (url, init) => {
+    calls.push({ url, init })
+    return { status: 200, stream }
+  }
+  const probe = telemetryProbe.createModelProbe({ baseUrl: BASE, request, now: clock.now })
+
+  const result = await probe.probeModel("local-a")
+
+  assert.equal(result.ok, true)
+  assert.equal(result.sample.source, "probe")
+  assert.equal(result.sample.tps, 225, "9 tokens over a 40ms decode window is 225 tps")
+  assert.ok(result.sample.tps > 9 / (540 / 1000), "decode time is used, not total wall time")
+  assert.equal(result.sample.tokens, 9)
+  assert.equal(result.sample.elapsedMs, 40, "elapsedMs is the decode window, not total time")
+  assert.equal(result.sample.at, "2026-12-04T10:00:00.540Z")
+
+  assert.equal(calls.length, 1)
+  const payload = JSON.parse(calls[0].init.body)
+  assert.equal(payload.stream, true)
+  assert.equal(payload.stream_options.include_usage, true)
+  assert.equal(payload.max_tokens, telemetryProbe.PROBE_MAX_TOKENS)
+})
+
+test("speed probe: the decode window starts at the first reasoning delta", async () => {
+  const clock = speedClock()
+  // A reasoning model streams delta.reasoning_content before any delta.content,
+  // and usage.completion_tokens counts those reasoning tokens. The window must
+  // start at the reasoning delta so the floor reflects the full generation.
+  const stream = (async function* () {
+    clock.advance(100)
+    yield 'data: {"choices":[{"index":0,"delta":{"role":"assistant","content":""},"finish_reason":null}]}\n\n'
+    clock.advance(200)
+    yield 'data: {"choices":[{"index":0,"delta":{"reasoning_content":"The"},"finish_reason":null}]}\n\n'
+    clock.advance(30)
+    yield 'data: {"choices":[{"index":0,"delta":{"content":"pong"},"finish_reason":null}]}\n\n'
+    clock.advance(30)
+    yield 'data: {"choices":[{"index":0,"delta":{},"finish_reason":"stop"}],"usage":{"completion_tokens":30}}\n\n'
+    yield "data: [DONE]\n\n"
+  })()
+  const request = async () => ({ status: 200, stream })
+  const probe = telemetryProbe.createModelProbe({ baseUrl: BASE, request, now: clock.now })
+
+  const result = await probe.probeModel("local-a")
+
+  assert.equal(result.ok, true)
+  // Reasoning starts at 300ms and finish lands at 360ms: a 60ms window over 30
+  // tokens reads 500 tps. Starting at the content delta (330ms) would read 1000.
+  assert.equal(result.sample.elapsedMs, 60, "window covers reasoning, not just content")
+  assert.equal(result.sample.tps, 500)
+  assert.ok(result.sample.tps < 30 / (30 / 1000), "tps reflects the full generation, not content-only")
+  assert.equal(result.sample.tokens, 30)
+  assert.equal(result.sample.at, "2026-12-04T10:00:00.360Z")
+})
+
+test("speed probe: a streamed non-SSE body falls back to total-time measurement", async () => {
+  const clock = speedClock()
+  // A server that ignored stream:true and sent a plain JSON body over the stream.
+  const stream = (async function* () {
+    clock.advance(500)
+    yield JSON.stringify({ choices: [{ message: { content: "pong" } }], usage: { completion_tokens: 9 } })
+  })()
+  const request = async () => ({ status: 200, stream })
+  const probe = telemetryProbe.createModelProbe({ baseUrl: BASE, request, now: clock.now })
+
+  const result = await probe.probeModel("local-a")
+
+  assert.equal(result.ok, true)
+  assert.equal(result.sample.tps, 18, "non-SSE falls back to total time: 9 tokens over 0.5s")
+  assert.equal(result.sample.tokens, 9)
+  assert.equal(result.sample.elapsedMs, 500)
+  assert.equal(result.sample.source, "probe")
+})
+
+test("speed prober: a timed-out probe records an unknown sample with a timeout error", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, fail: "hang" })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now, timeoutMs: 10 }
+  })
+
+  const result = await speeds.sweep(["local-a"])
+  assert.deepEqual(result.probed, ["local-a"], "a timeout never stops the sweep")
+  const failed = speeds.sampleFor("local-a")
+  assert.equal(failed.tps, null)
+  assert.equal(failed.source, "unknown")
+  assert.equal(failed.error.kind, "timeout")
 })
 
 test("speed prober: a catalogue sweep probes every local model without a sample, never a remote one", async () => {

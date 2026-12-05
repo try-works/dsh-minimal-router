@@ -571,6 +571,9 @@ const probeFetch = async (url, init) => {
     body: init.body,
     signal: init.signal
   })
+  if (response.body !== null && response.body !== undefined) {
+    return { status: response.status, stream: response.body }
+  }
   return { status: response.status, text: await response.text() }
 }
 
@@ -584,6 +587,81 @@ const completionOf = (body) => {
   if (typeof choice?.message?.content === "string") return choice.message.content
   if (typeof choice?.text === "string") return choice.text
   return null
+}
+
+const isAsyncIterable = (value) =>
+  value !== null && value !== undefined && typeof value[Symbol.asyncIterator] === "function"
+
+const deltaHasTokens = (delta) => {
+  if (!isRecord(delta)) return false
+  if (typeof delta.content === "string" && delta.content.length > 0) return true
+  if (typeof delta.reasoning_content === "string" && delta.reasoning_content.length > 0) return true
+  return Array.isArray(delta.tool_calls) && delta.tool_calls.length > 0
+}
+
+/**
+ * Read a chat-completions SSE body and record the wall-clock timestamps of the
+ * first generated delta and the finish marker. Streaming lets the probe measure
+ * decode-only throughput: request setup and prefill happen before the first
+ * delta and must not be charged to generation speed. A server that ignored
+ * stream:true and sent a non-SSE body accumulates its text here so the caller
+ * can fall back to JSON parsing.
+ */
+const readSseStream = async (stream, now) => {
+  const state = { text: "", content: "", firstDeltaAt: null, finishAt: null, usageTokens: null }
+  const decoder = new TextDecoder()
+  let buffer = ""
+  const consumeLine = (line, atMs) => {
+    const trimmed = line.trim()
+    if (!trimmed.startsWith("data:")) return
+    const data = trimmed.slice("data:".length).trim()
+    if (data === "[DONE]") {
+      if (state.finishAt === null) state.finishAt = atMs
+      return
+    }
+    let payload
+    try {
+      payload = JSON.parse(data)
+    } catch {
+      return
+    }
+    if (!isRecord(payload)) return
+    const choice = Array.isArray(payload.choices) ? payload.choices[0] : undefined
+    const delta = choice?.delta
+    if (isRecord(delta) && typeof delta.content === "string" && delta.content.length > 0) {
+      state.content += delta.content
+    }
+    // The decode window starts at the first delta of ANY kind: a reasoning model
+    // streams delta.reasoning_content (and possibly delta.tool_calls) before any
+    // content, and usage.completion_tokens counts those generated tokens too.
+    if (deltaHasTokens(delta) && state.firstDeltaAt === null) state.firstDeltaAt = atMs
+    const finish = choice?.finish_reason
+    if (typeof finish === "string" && finish.length > 0 && state.finishAt === null) {
+      state.finishAt = atMs
+    }
+    const usageTokens = payload?.usage?.completion_tokens
+    if (typeof usageTokens === "number" && Number.isFinite(usageTokens) && usageTokens > 0) {
+      state.usageTokens = Math.trunc(usageTokens)
+    }
+  }
+  for await (const chunk of stream) {
+    const atMs = now().getTime()
+    const piece = typeof chunk === "string" ? chunk : decoder.decode(chunk, { stream: true })
+    state.text += piece
+    buffer += piece
+    let index
+    while ((index = buffer.indexOf("\n")) !== -1) {
+      const line = buffer.slice(0, index).replace(/\r$/u, "")
+      buffer = buffer.slice(index + 1)
+      consumeLine(line, atMs)
+    }
+  }
+  const tail = decoder.decode()
+  state.text += tail
+  buffer += tail
+  if (buffer.trim().length > 0) consumeLine(buffer, now().getTime())
+  if (state.firstDeltaAt !== null && state.finishAt === null) state.finishAt = now().getTime()
+  return state
 }
 
 /**
@@ -612,7 +690,8 @@ export const createModelProbe = (options = {}) => {
       model: modelId,
       messages: [{ role: "user", content: prompt }],
       max_tokens: maxTokens,
-      stream: false,
+      stream: true,
+      stream_options: { include_usage: true },
       temperature: 0
     })
     const controller = new AbortController()
@@ -624,6 +703,18 @@ export const createModelProbe = (options = {}) => {
     }
     let timer = null
     const startedAt = now().getTime()
+    const makeSample = (tokens, elapsedMs) => ({
+      ok: true,
+      sample: {
+        modelId,
+        tps: roundTps(tokens / (elapsedMs / 1000)),
+        source: "probe",
+        at: now().toISOString(),
+        error: null,
+        tokens,
+        elapsedMs
+      }
+    })
     try {
       const deadline = new Promise((_, reject) => {
         timer = setTimeout(() => {
@@ -637,13 +728,39 @@ export const createModelProbe = (options = {}) => {
       // After a timeout the aborted request may still reject; never leave it unhandled.
       pending.catch(() => {})
       const response = await Promise.race([pending, deadline])
-      const text =
-        response !== null && typeof response === "object" && typeof response.text === "string"
-          ? response.text
-          : await Promise.resolve(response?.text)
       if (response === null || typeof response.status !== "number" || response.status < 200 || response.status >= 300) {
         throw new AttemptFailure("http", `probe returned HTTP ${response?.status}`, response?.status ?? null)
       }
+      // A streaming body lets decode time be measured token-by-token. A buffered
+      // or non-SSE body falls back to the total-time measurement below.
+      const stream = response?.stream ?? response?.body
+      let sse = null
+      let text = null
+      if (isAsyncIterable(stream)) {
+        const reading = readSseStream(stream, now)
+        reading.catch(() => {})
+        sse = await Promise.race([reading, deadline])
+        text = sse.text
+      } else if (typeof response?.text === "string") {
+        text = response.text
+      } else if (response !== null && typeof response?.text === "function") {
+        text = await Promise.race([Promise.resolve(response.text()), deadline])
+      }
+      if (sse !== null && sse.firstDeltaAt !== null && sse.finishAt !== null) {
+        // completion_tokens comes from the stream's usage when the engine sends it;
+        // otherwise the accumulated content is estimated as before.
+        const tokens = sse.usageTokens !== null ? sse.usageTokens : estimateTokens(sse.content)
+        if (sse.finishAt > sse.firstDeltaAt) {
+          // Decode-only: request setup and prefill are excluded from the throughput.
+          return makeSample(tokens, Math.max(1, sse.finishAt - sse.firstDeltaAt))
+        }
+        // A whole completion delivered in one chunk has no observable decode
+        // window; fall back to total wall time rather than failing the probe.
+        return makeSample(tokens, Math.max(1, now().getTime() - startedAt))
+      }
+      // Fallback: a server that ignored stream:true (or a non-SSE body) is timed
+      // over total wall time, exactly as before streaming probes existed.
+      if (text === null) throw new AttemptFailure("invalid", "probe response had no body", null)
       let payload
       try {
         payload = JSON.parse(text)
@@ -658,19 +775,7 @@ export const createModelProbe = (options = {}) => {
           ? Math.trunc(usageTokens)
           : estimateTokens(content)
       const elapsedMs = Math.max(1, now().getTime() - startedAt)
-      const tps = roundTps(tokens / (elapsedMs / 1000))
-      return {
-        ok: true,
-        sample: {
-          modelId,
-          tps,
-          source: "probe",
-          at: now().toISOString(),
-          error: null,
-          tokens,
-          elapsedMs
-        }
-      }
+      return makeSample(tokens, elapsedMs)
     } catch (error) {
       const kind = error instanceof AttemptFailure ? error.kind : "network"
       const out = { kind, message: error instanceof Error ? error.message : String(error) }
