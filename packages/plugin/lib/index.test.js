@@ -772,6 +772,58 @@ test("host plugin: the speed prober sweeps the local catalogue and records live 
   assert.deepEqual(live[0], ["local-a", 64.5], "real traffic refreshes the sample store")
 })
 
+// F-37-02 follow-up: when both catalogue sources are empty (the DSH model list
+// and the engine adapter both have no local ids), the sweep falls back to the
+// telemetry snapshot's resident models so a resident model is still probed.
+test("host plugin: localCatalogueIds falls back to the telemetry snapshot residents when the catalogues are empty", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-fallback-"))
+  const sweeps = []
+  const prober = {
+    sweeps,
+    samples: { measured: () => {} },
+    sampleFor: () => null,
+    sweep: async (ids) => {
+      sweeps.push([...ids])
+      return { probed: [...ids], skipped: [], results: [] }
+    },
+    reprobeBelowFloor: async () => ({ probed: [], skipped: [], results: [] })
+  }
+  const fallbackSnapshot = { ...engineSnapshot, preferredModel: "resident-only", residentModels: ["resident-only"] }
+  bootHost(dataDir, {
+    speedProber: prober,
+    fetchImpl: engineFetch([]),
+    telemetry: async () => fallbackSnapshot,
+    telemetrySnapshot: fallbackSnapshot,
+    llm: { listProviders: async () => [{ id: "engine", name: "Engine" }], listModels: async () => [] }
+  })
+  const swept = await until(() => sweeps, (value) => value.length > 0)
+  assert.deepEqual(swept[0], ["resident-only"], "the empty catalogues fall back to the snapshot's residents")
+})
+
+test("host plugin: a boot sweep probes a resident known only from the telemetry snapshot", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-bootprobe-"))
+  const probed = []
+  const prober = {
+    samples: { measured: () => {} },
+    sampleFor: () => null,
+    sweep: async (ids) => {
+      probed.push(...ids)
+      return { probed: [...ids], skipped: [], results: [] }
+    },
+    reprobeBelowFloor: async () => ({ probed: [], skipped: [], results: [] })
+  }
+  const fallbackSnapshot = { ...engineSnapshot, preferredModel: "resident-only", residentModels: ["resident-only"] }
+  bootHost(dataDir, {
+    speedProber: prober,
+    fetchImpl: engineFetch([]),
+    telemetry: async () => fallbackSnapshot,
+    telemetrySnapshot: fallbackSnapshot,
+    llm: { listProviders: async () => [{ id: "engine", name: "Engine" }], listModels: async () => [] }
+  })
+  await until(() => probed, (value) => value.length > 0)
+  assert.deepEqual(probed, ["resident-only"], "the boot sweep probes the snapshot-only resident")
+})
+
 // DEC-37-07: the periodic timer refreshes aged samples (staleMs = half the TTL)
 // alongside the ten-minute below-floor re-probe, so a probe sample is renewed
 // before it can expire and let the engine's lagging average fill the slot.

@@ -101,6 +101,12 @@ export function apply(ctx, config = {}) {
       ? config.policy
       : { ...policySeedSource, mainModel: undefined, subagentScope: undefined, mainScope: undefined }
   const runtime = createRouterRuntime(policySeed ?? initialPolicy())
+  const warnOnceKeys = new Set()
+  const warnOnce = (key, message) => {
+    if (warnOnceKeys.has(key)) return
+    warnOnceKeys.add(key)
+    if (typeof ctx.logger?.warn === "function") ctx.logger.warn(message)
+  }
 
   // R-23-01: the config may only carry transport facts. A stale install that
   // still names a provider/model is ignored (the policy owns the main model)
@@ -439,6 +445,22 @@ export function apply(ctx, config = {}) {
     const ids = []
     if (Array.isArray(engineCatalogue)) ids.push(...engineCatalogue)
     else if (Array.isArray(configuredLocalCatalogue)) ids.push(...configuredLocalCatalogue)
+    // Run 37 (F-37-02 follow-up): when neither catalogue source answered, the
+    // telemetry snapshot's residents are the only local ids the host has seen.
+    // Fall back to them so the boot sweep always has a model to probe - the
+    // engine adapter's own list read can be blocked by a DSH-catalogue failure.
+    if (ids.length === 0) {
+      try {
+        const snapshot = readTelemetrySnapshot()
+        const residents =
+          Array.isArray(snapshot?.residentModels)
+            ? snapshot.residentModels
+            : Array.isArray(snapshot?.residents)
+              ? snapshot.residents
+              : []
+        ids.push(...residents)
+      } catch {}
+    }
     return [...new Set(ids.filter((id) => typeof id === "string" && id.length > 0))]
   }
   let speedProberInstance =
@@ -535,7 +557,11 @@ export function apply(ctx, config = {}) {
   })
   const refreshCatalog = async () => {
     const llm = ctx.llm
-    if (llm === undefined || llm === null || typeof llm.listModels !== "function") return
+    if (llm === undefined || llm === null || typeof llm.listModels !== "function") {
+      warnOnce("catalog-empty", "router: local catalogue is empty (no llm.listModels on the host); the boot sweep falls back to the telemetry snapshot residents")
+      return
+    }
+    let emptyReason = null
     try {
       if (typeof llm.listProviders === "function") {
         const providers = await llm.listProviders()
@@ -543,11 +569,15 @@ export function apply(ctx, config = {}) {
         if (Array.isArray(providers) && !providers.some((entry) => (entry?.id ?? entry) === localSelectionProvider) && !(localSelectionProvider === "engine" && engineRegistered)) {
           catalogModels.clear()
           catalogKnown = true
+          emptyReason = "provider " + JSON.stringify(localSelectionProvider) + " is absent and the engine adapter is not registered"
           return
         }
       }
       const models = await llm.listModels(localSelectionProvider)
-      if (!Array.isArray(models)) return
+      if (!Array.isArray(models)) {
+        emptyReason = "llm.listModels(" + JSON.stringify(localSelectionProvider) + ") returned no array"
+        return
+      }
       catalogModels.clear()
       for (const model of models) {
         if (typeof model?.id === "string" && model.id.length > 0) catalogModels.add(model.id)
@@ -594,8 +624,15 @@ export function apply(ctx, config = {}) {
       // R-36-07: the first catalogue read and every catalogue change sweep the
       // local models that still have no sample, before they are routed to.
       sweepLocalCatalogue()
-    } catch {
+    } catch (error) {
       // A transient provider error keeps the previous catalog state.
+      emptyReason = "the catalogue read threw: " + (error instanceof Error ? error.message : String(error))
+    }
+    if (!Array.isArray(engineCatalogue) && !Array.isArray(configuredLocalCatalogue)) {
+      warnOnce(
+        "catalog-empty",
+        "router: local catalogue is empty (" + (emptyReason ?? "engine adapter and DSH model list both returned no ids") + "); the boot sweep falls back to the telemetry snapshot residents"
+      )
     }
   }
   const filteredTelemetry = async (...args) => {
@@ -1510,12 +1547,6 @@ export function apply(ctx, config = {}) {
     config.prune !== null && typeof config.prune === "object" && !Array.isArray(config.prune)
       ? config.prune
       : {}
-  const warnOnceKeys = new Set()
-  const warnOnce = (key, message) => {
-    if (warnOnceKeys.has(key)) return
-    warnOnceKeys.add(key)
-    if (typeof ctx.logger?.warn === "function") ctx.logger.warn(message)
-  }
   const errorText = (error) => (error instanceof Error ? error.message : String(error))
   // The store is the only source; get() also applies the host-derived fields and
   // repairs an older document, and a read never throws at the caller.
