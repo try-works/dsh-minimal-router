@@ -407,6 +407,20 @@
           "LEDGER PROOF: role l2 | model Qwen4-35B-A3B-oQ4e-mtp | gate floor | applied True | reason 'local Qwen4-35B-A3B-oQ4e-mtp 173.9 tps meets floor 30.0 tps'.",
           "Before the fix the same row read '13.9 tps is below floor 30.0 tps; using remote deepseek-v4-pro'."
         ]
+      },
+      {
+        "id": "V-37-05",
+        "at": "2026-12-05",
+        "agent": "lead (live)",
+        "verdict": "PARTIAL",
+        "scope": "R-37-01 routing + context minimisation",
+        "evidence": [
+          "ROUTING PASS: ledger shows role l2 -> Qwen4-35B-A3B-oQ4e-mtp gate floor applied true ('173.9 tps meets floor 30.0') and role l3 -> Qwen4-35B ('34 tps effective (68.1 tps pool)', the concurrency ceiling halving each of two local sessions, still above floor).",
+          "SESSION HEADERS PASS for depth: e9446f48 origin subagent delegationDepth 1; 95c119d2 delegationDepth 2 (the L3 assistant the worker spawned).",
+          "TOOL SURFACE PASS: a spawned child reports 11 tools (9 core + cua + list_tools).",
+          "GAP 1: the child session header says agentPreset 'ptc' - the lean-worker/lean-assistant presets are registered and displayed but NOT selected for children (the subagent tool instance advertises no agent_preset because allowedAgentPresets is unset in the ptc preset).",
+          "GAP 2: the session projection records contextWindow 1048576 (the model window), so the router's 131000 role-window injection is NOT visible in the persisted context-pressure row."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -473,6 +487,20 @@
       "fixedAt": "2026-12-05",
       "rootCause": "THE decisive cause, proven by a headless repro: createSpeedProber accepted options.baseUrl/options.apiKey but NEVER forwarded them to createModelProbe, so the default probe was built with DEFAULT_OMLX_BASE_URL (port 8000) and no Authorization header. Every probe POST went to a dead port, which is why oMLX total_requests never moved while a direct createModelProbe({baseUrl:11238, apiKey}) worked. The seven earlier layers fixed the sweep WIRING; the TRANSPORT was never connected.",
       "verifiedBy": "V-37-04 live ledger: l2 routed to Qwen4-35B at 173.9 tps (floor met)"
+    },
+    {
+      "id": "F-37-03",
+      "at": "2026-12-05",
+      "severity": "high",
+      "status": "open",
+      "text": "Spawned children still use agentPreset 'ptc' (session header evidence), so the lean presets' lean instructions are not applied; context trimming today is the router's 9-core restrict only. Needs allowedAgentPresets on the session preset's tool row + the caller passing agent_preset."
+    },
+    {
+      "id": "F-37-04",
+      "at": "2026-12-05",
+      "severity": "medium",
+      "status": "open",
+      "text": "The router's per-role contextWindow injection is not reflected in the persisted context-pressure projection (contextWindow 1048576 = the model window). Either the injected context is overwritten downstream or the projection reads the model capability, so the 131k setting is not demonstrably in effect."
     }
   ]
 }
