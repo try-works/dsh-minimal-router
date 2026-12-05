@@ -680,6 +680,20 @@
           "BUT the gate checks string presence, not meaning: 3 of the 8 edges are cited to code that does something different (client->runtime cites mountRouter which never mentions runtime; host->runtime cites the pruning hook tools/post-execute; remote-provider cites the engine connectionFile), and a 4th reuses that same connectionFile snippet.",
           "Findings F-37-21..F-37-26 recorded; the auditor also flagged that docs/WIREMAP.md cites wiremap/conventions.md and wiremap/paper-map.json, neither of which exists."
         ]
+      },
+      {
+        "id": "V-37-15",
+        "at": "2026-12-05",
+        "agent": "wm-audit-paper",
+        "verdict": "FAIL (mirror claim) / 8 findings",
+        "scope": "wiremap vs Paper mirror audit",
+        "evidence": [
+          "The docs/WIREMAP.md claim that paper p-3-0 is canonical and the model is its machine-checkable mirror is ASPIRATIONAL, not enforced: the file that would enforce it (wiremap/paper-map.json) does not exist and the requirement that adds it (R-38-04) is recorded uncovered in runs/38-wiremap/run.json.",
+          "The Run 38 board text claims R-38-01/02/03 DONE while runs/38-wiremap/run.json records partial/uncovered - Paper and the source of truth disagree.",
+          "Paper A8 rows with no wiremap counterpart: LocalBackend/TelemetrySnapshot (code exists at lib/backend.js), the decision engine inputs, route application and the agent.model.select edge.",
+          "Run 37's own wiring is COMMENT-ONLY in the model (model.txt:20-30), so wiremap check cannot see it: exactly the blind spot docs/WIREMAP.md admits. Commit 5f93e370 introduced the asymmetry (Paper gained a full Engine-adapter row, the model gained prose).",
+          "Also: the gate skips silently when the wiremap binary is missing; '2-minute probe cycle' is a naming drift (the code is a below-floor reprobe interval, BELOW_FLOOR_REPROBE_MS); the dsh-runtime evidence reuses the host's inject line."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -985,6 +999,70 @@
       "severity": "low",
       "text": "docs/WIREMAP.md references wiremap/conventions.md and wiremap/paper-map.json; neither file exists (wiremap/ holds only model.txt and evidence.txt).",
       "fix": "Create them or strike the references.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-27",
+      "severity": "high",
+      "text": "The Paper-mirror claim is unenforced: wiremap/paper-map.json does not exist and docs/WIREMAP.md:54-56 describes R-38-04's check as if it ships, while runs/38-wiremap/run.json records that requirement uncovered.",
+      "fix": "Soften docs/WIREMAP.md to 'planned in R-38-04' AND record the intent, or land the mapping + check.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-28",
+      "severity": "medium",
+      "text": "docs/WIREMAP.md lists wiremap/conventions.md, which does not exist (same as F-37-26 from the drift audit).",
+      "fix": "Create it with the judgement calls, or strike the row.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-29",
+      "severity": "medium",
+      "text": "The Run 38 board (Paper 1AFH-0) claims R-38-01/02/03 DONE while runs/38-wiremap/run.json records partial and uncovered - Paper contradicts the source of truth.",
+      "fix": "Reconcile the board text with run.json (or update run.json if the work did land).",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-30",
+      "severity": "medium",
+      "text": "scripts/wiremap.test.mjs SKIPS when the wiremap binary is absent, so the 'a stale model fails the suite' guarantee is machine-dependent.",
+      "fix": "Fail instead of skip in CI (env flag), or add an in-repo fallback check.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-31",
+      "severity": "medium",
+      "text": "Paper A8 rows have no wiremap counterpart: LocalBackend/TelemetrySnapshot (lib/backend.js), the decision engine inputs, route application and the agent.model.select edge.",
+      "fix": "Add structural nodes (backend, decision-engine, route-application) or record an explicit scope exclusion.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-32",
+      "severity": "medium",
+      "text": "Run 37's wiring is comment-only in model.txt:20-30, so wiremap check cannot see it - the model's most important new architecture is uncheckable prose.",
+      "fix": "Promote the role routes / probe / per-request measurement to nodes+evidence, or an evidence block per claim.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-33",
+      "severity": "medium",
+      "text": "'2-minute probe cycle' is a naming drift in both the model and Paper: BELOW_FLOOR_REPROBE_MS is a below-floor REPROBE interval, not a fixed probe cycle.",
+      "fix": "Rename to 'reprobes below-floor models every 2 min' in model.txt and the Paper node.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-34",
+      "severity": "low",
+      "text": "The dsh-runtime evidence block reuses the host's inject line as its own evidence.",
+      "fix": "Give dsh-runtime a distinct snippet.",
       "at": "2026-12-05",
       "status": "open-audit-finding"
     }
