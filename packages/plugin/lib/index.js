@@ -1485,22 +1485,47 @@ export function apply(ctx, config = {}) {
     // the session header carries no title. Read it defensively and cache by
     // mtime so the 5 s refresh does not re-parse unchanged files.
     const titleCache = new Map()
+    // Try every storage root DSH may use; whichever holds the session's projection
+    // cache file answers. Misses are recorded so a runtime path/version difference
+    // is measurable instead of guessable.
+    const storageRoots = () => {
+      const roots = [path.dirname(dataDir)]
+      const env = process.env.DSH_STORAGE_DIR
+      if (typeof env === "string" && env.length > 0) roots.push(env)
+      roots.push(path.join(os.homedir(), ".dsh", "storages"))
+      return [...new Set(roots)]
+    }
+    const noteTitleMiss = (sessionId, tried) => {
+      try {
+        const file = path.join(dataDir, "title-misses.jsonl")
+        const size = fs.existsSync(file) ? fs.statSync(file).size : 0
+        if (size > 64 * 1024) return
+        fs.appendFileSync(
+          file,
+          JSON.stringify({ at: new Date().toISOString(), id: sessionId, tried }) + "\n"
+        )
+      } catch {}
+    }
     const titleOfSession = (sessionId) => {
       if (typeof sessionId !== "string" || sessionId.length === 0) return null
-      const file = path.join(path.dirname(dataDir), "session_projcache", "sessions", sessionId + ".json")
-      try {
-        const stat = fs.statSync(file)
-        const cached = titleCache.get(sessionId)
-        if (cached !== undefined && cached.mtimeMs === stat.mtimeMs) return cached.title
-        const doc = JSON.parse(fs.readFileSync(file, "utf8"))
-        const raw = doc?.record?.rows?.title?.val
-        const full = typeof raw === "string" ? raw.trim().replace(/\s+/gu, " ") : null
-        const title = full === null || full.length === 0 ? null : full.length > 72 ? full.slice(0, 72).trimEnd() + "…" : full
-        titleCache.set(sessionId, { mtimeMs: stat.mtimeMs, title: title !== null && title.length > 0 ? title : null })
-        return titleCache.get(sessionId).title
-      } catch {
-        return null
+      const tried = []
+      for (const root of storageRoots()) {
+        const file = path.join(root, "session_projcache", "sessions", sessionId + ".json")
+        tried.push(file)
+        try {
+          const stat = fs.statSync(file)
+          const cached = titleCache.get(sessionId)
+          if (cached !== undefined && cached.mtimeMs === stat.mtimeMs) return cached.title
+          const doc = JSON.parse(fs.readFileSync(file, "utf8"))
+          const raw = doc?.record?.rows?.title?.val
+          const full = typeof raw === "string" ? raw.trim().replace(/\s+/gu, " ") : null
+          const title = full === null || full.length === 0 ? null : full.length > 72 ? full.slice(0, 72).trimEnd() + "…" : full
+          titleCache.set(sessionId, { mtimeMs: stat.mtimeMs, title })
+          return title
+        } catch {}
       }
+      noteTitleMiss(sessionId, tried)
+      return null
     }
     const recentSessionRouting = async () => {
       const limit = 5
