@@ -141,7 +141,10 @@ export function createEvidenceAdapter(options = {}) {
   // simply omits the field, so a pre-handshake host can never fail decodeHealth.
   const buildId = typeof options.buildId === "string" && options.buildId.length > 0 ? options.buildId : null
   const remoteModels = () =>
-    normalizeRemoteModels(getRemoteModels !== null ? getRemoteModels() : options.remoteModels)
+    normalizeRemoteModels(getRemoteModels !== null ? getRemoteModels() : options.remoteModels).map((entry) => ({
+      ...entry,
+      roles: rolesForModel(entry.model)
+    }))
 
   const at = () => {
     const value = now()
@@ -257,6 +260,23 @@ export function createEvidenceAdapter(options = {}) {
     }
   }
 
+  /**
+   * F-37-48: which roles route to a model. Read from the settings document (the
+   * same one the Roles page writes), so the Models page can label a row by the
+   * roles it actually serves instead of a hardcoded literal.
+   */
+  const rolesForModel = (modelId) => {
+    if (typeof modelId !== "string" || modelId.length === 0) return []
+    const settings = readSettings()
+    const roles = settings !== null && isRecord(settings.roles) ? settings.roles : null
+    if (roles === null) return []
+    const out = []
+    for (const role of ["l1", "l2", "l3", "advisor"]) {
+      const entry = roles[role]
+      if (isRecord(entry) && entry.model === modelId && entry.enabled !== false) out.push(role)
+    }
+    return out
+  }
   /** The settings rev is the cache key the Overview projection follows. */
   const settingsRev = () => {
     const settings = readSettings()
@@ -410,7 +430,8 @@ export function createEvidenceAdapter(options = {}) {
               withCapabilities(id, {
                 id,
                 preferred: id === snapshot.preferredModel,
-                selected: id === selectedModel
+                selected: id === selectedModel,
+                roles: rolesForModel(id)
               })
             ),
       remoteModels: remoteModels(),

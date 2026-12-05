@@ -731,6 +731,16 @@ const modelStateLabel = (
   return sampleSource === "live" ? "resident · measured" : "resident · probe"
 }
 
+
+/** F-37-48: a model's role label comes from the settings document, not a literal. */
+export const roleLabel = (roles: ReadonlyArray<string> | null | undefined): string => {
+  if (!Array.isArray(roles) || roles.length === 0) return "not routed"
+  const names: Record<string, string> = { l1: "L1 controller", l2: "L2 workers", l3: "L3 assistants", advisor: "Advisor" }
+  const order = ["l1", "l2", "l3", "advisor"]
+  const known = order.filter((role) => roles.includes(role)).map((role) => names[role])
+  return known.length === 0 ? "not routed" : known.join(" + ")
+}
+
 export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> => {
   const { view, evidence } = payload
   const policy = evidence.policy
@@ -746,7 +756,8 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
     return {
       id: resident.id,
       state: modelStateLabel(true, tpsValue, sampleSource),
-      role: resident.preferred ? "default · subagent" : pinned ? "subagent · pinned" : "subagent",
+      // F-37-48: the roles the settings document routes to this model.
+      role: roleLabel((resident as { roles?: ReadonlyArray<string> | null }).roles) + (pinned ? " · pinned" : ""),
       tps: tpsValue === null ? "—" : String(Math.round(tpsValue)),
       kv: "—",
       context: formatContext(contextLength),
@@ -772,7 +783,7 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
     remote.push({
       id: entry.model,
       state: modelStateLabel(false, null, sampleSource),
-      role: `${entry.role} · remote`,
+      role: roleLabel((entry as { roles?: ReadonlyArray<string> | null }).roles) + " · remote",
       tps: "—",
       kv: "—",
       context: "—",

@@ -108,13 +108,13 @@ export const fixtureModelsPayload = (): ModelsPayload =>
       selectedModel: "Llama 3.3 70B",
       preferredModel: "Llama 3.3 70B",
       residents: [
-        { id: "Llama 3.3 70B", preferred: true, selected: true },
-        { id: "Qwen3.6 Plus", preferred: false, selected: false },
-        { id: "Qwen3.7 Max", preferred: false, selected: false }
+        { id: "Llama 3.3 70B", preferred: true, selected: true, roles: ["l2"] },
+        { id: "Qwen3.6 Plus", preferred: false, selected: false, roles: ["l3"] },
+        { id: "Qwen3.7 Max", preferred: false, selected: false, roles: ["l2", "l3"] }
       ],
       remoteModels: [
-        { provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" },
-        { provider: "deepseek-official", model: "deepseek-flash", role: "advisory" }
+        { provider: "deepseek-official", model: "deepseek-v4-pro", role: "main", roles: ["advisor"] },
+        { provider: "deepseek-official", model: "deepseek-flash", role: "advisory", roles: ["l1"] }
       ],
       kpis: {
         observedTps: 54,
@@ -224,7 +224,7 @@ export const fixtureEmptyModelsPayload = (): ModelsPayload =>
       selectedModel: "Llama 3.3 70B",
       preferredModel: null,
       residents: [],
-      remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main" }],
+      remoteModels: [{ provider: "deepseek-official", model: "deepseek-v4-pro", role: "main", roles: ["advisor"] }],
       kpis: null
     }
   })

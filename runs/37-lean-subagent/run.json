@@ -1241,11 +1241,15 @@
       "id": "F-37-48",
       "at": "2026-12-05",
       "severity": "high",
-      "status": "open",
+      "status": "partially-fixed",
       "text": "The Models page shows wrong roles and missing per-model data: every local model is labelled 'subagent' (or 'default · subagent' / 'subagent · pinned') regardless of the configured role, and remote entries are labelled 'advisory · remote' / 'main · remote' from a two-value mapping - so the controller (deepseek-flash, L1) reads as advisory and the advisor reads the same as every other remote. Throughput is '—' unless the model is generating right now, although fresh probe/measured samples exist; CONCURRENT shows '0 of —' with no limit; KV cache, quantization, evicted and the memory guard are '—' (KV/quantization genuinely not exposed).",
       "evidence": "Owner screenshot 2026-12-05 (Models page): Inkling → SUBAGENT, Qwen4 → SUBAGENT · PINNED, deepseek-flash → ADVISORY · REMOTE, deepseek-v4-pro → ADVISORY · REMOTE; selected Qwen4 shows Throughput —, KV cache —, Ceiling —, Quantization —; pool header shows CONCURRENT 0 of —, MEMORY 51.4/230 GB guard —, EVICTED not captured.",
-      "fix": "Derive each row's role label from the settings document (which role chains name the model: L1 controller / L2 workers / L3 assistants / Advisor, possibly several), map throughput from the same fresh sample resolution the Overview uses, and surface the concurrency limit (engineMax) plus the memory guard instead of an em dash.",
-      "rootCause": "packages/ui/src/EvidencePages.ts:749 hardcodes the local role label ('subagent' variants) and evidence.js:99 collapses remote roles to advisory/main."
+      "fix": "Roles are now derived from the settings document: evidence.js computes rolesForModel(id) from roles.<role>.model (enabled), every local resident and remote entry carries a roles[] array (added to the domain schemas so the payload keeps it), and EvidencePages renders roleLabel(roles) as 'L1 controller' / 'L2 workers' / 'L3 assistants' / 'Advisor' (joined with ' + ', 'not routed' when none) with pinned kept separately. Throughput, the concurrency limit and the memory guard remain as follow-ups.",
+      "rootCause": "packages/ui/src/EvidencePages.ts:749 hardcodes the local role label ('subagent' variants) and evidence.js:99 collapses remote roles to advisory/main.",
+      "tests": [
+        "models catalog: local residents plus the policy remote main and advisory models (labels now L2 workers / L3 assistants / L2 workers + L3 assistants · pinned / Advisor · remote / L1 controller · remote)",
+        "scene: models renders remote policy rows when telemetry is empty"
+      ]
     }
   ],
   "analyses": [

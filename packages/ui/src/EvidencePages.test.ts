@@ -67,11 +67,12 @@ test("models catalog: local residents plus the policy remote main and advisory m
   assert.deepEqual(
     catalog.map((row) => [row.id, row.state, row.role, row.local]),
     [
-      ["Llama 3.3 70B", "resident · measured", "default · subagent", true],
-      ["Qwen3.6 Plus", "resident · measured", "subagent", true],
-      ["Qwen3.7 Max", "resident · measured", "subagent · pinned", true],
-      ["deepseek-v4-pro", "remote", "main · remote", false],
-      ["deepseek-flash", "remote", "advisory · remote", false]
+      // F-37-48: the role label comes from the settings document, never a literal.
+      ["Llama 3.3 70B", "resident · measured", "L2 workers", true],
+      ["Qwen3.6 Plus", "resident · measured", "L3 assistants", true],
+      ["Qwen3.7 Max", "resident · measured", "L2 workers + L3 assistants · pinned", true],
+      ["deepseek-v4-pro", "remote", "Advisor · remote", false],
+      ["deepseek-flash", "remote", "L1 controller · remote", false]
     ]
   )
   assert.deepEqual(
@@ -87,7 +88,7 @@ test("models catalog: local residents plus the policy remote main and advisory m
 test("models catalog: remote policy rows render when telemetry is empty", () => {
   assert.deepEqual(
     modelCatalog(fixtureEmptyModelsPayload()).map((row) => [row.id, row.state, row.role, row.local]),
-    [["deepseek-v4-pro", "remote", "main · remote", false]]
+    [["deepseek-v4-pro", "remote", "Advisor · remote", false]]
   )
 })
 

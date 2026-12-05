@@ -65987,12 +65987,16 @@ var ModelsResidentSchema = Schema_exports.Struct({
   id: Schema_exports.String,
   preferred: Schema_exports.Boolean,
   selected: Schema_exports.Boolean,
+  // F-37-48: the role ids whose settings chain routes to this model, so the page
+  // can label it by what it actually serves (l1 | l2 | l3 | advisor).
+  roles: Schema_exports.optional(Schema_exports.Array(Schema_exports.String)),
   ...ModelCapabilityFields
 });
 var RemoteModelSchema = Schema_exports.Struct({
   provider: Schema_exports.String,
   model: Schema_exports.String,
   role: Schema_exports.Literals(["main", "advisory"]),
+  roles: Schema_exports.optional(Schema_exports.Array(Schema_exports.String)),
   label: Schema_exports.optional(Schema_exports.String)
 });
 var ModelsViewSchema = Schema_exports.Struct({
@@ -66505,7 +66509,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "0e1f3531700021f37ebad559e8d2b8bf852f6a005dd21097a334959cf9df35dd" : "";
+var clientBuildId = true ? "1afacd808ee7a84b322557321abd570046e99c47b0c4c7a205dbb3aa577cfc23" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67131,6 +67135,13 @@ var modelStateLabel = (local, tpsValue, sampleSource) => {
   if (tpsValue === null || !Number.isFinite(tpsValue)) return "probing";
   return sampleSource === "live" ? "resident \xB7 measured" : "resident \xB7 probe";
 };
+var roleLabel = (roles) => {
+  if (!Array.isArray(roles) || roles.length === 0) return "not routed";
+  const names3 = { l1: "L1 controller", l2: "L2 workers", l3: "L3 assistants", advisor: "Advisor" };
+  const order = ["l1", "l2", "l3", "advisor"];
+  const known = order.filter((role) => roles.includes(role)).map((role) => names3[role]);
+  return known.length === 0 ? "not routed" : known.join(" + ");
+};
 var modelCatalog = (payload) => {
   const { view: view2, evidence } = payload;
   const policy = evidence.policy;
@@ -67146,7 +67157,8 @@ var modelCatalog = (payload) => {
     return {
       id: resident.id,
       state: modelStateLabel(true, tpsValue, sampleSource),
-      role: resident.preferred ? "default \xB7 subagent" : pinned ? "subagent \xB7 pinned" : "subagent",
+      // F-37-48: the roles the settings document routes to this model.
+      role: roleLabel(resident.roles) + (pinned ? " \xB7 pinned" : ""),
       tps: tpsValue === null ? "\u2014" : String(Math.round(tpsValue)),
       kv: "\u2014",
       context: formatContext(contextLength),
@@ -67169,7 +67181,7 @@ var modelCatalog = (payload) => {
     remote.push({
       id: entry.model,
       state: modelStateLabel(false, null, sampleSource),
-      role: `${entry.role} \xB7 remote`,
+      role: roleLabel(entry.roles) + " \xB7 remote",
       tps: "\u2014",
       kv: "\u2014",
       context: "\u2014",

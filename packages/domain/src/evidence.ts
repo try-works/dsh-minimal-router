@@ -161,6 +161,9 @@ export const ModelsResidentSchema = Schema.Struct({
   id: Schema.String,
   preferred: Schema.Boolean,
   selected: Schema.Boolean,
+  // F-37-48: the role ids whose settings chain routes to this model, so the page
+  // can label it by what it actually serves (l1 | l2 | l3 | advisor).
+  roles: Schema.optional(Schema.Array(Schema.String)),
   ...ModelCapabilityFields
 })
 
@@ -168,6 +171,7 @@ export const RemoteModelSchema = Schema.Struct({
   provider: Schema.String,
   model: Schema.String,
   role: Schema.Literals(["main", "advisory"]),
+  roles: Schema.optional(Schema.Array(Schema.String)),
   label: Schema.optional(Schema.String)
 })
 
