@@ -9,7 +9,7 @@
   "goal": "Add an mlx-serve Engine adapter beside oMLX behind one source contract, so every Engine feature the router uses (catalogue, context window, concurrency, activity, per-request speed, probe, chat streaming) works against either engine, exactly one engine is connected at a time, and any feature mlx-serve does not expose is reported as unavailable instead of fabricated.",
   "paper": {
     "fileId": "01M886MM65ERCVH3JBN3RP81N8",
-    "fileName": "dsh-concurrency-scheduler (the router workflow file — Owner correction 2026-12-06)",
+    "fileName": "dsh-concurrency-scheduler (the router workflow file)",
     "fileUrl": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8",
     "runboardPageId": "p-5-0",
     "board": "7DW-0",
@@ -17,8 +17,19 @@
     "pageId": "p-1H-0",
     "pageName": "Run 39 — 39-mlx-serve-adapter",
     "pageUrl": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-1H-0",
+    "template": {
+      "pageId": "p-A-0",
+      "pageName": "Process 04 — run template",
+      "used": "all seven RT boards copied from the template, then RT1 filled"
+    },
     "boards": {
-      "runPage": "1B3R-0"
+      "RT1": "1B5V-0",
+      "RT2": "1BC1-0",
+      "RT3": "1BDT-0",
+      "RT4": "1BEV-0",
+      "RT5": "1BFW-0",
+      "RT6": "1BGY-0",
+      "RT8": "1BIV-0"
     },
     "t1Card": "1B3M-0",
     "t1Column": "In progress"
@@ -349,7 +360,7 @@
       ]
     ]
   },
-  "notes": "Owner correction (2026-12-06): the router workflow file is 01M886MM65ERCVH3JBN3RP81N8 (dsh-concurrency-scheduler) — it holds p-5-0 T1, p-2-0, p-3-0 and every run page. The run page p-1H-0 and the T1 card 1B3M-0 were created there. A duplicate file created in error ('dsh-local-router — runs', 01M945W4RGNR9QD4CT48R9Y035) is archived and carries no workflow state.",
+  "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived.",
   "nextAction": "Slice 2: wrap the oMLX adapter as a source behind the same contract, then wire select.js into index.js so exactly one engine is read.",
   "findings": [],
   "verification": []
