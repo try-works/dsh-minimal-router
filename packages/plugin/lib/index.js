@@ -21,7 +21,7 @@ import path from "node:path"
 import { createRouterRuntime, createToolDefinitions, initialPolicy } from "./host.js"
 import { concurrencyCeilingFor, createRoutingController } from "./routing.js"
 import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } from "./route-application.js"
-import { createEngineAdapter } from "./engine-adapter.js"
+import { createEngineAdapter, ROLE_PROVIDER_IDS } from "./engine-adapter.js"
 import { createCapabilitySync } from "./capability-sync.js"
 import { createLocalBackend } from "./backend.js"
 import { BELOW_FLOOR_REPROBE_MS, createSpeedProber, DEFAULT_OMLX_BASE_URL, SPEED_SAMPLE_TTL_MS } from "./telemetry.js"
@@ -701,6 +701,11 @@ export function apply(ctx, config = {}) {
     return { ...snapshot, residents }
   }
   const engineAdapter = createEngineAdapter({
+    // DEC-37-11: a role-scoped provider route returns the role's context window.
+    roleWindowFor: (role) => {
+      const entry = settingsStore.get().roles?.[role]
+      return entry !== null && typeof entry === "object" && Number.isFinite(entry.contextWindow) ? entry.contextWindow : null
+    },
     // DEC-37-10: every proxied request is a fresh speed observation.
     onRequestSpeed: (modelId, tps) => {
       try {
@@ -724,12 +729,12 @@ export function apply(ctx, config = {}) {
     // Persisted subagent model selections may still name provider "omlx", and
     // without an adapter those turns fail with "no adapter registered".
     try {
-      ctx.llm.registerAdapter(["engine", "omlx"], engineAdapter)
+      ctx.llm.registerAdapter(["engine", "omlx", ...ROLE_PROVIDER_IDS], engineAdapter)
       engineRegistered = true
     } catch {
       // A real omlx provider may already exist; keep the engine route alone.
       try {
-        ctx.llm.registerAdapter(["engine"], engineAdapter)
+        ctx.llm.registerAdapter(["engine", ...ROLE_PROVIDER_IDS], engineAdapter)
         engineRegistered = true
       } catch (error) {
         // A second plugin instance may already own the route; never crash the host.
@@ -742,6 +747,17 @@ export function apply(ctx, config = {}) {
   // Registered before the first catalog read so "engine" is a known provider.
   Promise.resolve().then(() => void refreshCatalog())
   const mapper = createRouteMapper({
+    // DEC-37-11: role routes carry the role's context window.
+    // DEC-37-11 scope: workers (l2) and assistants (l3) - the child roles the
+    // window exists for. L1 keeps the plain engine route so the main session's
+    // behaviour is unchanged, and the Advisor's window is null (no cap, DEC-37-05).
+    roleProviderFor: (role) => {
+      if (role !== "l2" && role !== "l3") return null
+      const entry = settingsStore.get().roles?.[role]
+      return entry !== null && typeof entry === "object" && Number.isFinite(entry.contextWindow) && entry.contextWindow > 0
+        ? "engine-" + role
+        : null
+    },
     localProvider,
     localSelectionProvider,
     localAvailable: () => dshLocalPresent || (localSelectionProvider === "engine" && engineRegistered),

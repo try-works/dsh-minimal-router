@@ -274,7 +274,20 @@
         "4. tests: resolveModel('engine-l2','Qwen4...') returns the l2 window; resolveModel('engine'|'omlx') unchanged; a child's selection carries engine-<role>; null/absent role window keeps the engine metadata; compaction would read the same window (assert via resolveModelInfo contract).",
         "5. live proof after restart: the session projection's contextPressure.contextWindow reads the role value (131000) for a spawned child instead of the model's."
       ],
-      "blockedOn": "r37-fresh-speed is editing engine-adapter.js/telemetry.js/index.js for DEC-37-10; implementation starts when that lands to avoid two writers in one file."
+      "blockedOn": "r37-fresh-speed is editing engine-adapter.js/telemetry.js/index.js for DEC-37-10; implementation starts when that lands to avoid two writers in one file.",
+      "status": "implemented-pending-live",
+      "implementation": [
+        "engine-adapter.js: ROLE_PROVIDER_ROUTES maps engine-l1/l2/l3/advisor to roles; modelInfo() applies roleWindowFor(role) over the engine's advertised window; an unknown route is never role-scoped.",
+        "index.js: the engine adapter is registered for [engine, omlx, engine-l1, engine-l2, engine-l3, engine-advisor] and receives roleWindowFor from the settings roles document.",
+        "route-application.js createRouteMapper: roleProviderFor(role) selects engine-<role>; scoped to l2 and l3 (workers and assistants - the child roles the window exists for). L1 keeps the plain engine route; the Advisor's window is null (no cap, DEC-37-05)."
+      ],
+      "tests": [
+        "engine adapter: a role-scoped provider route carries the role's context window",
+        "engine adapter: an unknown role route is not invented",
+        "settings role model: a depth-1 child selects the Roles page model through the host (now via engine-l2)",
+        "host plugin: registers the engine provider adapter (role routes registered)"
+      ],
+      "liveAcceptance": "After a restart, a spawned worker's session projection (contextPressure.contextWindow) must read the l2 window (131000) instead of the model window; compaction prices from the same value."
     }
   ],
   "analysis": [

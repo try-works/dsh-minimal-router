@@ -174,7 +174,17 @@ export const createRouteMapper = (options = {}) => {
       if (typeof options.localAvailable === "function" && options.localAvailable() === false) return null
       if (typeof localSelectionProvider !== "string" || localSelectionProvider.length === 0) return null
       if (typeof decision.model !== "string" || decision.model.length === 0) return null
-      return { provider: localSelectionProvider, model: decision.model }
+      // DEC-37-11: a role with a finite context window is served through its own
+      // provider route, whose adapter resolveModel() carries that window - so the
+      // child's recorded window and compaction budget are the role's, at spawn.
+      const roleProvider =
+        typeof options.roleProviderFor === "function" && typeof decision.role === "string"
+          ? options.roleProviderFor(decision.role)
+          : null
+      return {
+        provider: typeof roleProvider === "string" && roleProvider.length > 0 ? roleProvider : localSelectionProvider,
+        model: decision.model
+      }
     }
     // A remote decision applies exactly the model's provider/model, carried on
     // the decision by decide(). There is no config pin, session preserve, or

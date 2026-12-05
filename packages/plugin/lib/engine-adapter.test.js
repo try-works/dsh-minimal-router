@@ -437,3 +437,35 @@ test("engine adapter: a request without usage tokens records no observation", as
   for await (const _chunk of prepared.stream({ messages: [{ role: "user", content: "hi" }] })) { /* drain */ }
   assert.equal(seen.length, 0, "no usage, no invented speed")
 })
+
+// DEC-37-11 (Owner, option C): a role-scoped provider route is how a role's own
+// context window reaches DSH (and therefore compaction).
+test("engine adapter: a role-scoped provider route carries the role's context window", async () => {
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async (url) => jsonResponse({
+      data: [{ id: "local-a", model_type: "llm", max_model_len: 262144 }]
+    }),
+    now: () => 1_000,
+    roleWindowFor: (role) => (role === "l2" ? 131_000 : role === "l3" ? 262_000 : null)
+  })
+  const base = await adapter.resolveModel("engine", "local-a")
+  const l2 = await adapter.resolveModel("engine-l2", "local-a")
+  const l3 = await adapter.resolveModel("engine-l3", "local-a")
+  const advisor = await adapter.resolveModel("engine-advisor", "local-a")
+  assert.equal(base.context.contextWindow, 262_144, "the base route keeps the engine's window")
+  assert.equal(l2.context.contextWindow, 131_000, "l2 serves the l2 window")
+  assert.equal(l3.context.contextWindow, 262_000, "l3 serves the l3 window")
+  assert.equal(advisor.context.contextWindow, 262_144, "a null role window (no cap) keeps the engine's")
+})
+
+test("engine adapter: an unknown role route is not invented", async () => {
+  const adapter = createEngineAdapter({
+    getConnection: () => ({ endpoint: "http://127.0.0.1:8000", apiKey: "k" }),
+    fetchImpl: async () => jsonResponse({ data: [{ id: "local-a", model_type: "llm", max_model_len: 262144 }] }),
+    now: () => 1_000,
+    roleWindowFor: () => 131_000
+  })
+  const unknown = await adapter.resolveModel("engine-xyz", "local-a")
+  assert.equal(unknown.context.contextWindow, 262_144, "only known role routes are role-scoped")
+})

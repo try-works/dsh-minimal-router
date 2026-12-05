@@ -208,7 +208,9 @@ test("host plugin: registers the engine provider adapter", () => {
   applyPlugin(ctx, {})
 
   assert.equal(adapters.length, 1)
-  assert.deepEqual(adapters[0].providers, ["engine", "omlx"])
+  // DEC-37-11: the role-scoped routes ride the same adapter, so a role window can
+  // be served per provider route.
+  assert.deepEqual(adapters[0].providers, ["engine", "omlx", "engine-l1", "engine-l2", "engine-l3", "engine-advisor"])
   const adapter = adapters[0].adapter
   assert.deepEqual(adapter.providerInfo("engine"), { id: "engine", name: "Engine" })
   assert.equal(typeof adapter.listModels, "function")

@@ -428,7 +428,9 @@ test("settings role model: a depth-1 child selects the Roles page model through 
   const status = booted.hooks.find((hook) => hook.event === "agent/status")
   assert.ok(status, "registers agent/status")
   status.handler({ agent, status: "running" })
-  assert.deepEqual(calls, [{ provider: "engine", model: "flash-next" }], "roles.l2.model wins for the child")
+  // DEC-37-11: the l2 child is served through the engine-l2 route, whose adapter
+  // resolveModel returns the l2 context window (and prices its compaction).
+  assert.deepEqual(calls, [{ provider: "engine-l2", model: "flash-next" }], "roles.l2.model wins for the child, through the l2 route")
 })
 // Run 25 verifier regression: the catalogue the store validates against must be
 // the router's full model universe - engine local ids plus the remote provider

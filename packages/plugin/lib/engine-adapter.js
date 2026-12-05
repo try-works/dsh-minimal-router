@@ -12,6 +12,20 @@
 export const ENGINE_PROVIDER = "engine"
 export const ENGINE_PROVIDER_NAME = "Engine"
 
+// DEC-37-11 (Owner, option C): the router owns this adapter, and DSH reads a
+// model's context window ONLY from adapter.resolveModel(...).context.contextWindow
+// (dsh-llm:2226/2231/2248 -> agent-loop:1079/1088 and compaction-basic:955-959).
+// Registering role-scoped provider routes therefore gives a per-role window at
+// spawn time, and the same number prices the role's compaction budget.
+export const ROLE_PROVIDER_ROUTES = Object.freeze({
+  "engine-l1": "l1",
+  "engine-l2": "l2",
+  "engine-l3": "l3",
+  "engine-advisor": "advisor"
+})
+export const ROLE_PROVIDER_IDS = Object.freeze(Object.keys(ROLE_PROVIDER_ROUTES))
+export const roleOfProviderRoute = (provider) => ROLE_PROVIDER_ROUTES[provider] ?? null
+
 /** Join the text blocks of one DSH message. */
 const textOf = (message) =>
   Array.isArray(message?.content)
@@ -294,7 +308,20 @@ export const readSseCompletion = async (response, now) => {
   return { body, decodeStart, decodeEnd, usage, tokens }
 }
 
-export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null } = {}) => {
+export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, modelCapabilities = {}, onRequestSpeed = null, roleWindowFor = null } = {}) => {
+  // The role's configured context window for a role-scoped provider route, or null
+  // when the route is not role-scoped / the role has no finite window (the Advisor's
+  // "no cap", DEC-37-05).
+  const roleWindowOf = (provider) => {
+    const role = roleOfProviderRoute(provider)
+    if (role === null || typeof roleWindowFor !== "function") return null
+    try {
+      const window = roleWindowFor(role)
+      return Number.isFinite(window) && window > 0 ? Math.trunc(window) : null
+    } catch {
+      return null
+    }
+  }
   // DEC-37-10 (Owner): the engine's /admin/api/stats only exposes LIFETIME
   // aggregates (722,359 completion tokens over 63,347 s -> 18.2 tps), which must
   // never drive routing. Every request this adapter proxies is therefore measured
@@ -345,11 +372,13 @@ export const createEngineAdapter = ({ getConnection, fetchImpl, now = Date.now, 
   // Context length comes from the engine's own admin metadata; when the engine
   // does not report one it stays omitted rather than invented.
   const modelInfo = (provider, entry) => {
-    const contextWindow = Number.isFinite(entry.contextWindow)
+    const engineWindow = Number.isFinite(entry.contextWindow)
       ? entry.contextWindow
       : Number.isFinite(entry.context?.contextWindow)
         ? entry.context.contextWindow
         : null
+    // DEC-37-11: a role route wins over the engine's advertised window.
+    const contextWindow = roleWindowOf(provider) ?? engineWindow
     const modalities = Array.isArray(entry.inputModalities) ? entry.inputModalities : ["text"]
     return {
       id: entry.id,
