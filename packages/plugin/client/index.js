@@ -65290,13 +65290,22 @@ var OverviewCss = [
   ".router-meter-track { position: relative; width: 100%; height: 6px; flex-shrink: 0; border-radius: var(--radius-pill); background: var(--color-line-panel); }",
   ".router-meter-indicator { border-radius: var(--radius-pill); }",
   ".router-meter-tick { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--color-bg); }",
-  ".router-sessions { display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); width: 100%; }",
-  ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); }",
+  /* F-37-51: the session list reads like the recent-calls list - one row per
+     session, the kit checkbox first, the id reduced to its tail. */
+  ".router-sessions { display: flex; flex-direction: column; gap: 0; border-top: 1px solid var(--color-line-rule); padding-top: var(--spacing-4); width: 100%; }",
+  ".router-sessions-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--spacing-4); padding-bottom: var(--spacing-2); }",
   ".router-sessions-label { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }",
-  ".router-sessions-meta { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-meta); }",
-  ".router-session-row { display: flex; align-items: center; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 6px 0; font-family: var(--font-ui); font-size: var(--text-meta); }",
-  ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-ink); }",
-  ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); color: var(--color-meta); }",
+  ".router-sessions-count { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
+  ".router-session-row { display: flex; align-items: center; justify-content: space-between; gap: var(--spacing-4); border-top: 1px solid var(--color-line-rule); padding: 7px 0; }",
+  ".router-session-control { display: flex; align-items: center; gap: var(--spacing-3); flex: 1 1 auto; min-width: 0; cursor: pointer; }",
+  ".router-session-check { width: 14px; height: 14px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; padding: 0; background: transparent; border: 1px solid var(--color-line-field); border-radius: var(--radius-chip); color: transparent; }",
+  '.router-session-check[aria-checked="true"] { background: var(--color-ink); border-color: var(--color-ink); color: var(--color-bg); }',
+  ".router-session-tick { font-family: var(--font-mono); font-size: var(--text-caps); line-height: var(--leading-caps); }",
+  ".router-session-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: var(--font-ui); font-size: var(--text-label); line-height: var(--leading-label); color: var(--color-ink); }",
+  ".router-session-state { font-family: var(--font-mono); font-size: var(--text-meta); color: var(--color-meta); flex-shrink: 0; }",
+  '.router-session-row[data-session-state="on"] .router-session-state { color: var(--color-ink); }',
+  ".router-session-meta { flex-shrink: 0; font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }",
+  ".router-session-empty { border-top: 1px solid var(--color-line-rule); padding: 8px 0; font-family: var(--font-ui); font-size: var(--text-meta); color: var(--color-meta); }",
   ".router-meter-status { font-family: var(--font-mono); font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); overflow-wrap: anywhere; }",
   /* The page's own error line (the one error role) and the recent-calls list:
      classes, not inline styles (F-34-15). The two remaining inline values are
@@ -65610,8 +65619,13 @@ var ToggleSessionRouting = Command_exports.make(
     });
   })
 );
-var OverviewSessionLabel = (row) => row.title !== null && row.title.length > 0 ? row.title : row.id;
-var OverviewSessionStateText = (row) => row.enabled ? "Routing on" : "Routing off";
+var OverviewSessionLabel = (row) => row.title !== null && row.title.length > 0 ? row.title : OverviewSessionShortId(row.id);
+var OverviewSessionShortId = (id2) => id2.length <= 8 ? id2 : "\u2026" + id2.slice(-8);
+var OverviewSessionMeta = (row) => {
+  const at = row.updatedAt === null ? "" : row.updatedAt.slice(11, 16);
+  const hasTitle = row.title !== null && row.title.length > 0;
+  return [row.live ? "live" : null, at.length === 0 ? null : at, hasTitle ? OverviewSessionShortId(row.id) : null].filter((part) => part !== null).join(" \xB7 ");
+};
 var OverviewDef = Html_exports.component({
   name: "Overview",
   props: Schema_exports.Struct({
@@ -65758,20 +65772,29 @@ var Overview = OverviewDef.make({
       )
     });
     const sessions2 = model.sessions;
+    const onCount = sessions2.filter((row) => row.enabled).length;
     const sessionsCard = h3.div.class("router-sessions").attr("data-sessions-card", "").children(
       h3.div.class("router-sessions-head").children(
         h3.span.class("router-sessions-label").children("Sessions \xB7 routing"),
-        h3.span.class("router-sessions-meta").children(sessions2.length === 0 ? "none" : String(sessions2.length))
+        h3.span.class("router-sessions-count").children(
+          sessions2.length === 0 ? "none" : `${onCount} of ${sessions2.length} on`
+        )
       ),
-      ...sessions2.length === 0 ? [h3.p.class("router-note").children("No recent sessions")] : sessions2.map(
-        (row) => h3.div.class("router-session-row").attr("data-session-row", row.id).children(
-          h3.span.class("router-session-title").children(OverviewSessionLabel(row)),
-          h3.span.class("router-session-meta").children(
-            (row.live ? "live \xB7 " : "") + (row.updatedAt === null ? "" : row.updatedAt.slice(11, 16))
-          ),
-          Button(h3, {
-            onPress: OverviewMessage.RequestedToggleSession({ sessionId: row.id, enabled: !row.enabled })
-          }).class("router-session-toggle").attr("data-control", "").attr("data-session-enabled", row.enabled ? "true" : "false").children(OverviewSessionStateText(row))
+      ...sessions2.length === 0 ? [h3.p.class("router-session-empty").children("No recent sessions")] : sessions2.map(
+        (row) => h3.div.class("router-session-row").attr("data-session-row", row.id).attr("data-session-state", row.enabled ? "on" : "off").children(
+          Checkbox(h3, {
+            key: "session-routing-" + row.id,
+            props: { checked: row.enabled, id: "session-routing-" + row.id },
+            onEmit: {
+              Toggled: ({ checked: checked2 }) => OverviewMessage.RequestedToggleSession({ sessionId: row.id, enabled: checked2 })
+            },
+            view: (checkbox) => h3.label.class("router-session-control").children(
+              checkbox.root(h3.button.class("router-session-check")).children(checkbox.indicator(h3.span.class("router-session-tick"))),
+              h3.span.class("router-session-title").children(OverviewSessionLabel(row)),
+              h3.span.class("router-session-state").children(row.enabled ? "on" : "off")
+            )
+          }),
+          h3.span.class("router-session-meta").children(OverviewSessionMeta(row))
         )
       )
     );
