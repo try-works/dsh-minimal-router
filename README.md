@@ -4,7 +4,8 @@ A DSH plugin that routes every agent turn - including every spawned worker and a
 
 Every number in this README was measured on a live install (macOS, oMLX 0.8.3 serving Qwen4-35B-A3B, DSH desktop). Sources are given per row so you can re-check them.
 
----
+<img width="1296" height="834" alt="image" src="https://github.com/user-attachments/assets/20d212e4-4d68-4f73-a9e0-9fbf48b520d4" />
+
 
 ## What it does
 
