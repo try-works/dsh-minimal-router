@@ -537,6 +537,18 @@
           "So the ceiling degraded the pool from 68.1 tps (2 sessions) to 14.2 tps under four concurrent sessions, halved per session to 7.1, and the overflow correctly fell back to the configured remote fallback instead of over-subscribing local.",
           "All four children independently reported Object.keys(tools) = 11 (list_tools, working_directory, read, write, edit, glob, grep, bash, todo_write, subagent, cua)."
         ]
+      },
+      {
+        "id": "V-37-08",
+        "at": "2026-12-05",
+        "agent": "lead",
+        "verdict": "PASS",
+        "scope": "wiremap + architecture sync (closeout)",
+        "evidence": [
+          "wiremap check: CLEAN after adding service agent-presets, the host->agent-presets edge and the Run 37 wiring comment (fmt applied).",
+          "scripts/wiremap.test.mjs 2/2 pass; docs/WIREMAP.md now states the gate is a drift check, not a completeness check, and carries the current-wiring table.",
+          "Paper: Run 38 MODEL text 1AFK-0 updated; p-3-0 A8 gained the Engine adapter row 1B2Q-0; the A8 frozen caption GBK-0 records the Run 37 delta."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -689,7 +701,15 @@
         "note in docs/WIREMAP.md that the gate checks DRIFT, not completeness",
         "sync the Run 38 board p-1F-0 / 1AF8-0 and the p-3-0 architecture A row"
       ],
-      "timing": "after DEC-37-11 lands, so the model describes the final architecture"
+      "timing": "after DEC-37-11 lands, so the model describes the final architecture",
+      "done": [
+        "wiremap/model.txt: agent-presets service + host->agent-presets edge; comment block recording the 2-min probe cycle, per-request speed measurement, role provider routes and the window->compaction link",
+        "wiremap/evidence.txt: the agent-presets node and edge with a verbatim snippet; wiremap fmt applied; `wiremap check` CLEAN",
+        "docs/WIREMAP.md: explicit 'the gate checks drift, not completeness' section + a 'Current wiring (Run 37)' table",
+        "scripts/wiremap.test.mjs: 2/2 pass",
+        "Paper Run 38 board p-1F-0 / 1AF8-0: MODEL text 1AFK-0 updated with agent-presets + the adapter's probe/measurement/role-route wiring",
+        "Paper p-3-0 A8: new 'Engine adapter' row 1B2Q-0 (cells 1B2U/1B2T/1B2S/1B2R) + the frozen caption GBK-0 now names the Run 37 delta"
+      ]
     }
   }
 }
