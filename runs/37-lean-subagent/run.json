@@ -387,6 +387,18 @@
       "fix": "index.js restrictSubagentTools now appends list_tools to the allow list whenever the host knows it. Test: 'a restricted child keeps list_tools callable for discovery'. Needs a restart to be live; the probe must be re-run after it.",
       "status": "fixed",
       "verifiedBy": "V-37-03 live spawn (has_list_tools:true)"
+    },
+    {
+      "id": "F-37-02",
+      "at": "2026-12-05",
+      "severity": "high",
+      "text": "Local models never route: the ledger shows gate=floor with 'local Qwen4-35B-A3B-oQ4e-mtp 13.8 tps is below floor 30.0 tps', but the model's real speed is far above the floor. The probe measures PROBE_MAX_TOKENS=8 tokens against TOTAL wall time of a non-streamed request, so HTTP + prefill overhead dominates: a warm probe reproduces 43-70 tps (8 tokens in 0.11-0.18s), while one slow/cold request (8 tokens in 0.58s) reads 13.8 tps and penalises the model for the 10-minute below-floor re-probe window (BELOW_FLOOR_REPROBE_MS).",
+      "evidence": [
+        "ledger: gate=floor 13.8 tps < 30.0 (l2 rows at 23:52:45 and 00:00:57)",
+        "direct probe of /v1/chat/completions with max_tokens 8: 0.184s/0.114s/0.122s = 43.5/70.4/65.6 tps",
+        "PROBE_MAX_TOKENS=8, non-stream, DEFAULT_PROBE_TIMEOUT_MS=20000, base normalised to /v1"
+      ],
+      "fix": "RECOMMENDED: measure decode-only (stream and time first->last token) or raise PROBE_MAX_TOKENS (e.g. 32-64) and use best-of-N so a single slow request cannot set a 10-minute penalty; optionally shorten the below-floor re-probe."
     }
   ]
 }
