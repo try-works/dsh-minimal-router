@@ -29,10 +29,12 @@
       "RT4": "1BEV-0",
       "RT5": "1BFW-0",
       "RT6": "1BGY-0",
-      "RT8": "1BIV-0"
+      "RT8": "1BIV-0",
+      "R8": "1BJN-0"
     },
     "t1Card": "1B3M-0",
-    "t1Column": "In progress"
+    "t1Column": "In progress",
+    "roster": "R8 frame 1BJN-0 on the run page"
   },
   "stages": {
     "S1": {
