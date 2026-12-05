@@ -391,6 +391,18 @@
         "evidence": [
           "a spawned child reports {toolCount:11, toolNames:[bash,cua,edit,glob,grep,list_tools,read,subagent,todo_write,working_directory,write], has_list_tools:true} - F-37-01 confirmed fixed live: the restricted child can now call list_tools"
         ]
+      },
+      {
+        "id": "V-37-04",
+        "at": "2026-12-05",
+        "agent": "lead (live)",
+        "verdict": "PASS",
+        "scope": "F-37-02 local routing",
+        "evidence": [
+          "oMLX total_requests moved 282 -> 288 -> 290 after the restart, with no user traffic: the boot/reprobe sweep is now sending probes.",
+          "LEDGER PROOF: role l2 | model Qwen4-35B-A3B-oQ4e-mtp | gate floor | applied True | reason 'local Qwen4-35B-A3B-oQ4e-mtp 173.9 tps meets floor 30.0 tps'.",
+          "Before the fix the same row read '13.9 tps is below floor 30.0 tps; using remote deepseek-v4-pro'."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -453,7 +465,8 @@
       "status": "fixed",
       "fixedBy": "r37-probe-fix (worker) + lead review/repair",
       "fixedAt": "2026-12-05",
-      "rootCause": "THE decisive cause, proven by a headless repro: createSpeedProber accepted options.baseUrl/options.apiKey but NEVER forwarded them to createModelProbe, so the default probe was built with DEFAULT_OMLX_BASE_URL (port 8000) and no Authorization header. Every probe POST went to a dead port, which is why oMLX total_requests never moved while a direct createModelProbe({baseUrl:11238, apiKey}) worked. The seven earlier layers fixed the sweep WIRING; the TRANSPORT was never connected."
+      "rootCause": "THE decisive cause, proven by a headless repro: createSpeedProber accepted options.baseUrl/options.apiKey but NEVER forwarded them to createModelProbe, so the default probe was built with DEFAULT_OMLX_BASE_URL (port 8000) and no Authorization header. Every probe POST went to a dead port, which is why oMLX total_requests never moved while a direct createModelProbe({baseUrl:11238, apiKey}) worked. The seven earlier layers fixed the sweep WIRING; the TRANSPORT was never connected.",
+      "verifiedBy": "V-37-04 live ledger: l2 routed to Qwen4-35B at 173.9 tps (floor met)"
     }
   ]
 }
