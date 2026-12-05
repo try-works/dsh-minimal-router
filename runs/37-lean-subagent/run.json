@@ -339,6 +339,15 @@
         "Root cause of the never-probing sweep: refreshCatalog sets configuredLocalCatalogue from ctx.llm.listModels(localSelectionProvider) and only THEN reads engineAdapter.listModels; the DSH-catalogue read fails for the plugin's 'engine' provider and aborts the try block, so engineCatalogue stays null. localCatalogueIds() → [] → sweepLocalCatalogue returns early and the 10-min timer no-ops. Routing still names the local model because routing.js falls back to telemetry residentModels.",
         "Fix: localCatalogueIds falls back to readTelemetrySnapshot().residentModels when both catalogues are empty, so the boot sweep always has a probe target. One-shot warnOnce('catalog-empty') reports the branch."
       ]
+    },
+    {
+      "id": "R1a-13",
+      "kind": "live",
+      "at": "2026-12-05",
+      "where": "packages/plugin/lib/index.js refreshCatalog",
+      "key": [
+        "refreshCatalog returned early at three paths (no llm.listModels, provider absent, listModels non-array) BEFORE the sweep call, so the boot sweep never ran and oMLX total_requests never moved. Moving sweepLocalCatalogue() to the function tail makes it run on every read, including when the DSH catalogue is empty (the snapshot residents supply the ids)."
+      ]
     }
   ],
   "nextAction": "DEC-37-07: probe is authoritative and must refresh on a cycle (not only when below floor). Implement the refresh/expiry policy so a recovered model is not left at a lagging engine average, then re-verify live.",
@@ -424,7 +433,7 @@
         "direct probe of /v1/chat/completions with max_tokens 8: 0.184s/0.114s/0.122s = 43.5/70.4/65.6 tps",
         "PROBE_MAX_TOKENS=8, non-stream, DEFAULT_PROBE_TIMEOUT_MS=20000, base normalised to /v1"
       ],
-      "fix": "All five fixed: decode-only streaming probe; never-lower fresh reading (DEC-37-06); refreshAged TTL/2 (DEC-37-07); sweep probes over a measured-only sample; localCatalogueIds falls back to the telemetry snapshot residents when both catalogues are empty (+ a one-shot catalog-empty diagnostic). plugin lib 408/408, tsc 0+0.",
+      "fix": "All six fixed: decode-only streaming probe; never-lower fresh reading (DEC-37-06); refreshAged TTL/2 (DEC-37-07); sweep probes over measured-only; localCatalogueIds snapshot-resident fallback; sweepLocalCatalogue() moved to the tail of refreshCatalog so it runs on every catalogue read (idempotent via its signature guard). plugin lib 408/408, tsc 0+0, bundle rebuilt.",
       "liveEvidence": [
         "oMLX honours stream:true + stream_options.include_usage (live: [DONE] + usage present).",
         "decode-only simulation against the live engine: 8 tokens, total 113-180ms, decode window (first generated delta -> finish) 62-63ms => tps 127.0 / 129.0 / 129.0, vs the 13.8 tps sample that was blocking local routing.",
@@ -435,7 +444,7 @@
       "status": "fixed",
       "fixedBy": "r37-probe-fix (worker) + lead review/repair",
       "fixedAt": "2026-12-05",
-      "rootCause": "FIVE layers, the last found live: (1) probe measured 8 tokens vs total wall time; (2) the engine's avg_generation_tps overwrote the probe; (3) TTL expiry let the engine average reclaim the slot; (4) the boot sweep skipped any model that had an engine-only sample; (5) DECISIVE - localCatalogueIds() returned [] in the live app because ctx.llm.listModels('engine') fails for the plugin-registered provider and aborts refreshCatalog before engineCatalogue is set, so the sweep/timer had NO targets and never probed at all (oMLX total_requests unchanged 282)."
+      "rootCause": "SIX layers, each found live: (1) probe measured 8 tokens vs total wall time; (2) engine avg_generation_tps overwrote the probe; (3) TTL expiry sawtooth; (4) boot sweep skipped models with an engine-only sample; (5) localCatalogueIds returned [] because ctx.llm.listModels('engine') fails and aborts the catalogue read; (6) DECISIVE - refreshCatalog's early-return paths returned BEFORE sweepLocalCatalogue(), so the sweep never ran at all even with the snapshot fallback in place."
     }
   ]
 }

@@ -621,9 +621,6 @@ export function apply(ctx, config = {}) {
       } catch {
         engineCatalogue = null
       }
-      // R-36-07: the first catalogue read and every catalogue change sweep the
-      // local models that still have no sample, before they are routed to.
-      sweepLocalCatalogue()
     } catch (error) {
       // A transient provider error keeps the previous catalog state.
       emptyReason = "the catalogue read threw: " + (error instanceof Error ? error.message : String(error))
@@ -634,6 +631,12 @@ export function apply(ctx, config = {}) {
         "router: local catalogue is empty (" + (emptyReason ?? "engine adapter and DSH model list both returned no ids") + "); the boot sweep falls back to the telemetry snapshot residents"
       )
     }
+    // R-36-07 / F-37-02: the sweep must run on EVERY catalogue read, including the
+    // early-return paths above - an empty DSH catalogue does not mean there is no
+    // local model to probe (the telemetry snapshot's residents supply ids, and the
+    // engine's in-process adapter may answer even when the DSH list does not).
+    // sweepLocalCatalogue() is idempotent via its signature guard.
+    sweepLocalCatalogue()
   }
   const filteredTelemetry = async (...args) => {
     const snapshot = await readTelemetry(...args)
