@@ -132,12 +132,17 @@
         {
           "id": "S3-6",
           "text": "host wiring: index.js/telemetry read only the active source",
-          "status": "in_progress"
+          "status": "done"
         },
         {
           "id": "S3-7",
           "text": "Engine/Models pages name the active kind and every unavailable reason",
           "status": "pending"
+        },
+        {
+          "id": "S3-8",
+          "text": "integrate r39-wire snapshot.js and fix its two reported bugs (finiteOrNull, eager reader)",
+          "status": "done"
         }
       ]
     },
@@ -168,12 +173,16 @@
         "the Engine page names the active kind and endpoint, and shows the other kind as not connected rather than erroring",
         "a kind switch is a settings write; after it no request reaches the previous engine"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/plugin/lib/engines/select.js (one kind, one source, no fallback)"
+        "engines/select.js (one kind → one source)",
+        "backend.js dispatches through the selector and keeps {kind, source, read}",
+        "index.js activeEngineSource() feeds prober, adapter and the engine fact"
       ],
       "tests": [
-        "packages/plugin/lib/engines/select.test.js (3 tests)"
+        "engines/select.test.js (3)",
+        "backend.test.js 'an mlx-serve backend reads only mlx-serve endpoints, never /admin'",
+        "index.test.js 'the active source labels the engine (mlx-serve, not oMLX)'"
       ],
       "reviews": [
         "pending — S6"
@@ -192,12 +201,18 @@
         "speed from the completion's timings.predicted_per_second, matching DEC-37-10 (fresh per-request only)",
         "a probe issues /v1/chat/completions with max_tokens and reads the engine's own tps"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "packages/plugin/lib/engines/mlx-serve.js (catalogue, contract, activity, memory, speedOf, observationOf, health)"
+        "engines/mlx-serve.js",
+        "engines/snapshot.js (13-key snapshot from source reads)",
+        "engine-adapter.js speedOf/observationOf from the active source + SSE timings capture",
+        "telemetry.js probe reads the source's speedOf"
       ],
       "tests": [
-        "packages/plugin/lib/engines/mlx-serve.test.js (8 fixture tests)"
+        "engines/mlx-serve.test.js (8)",
+        "engines/snapshot.test.js (10)",
+        "engine-adapter.test.js 'the source speedOf feeds the one sample store (mlx-serve timings)'",
+        "standalone probe: 9 tokens / 40 ms = 225 tps"
       ],
       "reviews": [
         "pending — S6"
@@ -419,10 +434,15 @@
         "index.test.js:891-929 locks the probe-over-engine-average rules",
         "evidence.test.js:191 forbids /admin/api in decoded payloads"
       ]
+    },
+    "integration": {
+      "finiteOrNullFabrication": "Number(null) === 0 and Number(true) === 1 meant contract.js fabricated zeros; fixed and the fetch-spy backend test now asserts null stays null",
+      "readerShape": "snapshotFromSource is async; calling it eagerly in backend.js made read a Promise while index.js requires a function. Fixed with createSnapshotReader and asserted by the backend test",
+      "liveCheck": "createLocalBackend({kind:'mlx-serve'}) against the running engine returned engineMax 1, headroomRatio null, 13 snapshot keys - real integration, not a fixture"
     }
   },
   "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived.",
-  "nextAction": "Lead implements the seam the advisor flagged: isTelemetry/localGateFailure null-awareness (tests first), source.speedOf in the streaming + non-streaming adapter paths and the probe, SSE event.timings capture, backend.js dispatch, index.js engine label. Workers keep snapshot.js and the UI copy.",
+  "nextAction": "Wait for r39-ui, integrate the copy + scene tests, then S4 (Paper R2/R6 rows) and S6 (r39-verify in an isolated instance with DevTools and 1440/390 captures).",
   "findings": [],
   "verification": [],
   "agents": [
@@ -446,7 +466,8 @@
       "role": "implementer: engines/snapshot.js reading only the active source (+ tests)",
       "provider": "deepseek-official",
       "model": "deepseek-v4-pro",
-      "status": "running"
+      "status": "done",
+      "audit": "lead reviewed the diff and ran the gates: 10 snapshot tests + 25 engine tests green. Two real bugs surfaced in LEAD code and were fixed: contract.js finiteOrNull turned null/true into 0/1 (fabricated a zero), and backend.js called snapshotFromSource eagerly so read was a Promise. Added the advisor's fetch-spy test (no /admin on an mlx-serve backend). No files outside its scope were touched by the worker."
     },
     {
       "name": "r39-ui",
