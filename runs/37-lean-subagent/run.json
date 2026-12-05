@@ -654,6 +654,19 @@
           "Capture tooling: scripts/spawn-ab-capture.mjs writes runs/37-lean-subagent/verification/arm-<label>.json from the session projection and the prune log.",
           "The A/B attempt itself is an honest negative: settings-pages.json edits are ignored (F-37-09), so the report uses the real before/after sessions and the in-session threshold pair."
         ]
+      },
+      {
+        "id": "V-37-13",
+        "at": "2026-12-05",
+        "agent": "wm-audit-rules",
+        "verdict": "PASS (rules) / 7 findings",
+        "scope": "wiremap rules audit",
+        "evidence": [
+          "All four declared rules are TRUE of the code and cannot be broken from the client bundle: every client fetch is a same-origin /api/router/* path (checked across all 69,907 lines of the bundle), the only socket is the opt-in DevTools WS on :4774, and no client code imports fs/path/http.",
+          "Engine transports found in the host: engine-adapter.js:347 doFetch (used at :409 models, :410 admin, :557 chat/completions) and telemetry.js:265 fetchRequest (admin/api/* at :384-391) + :616 probeFetch (v1 probes) - so the model's 'the engine adapter is the ONLY transport to omlx' comment is false.",
+          "Findings F-37-14..F-37-20 recorded below; wiremap check itself exits 0 (the gaps are evidence accuracy and completeness, not rule breakage).",
+          "Also proposed four rules the code enforces but the model omits: adapter registration only from the host (index.js:741), the /api/router/* web server only from the host, remote models only from runtime discovery, and all durable state under the host data dir."
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -841,6 +854,62 @@
       "evidence": "Owner screenshot 2026-12-05: Ceiling card, pool · 3 slots, ≤8k/≤32k/≤128k/≤256k/>256k all '—', '4 active · limit —', footer '30 tps floor · memory guard 230 GB · 65.2 / 230 GB used'.",
       "fix": "After F-37-12 lands: (1) bands fill from real contextTokens; (2) when no row has a known context, report slots/contextBucket as unknown instead of deriving from 0; (3) surface the binding ceiling: limits.concurrencyCeiling from the snapshot's engineMax and the selected decision's concurrencyCeiling, so 'limit' is real or explicitly unknown.",
       "dependsOn": "F-37-12 (contextTokens capture), in flight with r37-local-telemetry"
+    },
+    {
+      "id": "F-37-14",
+      "severity": "medium",
+      "text": "The call remote-provider edge's evidence cites `const connectionFile = path.join(dataDir, \"connection.json\")` (index.js:323) - a credentials path, not a call. The host makes no direct provider HTTP call; remote models are discovered via llm.listProviders()/listModels() (index.js:1051-1059, polled at :1083).",
+      "fix": "Re-point the evidence to `const providers = await llm.listProviders()` and describe the node as discovery through the DSH llm service.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-15",
+      "severity": "medium",
+      "text": "The write settings-doc edge's evidence cites connection.json, but the settings document is settings-pages.json (index.js:160) written at :204. The gate's string match would stay green even if the real write moved.",
+      "fix": "Cite `fs.writeFileSync(settingsPagesFile, JSON.stringify(document, null, 2))` and give connection.json its own store node.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-16",
+      "severity": "medium",
+      "text": "model.txt claims 'the engine adapter is the only transport to omlx' - false: telemetry.js fetches admin/api/* and runs probes. The call omlx evidence also omits telemetry.js.",
+      "fix": "Correct the comment (LLM-request transport vs admin/probe reads) and add a second call omlx evidence line for telemetry.js.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-17",
+      "severity": "medium",
+      "text": "Four durable host stores have no node and no rule: connection.json (index.js:323), session-routing.json (:407/:412), tool-results.jsonl (:1918/:1925) and the spill dir (:1865/:1873).",
+      "fix": "Add store nodes + host-only write rules for each.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-18",
+      "severity": "low",
+      "text": "The host reads oMLX's own settings file (~/.omlx/settings.json, index.js:368-372) - an unmodelled read dependency.",
+      "fix": "Add a read edge or a model comment.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-19",
+      "severity": "low",
+      "text": "The client opens an opt-in DevTools WebSocket to 127.0.0.1:4774 (client/mount.ts:37-40, gated by localStorage routerDevtools) which model.txt's client edges omit.",
+      "fix": "Document it as a dev-only opt-in edge.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
+    },
+    {
+      "id": "F-37-20",
+      "severity": "low",
+      "text": "packages/plugin/host/*.ts is a parallel Effect-typed port that is NOT shipped (package.json exports omit it) yet contains its own omlx fetch (host/telemetry.ts:353) and no evidence covers it.",
+      "fix": "Mark it as unshipped reference source in the model comment, or evidence it when it ships.",
+      "at": "2026-12-05",
+      "status": "open-audit-finding"
     }
   ],
   "analyses": [
