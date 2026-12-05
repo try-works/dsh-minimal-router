@@ -643,5 +643,27 @@
       ],
       "conclusion": "A per-role window at spawn IS achievable. Because workers/assistants are local (Qwen4), option C is the smallest complete implementation; options A/B extend it to remote roles. Neither needs a DSH change."
     }
-  ]
+  ],
+  "closeout": {
+    "wiremap": {
+      "owner": "Owner (2026-12-05): 'ok update it at closeout then also sync to paper'",
+      "state": "STALE - wiremap/model.txt + evidence.txt last touched 2026-12-04 19:52 (Run 38); grep counts in model.txt: preset 0, agent-presets 0, probe 0, telemetry 0, compaction 0, list_tools 0",
+      "missing": [
+        "service agent-presets (the host calls ctx.get('agentPresets') and select(agent, preset) on agent/created - F-37-03)",
+        "edge dsh-router-host -> agent-presets",
+        "the probe path dsh-router-host -> omlx on a 2-min cycle (DEC-37-09)",
+        "fresh per-request measurement inside the engine adapter (DEC-37-10)",
+        "role-scoped engine providers engine-l1/l2/l3 returning the role contextWindow (DEC-37-11)",
+        "edge contextWindow -> compaction budget (compaction-basic:955-959)",
+        "tool list_tools (F-37-05)"
+      ],
+      "todo": [
+        "update wiremap/model.txt + wiremap/evidence.txt",
+        "run scripts/wiremap.test.mjs",
+        "note in docs/WIREMAP.md that the gate checks DRIFT, not completeness",
+        "sync the Run 38 board p-1F-0 / 1AF8-0 and the p-3-0 architecture A row"
+      ],
+      "timing": "after DEC-37-11 lands, so the model describes the final architecture"
+    }
+  }
 }
