@@ -242,6 +242,26 @@
         "The current code feeds that lifetime average into the sample store as a 'measured' observation (index.js filteredTelemetry -> samples.measured(snapshot.preferredModel, snapshot.observedTps)), so the engine's lagging number masquerades as a live measurement."
       ],
       "status": "implementing by r37-fresh-speed"
+    },
+    {
+      "id": "DEC-37-11",
+      "at": "2026-12-05",
+      "decidedBy": "Owner",
+      "needsApproval": false,
+      "decision": "Per-role context window at spawn is implemented with option C (Owner: 'c seems best'): the router registers role-scoped ENGINE provider routes (engine-l2, engine-l3, and l1/advisor when their chain is local) on the adapter it already owns; that adapter's resolveModel(provider, model) returns context:{contextWindow} from the role's setting, and the router selects provider=engine-<role> for the agent's role. The same value drives the recorded request/context window and the compaction budget (compaction-basic:955-959). Remote roles are out of scope for this decision (they need the mirror-provider option A).",
+      "evidence": [
+        "R1a-16 citations: adapter.resolveModel is the only source of context.contextWindow (dsh-llm:2226/2231/2248); a config contextWindow is ignored (dsh-llm:2293-2318) and not compared (call-config.js:18-28)",
+        "the router owns the engine adapter (index.js:716 ctx.llm.registerAdapter(['engine','omlx'], engineAdapter)) and that adapter already returns context:{contextWindow} (engine-adapter.js modelInfo ~244)",
+        "children inherit the parent's request-header route (child-agent.js:49-61), so selecting provider=engine-<role> in handleClaimed carries the window to the child at spawn"
+      ],
+      "plan": [
+        "1. engine-adapter: derive the role from the provider route suffix (engine-l1|l2|l3|advisor) and use the role's contextWindow from the settings document in resolveModel/listModels; unknown route keeps the engine-reported window.",
+        "2. index.js: register the adapter for the role routes alongside the base routes; warnOnce if a route name collides.",
+        "3. route mapping: local selections emit provider engine-<role> instead of 'engine' (roleOf(agent) already exists); the advisor (no cap) keeps the base 'engine' route.",
+        "4. tests: resolveModel('engine-l2','Qwen4...') returns the l2 window; resolveModel('engine'|'omlx') unchanged; a child's selection carries engine-<role>; null/absent role window keeps the engine metadata; compaction would read the same window (assert via resolveModelInfo contract).",
+        "5. live proof after restart: the session projection's contextPressure.contextWindow reads the role value (131000) for a spawned child instead of the model's."
+      ],
+      "blockedOn": "r37-fresh-speed is editing engine-adapter.js/telemetry.js/index.js for DEC-37-10; implementation starts when that lands to avoid two writers in one file."
     }
   ],
   "analysis": [
