@@ -15,7 +15,9 @@
       "RT1": "1B1O-0"
     },
     "t1Column": "Ready",
-    "t1Card": "1B27-0"
+    "t1Card": "1B27-0",
+    "r9Card": "1B2D-0",
+    "r9Capture": "docs/assets/runs/37-lean-subagent/decisions/DEC-37-08-context-window.jpg"
   },
   "stages": {
     "S1": {
