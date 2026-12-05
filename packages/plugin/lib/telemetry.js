@@ -933,10 +933,13 @@ export const createSpeedProber = (options = {}) => {
         skipped.push({ modelId: target.id, reason: "in flight" })
         continue
       }
-      // A boot/catalogue sweep only fills gaps. The below-floor re-probe is
-      // refreshing an existing (below-floor) reading, so it must not skip it.
-      if (requireMissing && samples.latest(target.id) !== null) {
-        skipped.push({ modelId: target.id, reason: "has a sample" })
+      // A boot/catalogue sweep only fills gaps - but an engine-average
+      // "measured" reading is NOT a probe measurement (DEC-37-07: it lags and
+      // recovers slowly). Treat only a probe/unknown sample as the gap being
+      // filled, so the engine's lagging average can never suppress the probe.
+      const latest = samples.latest(target.id)
+      if (requireMissing && latest !== null && latest.source !== "measured") {
+        skipped.push({ modelId: target.id, reason: "has a probe sample" })
         continue
       }
       probed.push(target.id)

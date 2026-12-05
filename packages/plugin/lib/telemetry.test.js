@@ -394,6 +394,21 @@ test("speed samples: a fresh reading is never lowered by a weaker or failed one"
   assert.equal(failed.tps, 127, "a failed probe does not null a fresh good reading")
 })
 
+// DEC-37-07: the engine's lagging average must never suppress the boot probe -
+// a sweep fills the probe gap even when a "measured" sample already exists.
+test("speed prober: a boot sweep probes over an engine-only sample", async () => {
+  const clock = speedClock()
+  const probed = []
+  const prober = telemetryProbe.createSpeedProber({
+    now: clock.now,
+    probe: async (modelId) => { probed.push(modelId); return { ok: true, sample: { tps: 120, at: clock.now() } } }
+  })
+  prober.samples.measured("local-a", 13.9, clock.now())
+  await prober.sweep(["local-a"])
+  assert.deepEqual(probed, ["local-a"], "an engine-only sample does not skip the probe")
+  assert.equal(prober.sampleFor("local-a").tps, 120, "the probe replaces the lagging average")
+})
+
 test("speed samples: an expired sample is unknown and cannot skip a model", () => {
   const clock = speedClock()
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
@@ -647,7 +662,8 @@ test("speed prober: a catalogue sweep probes every local model without a sample,
   const clock = speedClock()
   const fixture = probeFixture({ clock, tokens: 9, completedMs: 500 })
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
-  samples.record({ modelId: "local-b", tps: 70, source: "measured", at: clock.now() })
+  // DEC-37-07: a PROBE sample fills the gap; an engine-only "measured" one does not.
+  samples.record({ modelId: "local-b", tps: 70, source: "probe", at: clock.now() })
   const speeds = telemetryProbe.createSpeedProber({
     samples,
     probe: { baseUrl: BASE, request: fixture.request, now: clock.now },
@@ -659,9 +675,9 @@ test("speed prober: a catalogue sweep probes every local model without a sample,
   assert.equal(fixture.calls.length, 1)
   assert.equal(speeds.sampleFor("local-a").source, "probe")
   assert.equal(speeds.sampleFor("local-a").tps, 18)
-  assert.equal(speeds.sampleFor("local-b").source, "measured")
+  assert.equal(speeds.sampleFor("local-b").source, "probe")
   assert.equal(boot.skipped.find((entry) => entry.modelId === "remote-x").reason, "remote")
-  assert.equal(boot.skipped.find((entry) => entry.modelId === "local-b").reason, "has a sample")
+  assert.equal(boot.skipped.find((entry) => entry.modelId === "local-b").reason, "has a probe sample")
 
   // A catalogue change sweeps only the model that has no sample yet.
   const changed = await speeds.sweep(["local-a", "local-c"])
@@ -692,14 +708,15 @@ test("speed prober: reading a sample never probes and a model that already has o
   const clock = speedClock()
   const fixture = probeFixture({ clock })
   const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
-  samples.record({ modelId: "local-a", tps: 60, source: "measured", at: clock.now() })
+  // A probe sample is the gap being filled (DEC-37-07); a measured-only model is probed.
+  samples.record({ modelId: "local-a", tps: 60, source: "probe", at: clock.now() })
   const speeds = telemetryProbe.createSpeedProber({
     samples,
     probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
   })
 
   assert.equal(speeds.sampleFor("local-a").tps, 60)
-  assert.equal(speeds.latest("local-a").source, "measured")
+  assert.equal(speeds.latest("local-a").source, "probe")
   assert.equal(speeds.sampleFor("local-missing"), null)
   assert.equal(fixture.calls.length, 0, "a decision read never waits on a probe")
 
