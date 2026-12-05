@@ -40,15 +40,15 @@
     },
     "S5": {
       "status": "done",
-      "label": "Summary + decisions (D1-D7, DEC-37-01..05)"
+      "label": "Summary + decisions (59 findings/analyses, DEC-37-01..07, F-37-01/02)"
     },
     "S6": {
       "status": "done",
-      "label": "Independent verification V-37-02 4/4 PASS"
+      "label": "Verification: V-37-02 (4/4 independent), V-37-03 (child 11 tools incl list_tools), V-37-04 (l2 routed to Qwen4 at 173.9 tps live)"
     },
     "S7": {
       "status": "in_progress",
-      "label": "Review/closeout - R-37-01 profile application pending Owner"
+      "label": "Review/closeout - awaiting Owner confirmation of the preset cards and approval"
     }
   },
   "requirements": [
@@ -63,12 +63,16 @@
         "the advisor's context window is not capped to 131k (it is a larger remote model)",
         "lean-worker/assistant spawns show Object.keys(tools)=9 core; the advisor spawn is not restricted"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "docs/lean-preset-draft.md: three source-verified preset entries (lean-worker, lean-assistant, advisor) + built-in reference + 9-core->plugin map"
+        "packages/plugin/cordis.patch.yml: two preset entries (preset-lean-worker order 10, preset-lean-assistant order 11) shipped in the plugin bundle; the advisor reuses the built-in ptc preset",
+        "packages/plugin/package.json: name @try-works/dsh-minimal-router, publishConfig.access public, dsh.bundle.patch ./cordis.patch.yml, files include lib + client/index.js + cordis.patch.yml",
+        "docs/lean-preset-draft.md: source-verified reference (built-in preset cards, 24-row ptc list, 9-core->plugin map, the three presets)"
       ],
       "tests": [
-        "none yet (proposal; live application + spawn assertion pending)"
+        "packaging test: the plugin is a versioned, packable package (name/assets)",
+        "YAML validation of the bundle patch (real parser): 2 blocks, 2 presets, 12 rows each, PTC executor present, no bare tool-subagent row",
+        "published tarball install check: @try-works/dsh-minimal-router@0.1.0 installs with lib/ + client/ + cordis.patch.yml containing both preset rows"
       ],
       "reviews": [
         "pending — R6b"
@@ -76,7 +80,7 @@
       "tdd": [
         "pending"
       ],
-      "note": "R1a-6 (review): built-in presets are dsh-web-app/presets/{standard,ptc,minimal,cordis}.patch.yml. 9-core -> 7 plugin rows + tool-executor-ptc. lean-worker/lean-assistant = 13 rows (lean persona, agent-instructions 16384, tools, compaction isolate-group, PTC). advisor = full ptc. KEY REVIEW POINT: the preset composes the preset-scoped tool set, but dsh-base still registers global tools, so Run 35's tools.restrict remains the actual hiding mechanism - the two must work together. token-meter is global (do not re-list: it would leak as a Service row and fail the mount). UPDATED (Owner): the presets ship in the plugin bundle (packages/plugin/cordis.patch.yml), so installing the plugin installs them; the profile hand-edit was reverted."
+      "note": "Presets ship with the plugin (DEC-37-03/04/05) and are in the published package. The only remaining evidence is visual: that the picker lists 'Lean worker (PTC)' and 'Lean assistant (PTC)' in the custom group without a load-failed badge (Owner to confirm)."
     },
     {
       "id": "R-37-02",
@@ -374,7 +378,7 @@
         "at": "2026-12-05",
         "agent": "r37-verify2",
         "verdict": "PASS",
-        "scope": "R-37-02 + R-37-03",
+        "scope": "R-37-02 + R-37-03 independent",
         "evidence": [
           "list_tools: host+index tests 81/81 PASS incl 'list_tools returns the full tool inventory'",
           "settings/route/roles: 113/113 PASS incl advisor null (no cap) and levels 131000",
@@ -424,14 +428,16 @@
   "reviews": [
     {
       "id": "R6b-37",
-      "reviewer": "r37-verify2",
-      "scope": "R-37-02 + R-37-03 independent verification",
+      "reviewer": "r37-verify2 + lead live",
+      "scope": "R-37-02 list_tools, R-37-03 per-role window, F-37-02 local routing",
       "date": "2026-12-05",
       "commit": "b50ae71",
       "verdict": "approve",
-      "evidence": "V-37-02 4/4 PASS (list_tools inventory; advisor null/levels 131k; UI select; defaultSettings 131000/131000/131000/null)",
+      "evidence": "V-37-02 4/4 PASS; V-37-03 child 11 tools incl list_tools; V-37-04 l2 routed to Qwen4-35B at 173.9 tps (floor 30 met) with oMLX total_requests climbing",
       "findings": [],
-      "repairs": []
+      "repairs": [
+        "F-37-02 eight-layer repair (probe transport baseUrl/apiKey forwarded)"
+      ]
     }
   ],
   "findings": [
