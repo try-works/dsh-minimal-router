@@ -553,5 +553,23 @@
       "text": "list_tools returned the global registry only (~85 names) while the caller's proxy exposed 11 - agent-scoped tools (e.g. subagent) were callable but absent from the inventory, so the two views diverged (reported by the L2 probe worker).",
       "fix": "globalToolNames now unions the global view's knownNames with the caller's scoped view (view(agent).knownNames); the list_tools handler passes execCtx.agent. host+index 85/85, tsc 0+0."
     }
+  ],
+  "analyses": [
+    {
+      "id": "R1a-15",
+      "at": "2026-12-05",
+      "title": "A real per-role context window is possible through the router's own engine adapter (per-role provider routes)",
+      "finding": "dsh-llm:2117 builds info.context from the MODEL ROW's contextWindow; dsh-llm-deepseek:357 shows contextWindow is a model-row field; the router already registers its own adapter (ctx.llm.registerAdapter(['engine','omlx'], engineAdapter), index.js:716) and that adapter already returns context:{contextWindow} per model (engine-adapter.js modelInfo ~line 244, and prepareCall ~line 406). Because registerAdapter is per-PROVIDER and the adapter receives the provider in listModels/providerInfo/prepareCall, the router can register ROLE-SCOPED provider routes (engine-l1, engine-l2, engine-l3, ...) that serve the same engine models with the role's contextWindow from settings, and have agent/pre-step select provider=engine-<role>. Then the recorded request context window and the compaction budget both follow the role setting at spawn time.",
+      "options": [
+        "A (preferred): per-role provider routes engine-<role>; adapter maps provider -> role window; pre-step selects the role provider. No id mangling, uses existing surfaces.",
+        "B: model-id aliases (base::131k) carrying the window; requires id parsing everywhere.",
+        "C: leave advisory (current DEC-37-08 option A)."
+      ],
+      "openQuestions": [
+        "does DSH validate the selected provider/model against listModels for that provider at spawn?",
+        "does the child preset/model selection accept a role provider route?",
+        "compaction: confirm resolveModelInfo hits the adapter for the role provider"
+      ]
+    }
   ]
 }
