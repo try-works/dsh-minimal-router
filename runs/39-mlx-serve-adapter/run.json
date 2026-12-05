@@ -8,19 +8,20 @@
   "reviewer": "pending — must differ from the author",
   "goal": "Add an mlx-serve Engine adapter beside oMLX behind one source contract, so every Engine feature the router uses (catalogue, context window, concurrency, activity, per-request speed, probe, chat streaming) works against either engine, exactly one engine is connected at a time, and any feature mlx-serve does not expose is reported as unavailable instead of fabricated.",
   "paper": {
-    "fileId": "01M945W4RGNR9QD4CT48R9Y035",
-    "fileUrl": "https://app.paper.design/file/01M945W4RGNR9QD4CT48R9Y035",
-    "runboardPageId": "p-1-0",
-    "pageId": "p-2-0",
+    "fileId": "01M886MM65ERCVH3JBN3RP81N8",
+    "fileName": "dsh-concurrency-scheduler (the router workflow file — Owner correction 2026-12-06)",
+    "fileUrl": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8",
+    "runboardPageId": "p-5-0",
+    "board": "7DW-0",
+    "column": "E3T-0 (In progress)",
+    "pageId": "p-1H-0",
     "pageName": "Run 39 — 39-mlx-serve-adapter",
-    "pageUrl": "https://app.paper.design/file/01M945W4RGNR9QD4CT48R9Y035/p-2-0",
+    "pageUrl": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-1H-0",
     "boards": {
-      "T1": "1-0",
-      "runPage": "T-0"
+      "runPage": "1B3R-0"
     },
-    "t1Card": "D-0",
-    "t1Column": "In progress",
-    "note": "The previous workflow Paper file (p-5-0 T1 / p-1F-0 run 38) is not in the connected Paper team's corpus (27 files, none named dsh-local-router), so this run's board and page were created in a new file 'dsh-local-router — runs'. Earlier page ids in runs/36..38 are dangling until that file reappears."
+    "t1Card": "1B3M-0",
+    "t1Column": "In progress"
   },
   "stages": {
     "S1": {
@@ -348,7 +349,7 @@
       ]
     ]
   },
-  "notes": "Owner asked for this as a new run (2026-12-06). Paper file created: 'dsh-local-router — runs' (01M945W4RGNR9QD4CT48R9Y035) with the T1 board (1-0, card D-0) and the Run 39 page (p-2-0, artboard T-0).",
+  "notes": "Owner correction (2026-12-06): the router workflow file is 01M886MM65ERCVH3JBN3RP81N8 (dsh-concurrency-scheduler) — it holds p-5-0 T1, p-2-0, p-3-0 and every run page. The run page p-1H-0 and the T1 card 1B3M-0 were created there. A duplicate file created in error ('dsh-local-router — runs', 01M945W4RGNR9QD4CT48R9Y035) is archived and carries no workflow state.",
   "nextAction": "Slice 2: wrap the oMLX adapter as a source behind the same contract, then wire select.js into index.js so exactly one engine is read.",
   "findings": [],
   "verification": []
