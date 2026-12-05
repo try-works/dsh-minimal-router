@@ -530,8 +530,10 @@
       "id": "F-37-03",
       "at": "2026-12-05",
       "severity": "high",
-      "status": "open",
-      "text": "Spawned children still use agentPreset 'ptc' (session header evidence), so the lean presets' lean instructions are not applied; context trimming today is the router's 9-core restrict only. Needs allowedAgentPresets on the session preset's tool row + the caller passing agent_preset."
+      "status": "fixed-pending-live-verification",
+      "text": "Spawned children still use agentPreset 'ptc' (session header evidence), so the lean presets' lean instructions are not applied; context trimming today is the router's 9-core restrict only. Needs allowedAgentPresets on the session preset's tool row + the caller passing agent_preset.",
+      "fix": "The router now selects the role preset on agent/created via ctx.get('agentPresets').select(agent, preset): delegationDepth 1 -> lean-worker, >=2 -> lean-assistant, depth 0 untouched. Guards: service absent, unknown preset (resolve/list), never throws into creation. Tests: 'a depth-1 child selects the lean-worker preset', 'a depth-2 child selects the lean-assistant preset', 'a deeper child selects the lean-assistant preset', 'a child whose role preset is unknown is not selected', 'a throwing preset registry never rejects creation' + 3 guard tests. Plugin 417/417, tsc 0+0.",
+      "verificationPending": "Requires one app restart: the child session header must read agentPreset lean-worker/lean-assistant instead of ptc."
     },
     {
       "id": "F-37-04",
