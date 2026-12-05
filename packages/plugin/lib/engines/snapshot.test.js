@@ -1,6 +1,6 @@
 import assert from "node:assert/strict"
 import { test } from "node:test"
-import { snapshotFromSource } from "./snapshot.js"
+import { snapshotFromSource, createSnapshotReader, checkSnapshot } from "./snapshot.js"
 import { createOmlxTelemetry } from "../telemetry.js"
 import { createOmlxSource } from "./omlx.js"
 import { createMlxServeSource } from "./mlx-serve.js"
@@ -130,6 +130,8 @@ test("snapshot: mlx-serve values come through and unknowns stay null, never zero
   assert.equal(snapshot.activity.activeRequests, 1)
 
   // Everything mlx-serve cannot report is null — never 0, never fabricated.
+  // The mlx-serve source reports waiting: null (no queue read exists); the
+  // snapshot must not coerce that null into a measured 0.
   assert.equal(snapshot.activity.waitingRequests, null, "no waiting queue is unknown, not zero")
   assert.equal(snapshot.activity.memoryUsedBytes, null, "no --metrics is unknown, not zero")
   assert.equal(snapshot.activity.memoryMaxBytes, null, "no --metrics is unknown, not zero")
@@ -187,7 +189,11 @@ test("snapshot: an oMLX source fills the same shape with what it can report", as
 
   assert.equal(snapshot.source, "omlx")
   assert.deepEqual(snapshot.residentModels, ["Qwen4-35B-A3B-oQ4e-mtp", "Inkling-2-Mini-oQ8-mtp"])
-  assert.equal(snapshot.preferredModel, "Inkling-2-Mini-oQ8-mtp", "the pinned model is oMLX's preferred")
+  // oMLX's contract names the default non-pinned model as preferred (a pinned
+  // model is a resident, not automatically the default).
+  assert.equal(snapshot.preferredModel, "Qwen4-35B-A3B-oQ4e-mtp", "oMLX's default model is its preferred")
+  assert.equal(snapshot.models.find((m) => m.id === "Qwen4-35B-A3B-oQ4e-mtp").preferred, true)
+  assert.equal(snapshot.models.find((m) => m.id === "Inkling-2-Mini-oQ8-mtp").preferred, false)
   assert.equal(snapshot.models.find((m) => m.id === "Qwen4-35B-A3B-oQ4e-mtp").contextLength, 262144)
   assert.equal(snapshot.engineMax, 16)
   assert.equal(snapshot.activity.activeRequests, 2)
@@ -232,9 +238,10 @@ test("snapshot: a source whose reads all throw still returns the full shape with
 })
 
 test("snapshot: missing read members and a null source never throw", async () => {
+  const telemetry = await readTelemetrySnapshot()
   const partial = { kind: "mlx-serve", catalogue: async () => [{ id: "only-one" }] }
   const snapshot = await snapshotFromSource(partial)
-  assert.deepEqual(Object.keys(snapshot), (await readTelemetrySnapshot()) && Object.keys(snapshot))
+  assert.deepEqual(Object.keys(snapshot), Object.keys(telemetry), "the key set survives missing reads")
   assert.deepEqual(snapshot.residentModels, ["only-one"])
   assert.equal(snapshot.models[0].contextLength, null, "a catalogue entry without a window stays null")
   assert.equal(snapshot.engineMax, null)
@@ -295,7 +302,10 @@ test("snapshot: pressureLevel is ok, soft or hard — anything else is null", as
     memory: async () => ({ usedBytes: null, maxBytes: null, pressure: null, unavailable: null })
   }
   for (const level of ["ok", "soft", "hard"]) {
-    const snapshot = await snapshotFromSource({ ...base, memory: async () => ({ ...base.memoryResult, pressure: level }) })
+    const snapshot = await snapshotFromSource({
+      ...base,
+      memory: async () => ({ usedBytes: null, maxBytes: null, pressure: level, unavailable: null })
+    })
     assert.equal(snapshot.pressureLevel, level)
   }
   const weird = await snapshotFromSource({
@@ -303,4 +313,43 @@ test("snapshot: pressureLevel is ok, soft or hard — anything else is null", as
     memory: async () => ({ usedBytes: null, maxBytes: null, pressure: "catastrophic", unavailable: null })
   })
   assert.equal(weird.pressureLevel, null, "an unrecognised pressure is unknown, not a level")
+})
+
+// --- the host reader factory and the shape audit ---------------------------
+
+test("snapshot: createSnapshotReader returns the telemetry reader shape", async () => {
+  const read = createSnapshotReader(fullSource, { now: () => FETCHED_AT.getTime() })
+  assert.equal(typeof read, "function", "the factory returns a reader")
+
+  const snapshot = await read({ signal: undefined })
+  assert.equal(snapshot.source, "omlx")
+  assert.equal(snapshot.fetchedAt, FETCHED_AT.toISOString())
+  assert.deepEqual(checkSnapshot(snapshot), [], "the reader's snapshot audits clean")
+
+  const again = await read()
+  assert.equal(again.fetchedAt, snapshot.fetchedAt, "the reader is repeatable and takes no argument")
+})
+
+test("snapshot: checkSnapshot audits both engine kinds clean and names broken keys", async () => {
+  const mlx = await mlxSnapshotFixture()
+  assert.deepEqual(checkSnapshot(mlx), [], "a complete mlx-serve snapshot audits clean")
+  const omlx = await omlxSnapshotFixture()
+  assert.deepEqual(checkSnapshot(omlx), [], "a complete oMLX snapshot audits clean")
+
+  const missing = { ...mlx }
+  delete missing.fetchedAt
+  delete missing.source
+  const missingKeys = checkSnapshot(missing)
+  assert.ok(missingKeys.some((p) => p.includes("fetchedAt: missing key")), "names a missing key: " + missingKeys.join("; "))
+  assert.ok(missingKeys.some((p) => p.includes("source: missing key")))
+
+  const broken = { ...omlx, pressureLevel: "catastrophic", engineMax: "16", models: [{ id: "x" }] }
+  const typed = checkSnapshot(broken)
+  assert.ok(typed.some((p) => p.includes("pressureLevel")), "names a wrongly typed pressureLevel: " + typed.join("; "))
+  assert.ok(typed.some((p) => p.includes("engineMax")), "names a wrongly typed engineMax")
+  assert.ok(typed.some((p) => p.includes("models[0].preferred")), "names a wrongly typed model field")
+
+  // observedTps is owned by the speed store: a filled value is a shape drift.
+  assert.ok(checkSnapshot({ ...mlx, observedTps: 42 }).some((p) => p.includes("observedTps")))
+  assert.ok(checkSnapshot(null).length > 0, "a non-object is never complete")
 })

@@ -8,7 +8,7 @@ import { createOmlxTelemetry } from "./telemetry.js"
 import { createOmlxSource } from "./engines/omlx.js"
 import { createMlxServeSource } from "./engines/mlx-serve.js"
 import { selectEngineSource, engineKindOf } from "./engines/select.js"
-import { snapshotFromSource } from "./engines/snapshot.js"
+import { createSnapshotReader } from "./engines/snapshot.js"
 
 /** True when the selected engine has the oMLX admin surface (memory, queue). */
 export const hasAdminSurface = (kind) => kind === "omlx"
@@ -32,10 +32,13 @@ export const createLocalBackend = (options = {}) => {
   // snapshot contract); the source-based reader is used for the others and is
   // exercised for oMLX by the contract suite. This keeps run 39 from silently
   // changing oMLX numbers while the seam lands.
+  // The reader is a FUNCTION, not a promise: r39-wire caught this integration bug
+  // (snapshotFromSource is async, so calling it eagerly made backend.read a Promise
+  // and index.js then treated the backend itself as the reader).
   const read =
     kind === "omlx" && options.useSourceReader !== true
       ? createOmlxTelemetry(options)
-      : snapshotFromSource(source, { now: options.now })
+      : createSnapshotReader(source, { now: options.now })
   return { kind, source, read }
 }
 

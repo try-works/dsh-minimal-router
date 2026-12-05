@@ -14,10 +14,22 @@
 /** The one connected engine's kind. Anything else is a settings error, not a fallback. */
 export const ENGINE_KINDS = Object.freeze(["omlx", "mlx-serve"])
 
-/** True when a value is a usable finite number (not NaN, not a numeric string bluff). */
+/**
+ * True when a value is a usable finite number (not NaN, not a numeric string bluff).
+ *
+ * Run 39 (found by r39-wire): Number(null) === 0 and Number(true) === 1, so a naive
+ * Number() check turns "the engine reported nothing" into a fabricated zero - the
+ * exact failure this run exists to prevent. Only a real finite number, or a
+ * non-empty numeric string from a wire payload, passes.
+ */
 export const finiteOrNull = (value) => {
-  const number = Number(value)
-  return Number.isFinite(number) ? number : null
+  if (typeof value === "number") return Number.isFinite(value) ? value : null
+  if (typeof value === "string") {
+    if (value.trim().length === 0) return null
+    const parsed = Number(value)
+    return Number.isFinite(parsed) ? parsed : null
+  }
+  return null
 }
 
 /** Trim a trailing slash so path joins are stable. */
