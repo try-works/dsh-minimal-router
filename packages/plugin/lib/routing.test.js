@@ -751,3 +751,28 @@ test("routing host: without a fresh observation the engine pool is still divided
   assert.equal(decision.target, "remote", "20.3 / 4 is below the floor, so the aggregate alone still falls back")
   assert.match(decision.reason, /5\.1 tps effective \(20\.3 tps pool, 4 sessions\)/)
 })
+
+// F-37-49: a ledger row must name the session that decided, so a row can be
+// attributed without parsing the requestId prefix.
+test("routing: a decision row carries the deciding sessionId", () => {
+  const row = buildDecisionRow({
+    id: "row-1",
+    requestId: "session-a:3",
+    sessionId: "session-a",
+    agentId: "session-a",
+    decision: { target: "local", model: "local-a", reason: "r", gate: "floor", role: "l2", applied: true },
+    at: "2026-12-05T00:00:00.000Z",
+    applied: true,
+    surface: "agent/inbox/claimed"
+  })
+  assert.equal(row.sessionId, "session-a")
+  const noSession = buildDecisionRow({
+    id: "row-2",
+    requestId: "x:1",
+    decision: { target: "local", model: "local-a", reason: "r", gate: "floor" },
+    at: "2026-12-05T00:00:00.000Z",
+    applied: true,
+    surface: "agent/inbox/claimed"
+  })
+  assert.equal(noSession.sessionId, null, "an unknown session stays null, never guessed")
+})

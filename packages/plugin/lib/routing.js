@@ -623,6 +623,9 @@ export const buildDecisionRow = (fields) => {
   const row = {
     id: fields.id,
     requestId: fields.requestId,
+    // F-37-49: the deciding session, so a ledger row can be attributed without
+    // parsing the requestId prefix.
+    sessionId: typeof fields.sessionId === "string" && fields.sessionId.length > 0 ? fields.sessionId : null,
     omlxRequestId: fields.omlxRequestId ?? null,
     agentId: fields.agentId ?? null,
     decision: decision.target,

@@ -699,6 +699,7 @@ export const createRouteApplication = (options = {}) => {
       const row = buildDecisionRow({
         id: newId(),
         requestId: pending.requestId ?? `${sessionId}:${turn}`,
+        sessionId,
         agentId: sessionId,
         decision: pending.decision,
         contextTokens: lastContextTokens.get(sessionId) ?? 0,
