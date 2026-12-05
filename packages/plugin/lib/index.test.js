@@ -4,6 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { test } from "node:test"
 import { apply, inject, name } from "./index.js"
+import { SPEED_SAMPLE_TTL_MS } from "./telemetry.js"
 
 const snapshot = {
   fetchedAt: "2026-11-27T09:00:00.000Z",
@@ -769,6 +770,48 @@ test("host plugin: the speed prober sweeps the local catalogue and records live 
 
   const live = await until(() => measured, (value) => value.length > 0)
   assert.deepEqual(live[0], ["local-a", 64.5], "real traffic refreshes the sample store")
+})
+
+// DEC-37-07: the periodic timer refreshes aged samples (staleMs = half the TTL)
+// alongside the ten-minute below-floor re-probe, so a probe sample is renewed
+// before it can expire and let the engine's lagging average fill the slot.
+test("host plugin: the periodic timer calls both reprobeBelowFloor and refreshAged", async () => {
+  const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "router-index-refresh-"))
+  const belowFloor = []
+  const aged = []
+  const prober = {
+    samples: { measured: () => {} },
+    sampleFor: () => null,
+    sweep: async () => ({ probed: [], skipped: [], results: [] }),
+    reprobeBelowFloor: async (ids) => {
+      belowFloor.push([...ids])
+      return { probed: [], skipped: [], results: [] }
+    },
+    refreshAged: async (ids, staleMs) => {
+      aged.push([[...ids], staleMs])
+      return { probed: [], skipped: [], results: [] }
+    }
+  }
+  bootHost(dataDir, {
+    speedProber: prober,
+    reprobeIntervalMs: 20,
+    fetchImpl: engineFetch([
+      { id: "local-a", contextWindow: 262144 },
+      { id: "local-b", contextWindow: 262144 }
+    ]),
+    llm: {
+      listProviders: async () => [{ id: "deepseek-official", name: "DeepSeek" }],
+      listModels: async (provider) =>
+        provider === "deepseek-official"
+          ? [{ id: "deepseek-v4-pro", name: "DeepSeek V4 Pro" }]
+          : [{ id: "local-a", name: "local-a" }, { id: "local-b", name: "local-b" }]
+    }
+  })
+  await until(() => belowFloor, (value) => value.length > 0)
+  await until(() => aged, (value) => value.length > 0)
+  assert.deepEqual(belowFloor[0], ["local-a", "local-b"], "the timer re-probes below-floor models")
+  assert.deepEqual(aged[0][0], ["local-a", "local-b"], "the timer refreshes aged models")
+  assert.equal(aged[0][1], SPEED_SAMPLE_TTL_MS / 2, "refresh uses half the sample TTL as its staleness")
 })
 
 

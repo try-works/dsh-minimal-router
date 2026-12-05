@@ -24,7 +24,7 @@ import { createRouteApplication, createRouteMapper, DEFAULT_LOCAL_PROVIDERS } fr
 import { createEngineAdapter } from "./engine-adapter.js"
 import { createCapabilitySync } from "./capability-sync.js"
 import { createLocalBackend } from "./backend.js"
-import { BELOW_FLOOR_REPROBE_MS, createSpeedProber, DEFAULT_OMLX_BASE_URL } from "./telemetry.js"
+import { BELOW_FLOOR_REPROBE_MS, createSpeedProber, DEFAULT_OMLX_BASE_URL, SPEED_SAMPLE_TTL_MS } from "./telemetry.js"
 import {
   AUTH_HEADER,
   createEvidenceAdapter,
@@ -831,13 +831,19 @@ export function apply(ctx, config = {}) {
   }
 
   // R-36-07/DEC-36-07: a model that stays below its floor is re-probed every ten
-  // minutes, so a temporary slowdown (load) is not a permanent penalty. Nothing
-  // else is re-probed after the boot/catalogue sweep.
+  // minutes, so a temporary slowdown (load) is not a permanent penalty.
+  // DEC-37-07: the same tick also refreshes any sample older than half the TTL,
+  // so a fresh decode reading exists before the sample can expire and the
+  // engine's lagging average fills the slot as "measured" (the sawtooth).
   const speedReprobeTimer = setInterval(() => {
     const ids = localCatalogueIds()
     if (ids.length === 0) return
+    const at = config.now ? config.now() : new Date()
     try {
-      void speedProber().reprobeBelowFloor(ids, floorForSpeedModel, config.now ? config.now() : new Date())
+      void speedProber().reprobeBelowFloor(ids, floorForSpeedModel, at)
+    } catch {}
+    try {
+      void speedProber().refreshAged(ids, Math.floor(SPEED_SAMPLE_TTL_MS / 2), at)
     } catch {}
   }, config.reprobeIntervalMs ?? BELOW_FLOOR_REPROBE_MS)
   speedReprobeTimer.unref?.()

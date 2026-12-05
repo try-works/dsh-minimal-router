@@ -742,6 +742,82 @@ test("speed prober: a below-floor model is re-probed after ten minutes, and an e
   assert.equal(fixture.calls.length, 1)
 })
 
+// --- Run 37 (DEC-37-07): refresh probe samples before the TTL expires. ---
+// The engine's averaged speed is a lagging indicator. If a probe sample is left
+// to age out at SPEED_SAMPLE_TTL_MS, the engine average then fills the slot as
+// "measured" (below floor) and routing falls back to remote until the ten-minute
+// below-floor re-probe recovers it - a sawtooth. refreshAged re-probes any
+// sample older than a staleness (here half the TTL) so a fresh decode reading
+// exists before the sample can expire.
+
+test("speed prober: refreshAged re-probes a sample older than staleMs and records a new probe sample", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, tokens: 60, completedMs: 600 })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  // The engine's lagging average is the slot-filler this fix removes.
+  samples.record({ modelId: "local-a", tps: 13.9, source: "measured", at: clock.now() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
+  })
+
+  const staleMs = TTL_MS / 2
+  clock.advance(staleMs)
+  const result = await speeds.refreshAged(["local-a"], staleMs)
+
+  assert.deepEqual(result.probed, ["local-a"], "a stale reading is refreshed")
+  assert.equal(fixture.calls.length, 1)
+  const refreshed = speeds.sampleFor("local-a")
+  assert.equal(refreshed.source, "probe", "the refresh writes a decode reading, not the engine average")
+  assert.equal(refreshed.tps, 100, "60 tokens over 0.6s is 100 tps")
+  assert.equal(refreshed.expired, false)
+})
+
+test("speed prober: refreshAged leaves a fresh sample alone", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, tokens: 60, completedMs: 600 })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-a", tps: 13.9, source: "measured", at: clock.now() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
+  })
+
+  const staleMs = TTL_MS / 2
+  clock.advance(staleMs - 1)
+  const result = await speeds.refreshAged(["local-a"], staleMs)
+
+  assert.deepEqual(result.probed, [])
+  assert.equal(fixture.calls.length, 0, "a fresh sample is never re-probed")
+  assert.equal(speeds.sampleFor("local-a").tps, 13.9)
+})
+
+test("speed prober: an expired probe sample is replaced by refresh, not left for the engine average", async () => {
+  const clock = speedClock()
+  const fixture = probeFixture({ clock, tokens: 60, completedMs: 600 })
+  const samples = telemetryProbe.createSpeedSamples({ now: clock.now })
+  samples.record({ modelId: "local-a", tps: 127, source: "probe", at: clock.now() })
+  const speeds = telemetryProbe.createSpeedProber({
+    samples,
+    probe: { baseUrl: BASE, request: fixture.request, now: clock.now }
+  })
+
+  // The sample ages past the TTL and expires: the gate view reads unknown, and
+  // the engine's lagging average would normally fill the slot next.
+  clock.advance(TTL_MS + 1000)
+  assert.equal(speeds.sampleFor("local-a").expired, true)
+  assert.equal(speeds.sampleFor("local-a").tps, null)
+
+  // refreshAged re-probes the expired reading and records a fresh probe sample,
+  // so the engine average is never left to fill the gap.
+  const result = await speeds.refreshAged(["local-a"], TTL_MS / 2)
+  assert.deepEqual(result.probed, ["local-a"])
+  const refreshed = speeds.sampleFor("local-a")
+  assert.equal(refreshed.source, "probe")
+  assert.equal(refreshed.tps, 100)
+  assert.equal(refreshed.expired, false)
+})
+
 test("speed prober: probing is refused outside the local catalogue", async () => {
   const fixture = probeFixture({ clock: speedClock() })
   const speeds = telemetryProbe.createSpeedProber({

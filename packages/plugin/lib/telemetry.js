@@ -550,6 +550,30 @@ export const createSpeedSamples = (options = {}) => {
     return due
   }
 
+  /**
+   * Models whose newest reading is at least "staleMs" old, whatever its source
+   * (measured, probe or a failed unknown). DEC-37-07: the engine's averaged
+   * speed is a lagging indicator, so a probe sample must be renewed before it
+   * expires and lets the engine average fill the slot. A model with no reading
+   * belongs to the boot or catalogue-change sweep instead.
+   */
+  const dueForAgedRefresh = (models, staleMs, at) => {
+    const reference = asDate(at, now)
+    const stale = normalizeInteger(staleMs, ttlMs / 2, 1, 24 * 60 * 60 * 1000)
+    const due = []
+    const seen = new Set()
+    for (const entry of Array.isArray(models) ? models : []) {
+      const modelId = typeof entry === "string" ? entry : entry?.id
+      if (typeof modelId !== "string" || modelId.length === 0 || seen.has(modelId)) continue
+      seen.add(modelId)
+      const sample = samples.get(modelId)
+      if (sample === undefined) continue
+      if (ageOf(sample, reference) < stale) continue
+      due.push(modelId)
+    }
+    return due
+  }
+
   const snapshot = (at) => {
     const out = {}
     for (const modelId of [...samples.keys()].sort()) {
@@ -566,6 +590,7 @@ export const createSpeedSamples = (options = {}) => {
     latest,
     sampleFor,
     dueForBelowFloorReprobe,
+    dueForAgedRefresh,
     snapshot,
     ttlMs,
     belowFloorReprobeMs
@@ -928,12 +953,26 @@ export const createSpeedProber = (options = {}) => {
     return runSweep(targets.filter((target) => due.has(target.id)))
   }
 
+  /**
+   * Re-probe every model whose current sample is at least "staleMs" old,
+   * whatever its source. DEC-37-07: this keeps a fresh decode reading ahead of
+   * the sample TTL so the engine's lagging average never fills an expired slot
+   * as "measured" and pushes routing back to remote. Unlike the catalogue
+   * sweep, an existing (but stale) sample is refreshed, not skipped.
+   */
+  const refreshAged = (models, staleMs, at) => {
+    const targets = normalizeTargets(models)
+    const due = new Set(samples.dueForAgedRefresh(targets.map((target) => target.id), staleMs, at))
+    return runSweep(targets.filter((target) => due.has(target.id)))
+  }
+
   return {
     samples,
     sampleFor: (modelId, at) => samples.sampleFor(modelId, at),
     latest: (modelId) => samples.latest(modelId),
     dueForBelowFloorReprobe: (models, floorFor, at) => samples.dueForBelowFloorReprobe(models, floorFor, at),
     sweep,
-    reprobeBelowFloor
+    reprobeBelowFloor,
+    refreshAged
   }
 }
