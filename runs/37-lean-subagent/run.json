@@ -363,7 +363,7 @@
       ]
     }
   ],
-  "nextAction": "DEC-37-07: probe is authoritative and must refresh on a cycle (not only when below floor). Implement the refresh/expiry policy so a recovered model is not left at a lagging engine average, then re-verify live.",
+  "nextAction": "R-37-01 independently verified (V-37-06 PASS). Open: F-37-03 (children still use preset ptc - needs allowedAgentPresets + agent_preset), F-37-04 (131k window not visible in the context projection). Then Owner approval.",
   "verification": {
     "entries": [
       {
@@ -420,6 +420,19 @@
           "TOOL SURFACE PASS: a spawned child reports 11 tools (9 core + cua + list_tools).",
           "GAP 1: the child session header says agentPreset 'ptc' - the lean-worker/lean-assistant presets are registered and displayed but NOT selected for children (the subagent tool instance advertises no agent_preset because allowedAgentPresets is unset in the ptc preset).",
           "GAP 2: the session projection records contextWindow 1048576 (the model window), so the router's 131000 role-window injection is NOT visible in the persisted context-pressure row."
+        ]
+      },
+      {
+        "id": "V-37-06",
+        "at": "2026-12-05",
+        "agent": "r37-verify3",
+        "verdict": "PASS",
+        "scope": "R-37-01 independent (published artefact)",
+        "evidence": [
+          "Installed @try-works/dsh-minimal-router@0.1.0 from the registry into a clean temp dir: 4/4 items PASS.",
+          "package.json name/version/publishConfig correct; dsh.bundle.patch -> ./cordis.patch.yml; files ship lib (14 files incl index.js + host.js), client/index.js, cordis.patch.yml.",
+          "YAML parsed (yaml@2.9.1): 2 blocks, 3 entries (router, preset-lean-worker order 10, preset-lean-assistant order 11); each preset 12 top-level rows incl tool-executor-ptc; ZERO bare tool-subagent rows (only inside the isolate delegation group); zero advisor lean presets (advisor reuses the built-in ptc, which exists in the host).",
+          "Personal-data scan of the installed tree: 0 matches for /Users/erik, sk-erik, npm_."
         ]
       }
     ],
@@ -501,6 +514,14 @@
       "severity": "medium",
       "status": "open",
       "text": "The router's per-role contextWindow injection is not reflected in the persisted context-pressure projection (contextWindow 1048576 = the model window). Either the injected context is overwritten downstream or the projection reads the model capability, so the 131k setting is not demonstrably in effect."
+    },
+    {
+      "id": "F-37-05",
+      "at": "2026-12-05",
+      "severity": "low",
+      "status": "fixed",
+      "text": "list_tools returned the global registry only (~85 names) while the caller's proxy exposed 11 - agent-scoped tools (e.g. subagent) were callable but absent from the inventory, so the two views diverged (reported by the L2 probe worker).",
+      "fix": "globalToolNames now unions the global view's knownNames with the caller's scoped view (view(agent).knownNames); the list_tools handler passes execCtx.agent. host+index 85/85, tsc 0+0."
     }
   ]
 }

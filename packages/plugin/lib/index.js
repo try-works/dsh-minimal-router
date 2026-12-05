@@ -63,13 +63,27 @@ export const inject = ["tools", "agents", "llm"]
 // Run 35: the restrictable global tool names, read from the live tools service
 // (no scope = the global view). Null when the service cannot answer, so the
 // runtime reports "unsupported" instead of guessing a list.
-const globalToolNames = (ctx) => {
+// Run 37 (F-37-05): the inventory a caller can actually reach is the union of the
+// global registry and the caller's OWN scoped registrations. A global-only view
+// omits agent-scoped tools (e.g. `subagent`), which the caller can call but the
+// roster did not list. `agent` is optional; without it the global view is used.
+const globalToolNames = (ctx, agent) => {
   try {
     if (ctx === null || typeof ctx !== "object" || typeof ctx.tools?.view !== "function") return null
-    const view = ctx.tools.view()
-    const names = view !== null && typeof view === "object" ? view.restrictableNames : undefined
-    if (names instanceof Set && names.size > 0) return new Set(names)
-    if (Array.isArray(names) && names.length > 0) return new Set(names)
+    const collect = (view, key) => {
+      if (view === null || typeof view !== "object") return []
+      const names = view[key] ?? view.restrictableNames
+      if (names instanceof Set) return [...names]
+      if (Array.isArray(names)) return names
+      return []
+    }
+    const merged = new Set([...collect(ctx.tools.view(), "knownNames")])
+    if (agent !== undefined && agent !== null) {
+      try {
+        for (const name of collect(ctx.tools.view(agent), "knownNames")) merged.add(name)
+      } catch {}
+    }
+    if (merged.size > 0) return merged
   } catch {}
   return null
 }

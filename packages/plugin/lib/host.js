@@ -537,8 +537,9 @@ export function createToolDefinitions(runtime, options = {}) {
       "Call tools with `await tools.<name>(args)` inside a run_code program.",
     parameters: { type: "object", properties: {}, additionalProperties: false },
     output: { schema: { type: "object" }, render: renderJson },
-    async execute() {
-      const names = typeof options.listTools === "function" ? options.listTools() : null
+    async execute(_args, execCtx) {
+      const names =
+        typeof options.listTools === "function" ? options.listTools(execCtx !== null && typeof execCtx === "object" ? execCtx.agent : undefined) : null
       const list = names instanceof Set ? [...names] : Array.isArray(names) ? names : null
       if (list === null || list.length === 0) {
         return { ok: false, tools: [], message: "the tool inventory is not available to this host" }
