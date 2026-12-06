@@ -65301,6 +65301,11 @@ var OverviewCss = [
   /* F-37-51: the session list reads like the recent-calls list - one row per
      session, the kit checkbox first, the id reduced to its tail. */
   ".router-sessions { display: flex; flex-direction: column; gap: 0; width: 100%; }",
+  // F-37-52 (Owner, 2026-12-06): the two tables stacked with no space between them,
+  // so the sessions card and the recent-calls card read as one block. Each raised
+  // panel keeps its own breathing room in the overview column.
+  '.router-overview .router-card[data-table="sessions"] { margin-top: var(--spacing-5); }',
+  '.router-overview .router-card[data-table="recent"] { margin-top: var(--spacing-5); }',
   ,
   ,
   ".router-session-hint { padding: var(--spacing-3) 0 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",
@@ -66593,7 +66598,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "80227a546cc641f44865250931adfb3557dd5d110653fc90cd2c8f28448b1fa2" : "";
+var clientBuildId = true ? "80f72c514f859b9c192bfa54965baebe953163bbf13df90d19fb02d8bacd7d38" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;

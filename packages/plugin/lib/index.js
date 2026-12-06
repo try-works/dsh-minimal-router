@@ -1636,6 +1636,18 @@ export function apply(ctx, config = {}) {
       noteTitleMiss(sessionId, tried)
       return null
     }
+    // F-37-52 (Owner, 2026-12-06): live sessions reverted to hashed ids because the
+    // title was only read from record.header.title. The session query's record shape
+    // has moved before, so read the title from every known place before falling back
+    // to the id tail - a shortened id is the last resort, never the first.
+    const titleFromSessionRecord = (record) => {
+      const header = record !== null && typeof record === "object" ? record.header ?? {} : {}
+      const candidates = [header.title, header.name, header.summary, record?.title, record?.name]
+      for (const candidate of candidates) {
+        if (typeof candidate === "string" && candidate.trim().length > 0) return candidate.trim()
+      }
+      return null
+    }
     const recentSessionRouting = async () => {
       const limit = 5
       const entries = []
@@ -1658,8 +1670,8 @@ export function apply(ctx, config = {}) {
           for (const record of Array.isArray(records) ? records : []) {
             const header = record?.header ?? {}
             const at = Number.isFinite(header.updatedAt) ? header.updatedAt : header.createdAt
-            const headerTitle = typeof header.title === "string" && header.title.length > 0 ? header.title : null
-            push(header.id, headerTitle ?? titleOfSession(header.id), at, record?.live === true)
+            const headerId = typeof header.id === "string" && header.id.length > 0 ? header.id : record?.id
+            push(headerId, titleFromSessionRecord(record) ?? titleOfSession(headerId), at, record?.live === true)
             if (entries.length >= limit) break
           }
         }

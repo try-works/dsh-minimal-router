@@ -65,6 +65,11 @@ export const OverviewCss = [
   /* F-37-51: the session list reads like the recent-calls list - one row per
      session, the kit checkbox first, the id reduced to its tail. */
   ".router-sessions { display: flex; flex-direction: column; gap: 0; width: 100%; }",
+  // F-37-52 (Owner, 2026-12-06): the two tables stacked with no space between them,
+  // so the sessions card and the recent-calls card read as one block. Each raised
+  // panel keeps its own breathing room in the overview column.
+  '.router-overview .router-card[data-table="sessions"] { margin-top: var(--spacing-5); }',
+  '.router-overview .router-card[data-table="recent"] { margin-top: var(--spacing-5); }',
   ,
   ,
   ".router-session-hint { padding: var(--spacing-3) 0 0; font-family: var(--font-ui); font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-meta); text-wrap: pretty; }",

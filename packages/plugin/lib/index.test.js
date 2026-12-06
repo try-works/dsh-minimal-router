@@ -2194,3 +2194,19 @@ test("host plugin: the active source labels the engine (mlx-serve, not oMLX)", (
   assert.equal(omlx.source.label, "oMLX")
 })
 
+// F-37-52 (Owner, 2026-12-06): live sessions reverted to hashed ids because the title
+// was only read from record.header.title. The resolver now walks every known shape.
+test("F-37-52 · the session title is read from every record shape before the id tail", () => {
+  const source = fs.readFileSync(new URL("./index.js", import.meta.url), "utf8")
+  const start = source.indexOf("const titleFromSessionRecord = ")
+  assert.ok(start > 0, "the resolver exists")
+  const body = source.slice(start, source.indexOf("const recentSessionRouting", start))
+  for (const field of ["header.title", "header.name", "header.summary", "record?.title", "record?.name"]) {
+    assert.ok(body.includes(field), "the resolver reads " + field)
+  }
+  assert.ok(body.indexOf("return null") > 0, "a missing title is null, never an empty string")
+  // and the caller must prefer the resolver over the old single-field read
+  const caller = source.slice(source.indexOf("const recentSessionRouting = "))
+  assert.match(caller, /titleFromSessionRecord\(record\) \?\? titleOfSession\(headerId\)/u,
+    "the caller falls back to the id tail only after every title source")
+})

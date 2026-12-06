@@ -174,6 +174,16 @@ const EMPTY_STATE_TEXT = {
 const results = {}
 const mobile = {}
 const failures = []
+// The Overview is the page with the sentence, the engine meter and the two tables
+// (sessions, recent calls). Capture it before the evidence tabs are cycled.
+{
+  const shot = await send("Page.captureScreenshot", { format: "png" })
+  const file = join(outDir, "overview-1440.png")
+  if (shot.result?.data) writeFileSync(file, Buffer.from(shot.result.data, "base64"))
+  const gap = await ev("(()=>{const a=document.querySelector('.router-card[data-table=\"sessions\"]');const b=document.querySelector('.router-card[data-table=\"recent\"]');if(!a||!b)return null;return Math.round(b.getBoundingClientRect().top-a.getBoundingClientRect().bottom)})()")
+  results.Overview = { file, gapBetweenTables: gap }
+  if (typeof gap === "number" && gap < 8) failures.push("overview: the sessions and recent-calls tables have " + gap + "px between them")
+}
 for (const tab of ["Routing", "Activity", "Engine"]) {
   const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
   await sleep(2500)
