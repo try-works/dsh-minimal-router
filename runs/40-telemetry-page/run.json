@@ -1,0 +1,312 @@
+{
+  "version": 1,
+  "run": "40-telemetry-page",
+  "title": "A live Telemetry page: per-request speed, prompt size, gate and latency, traffic",
+  "task": "T-045",
+  "status": "in_progress",
+  "owner": "lead",
+  "reviewer": "pending — must differ from the author",
+  "goal": "Ship the Owner-approved Telemetry page (DEC-39-08): an eighth nav tab whose every series is a fresh per-request observation computed host-side from the ledger and observation store, rendered as static SVG with the app's tokens, with honest empty, partial and loading states and Story + Scene tests for each chart.",
+  "paper": {
+    "fileId": "01M886MM65ERCVH3JBN3RP81N8",
+    "runboardPageId": "p-5-0",
+    "board": "7DW-0",
+    "column": "E3T-0 (In progress)",
+    "pageId": "p-1J-0",
+    "pageName": "Run 40 — 40-telemetry-page",
+    "pageUrl": "https://app.paper.design/file/01M886MM65ERCVH3JBN3RP81N8/p-1J-0",
+    "template": {
+      "pageId": "p-A-0",
+      "used": "RT1 copied from the template and filled"
+    },
+    "boards": {
+      "RT1": "1CT8-0"
+    },
+    "t1Card": "1CZE-0",
+    "t1Column": "In progress",
+    "proposal": {
+      "pageId": "p-1I-0",
+      "boards": {
+        "desktop": "1C1U-0",
+        "mobile": "1CL5-0",
+        "states": "1CCP-0"
+      }
+    }
+  },
+  "stages": {
+    "S1": {
+      "status": "done",
+      "label": "Requirements and acceptance",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-40-01..05 written from the approved design",
+          "status": "done"
+        },
+        {
+          "id": "S1-2",
+          "text": "Design approved by the Owner (DEC-39-08, A1–A9)",
+          "status": "done"
+        }
+      ]
+    },
+    "S2A": {
+      "status": "in_progress",
+      "label": "Analysis (R1a)",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Series sources: ledger (gate, role, decision, latencyMs, tpsSource) and observations (prompt/generation tokens, per-request tps)",
+          "status": "done"
+        },
+        {
+          "id": "S2A-2",
+          "text": "foldkit-viz: compilePlot + plotHtml render static SVG; theme takes a colour map",
+          "status": "done"
+        },
+        {
+          "id": "S2A-3",
+          "text": "Vendoring decision (DEC-40-01) and payload shape",
+          "status": "in_progress"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "pending",
+      "label": "Plan (R1b)"
+    },
+    "S3": {
+      "status": "pending",
+      "label": "Implementation"
+    },
+    "S4": {
+      "status": "pending",
+      "label": "Evidence and sync"
+    },
+    "S5": {
+      "status": "pending",
+      "label": "Summary and decisions"
+    },
+    "S6": {
+      "status": "pending",
+      "label": "Verification"
+    },
+    "S7": {
+      "status": "pending",
+      "label": "Review and closeout"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R-40-01",
+      "text": "Every Telemetry series is computed host-side from the ledger and the observation store over the selected window, and each point is a per-request observation (never an engine lifetime average).",
+      "rationale": "The page exists to answer 'why remote?' honestly; an average would hide the exact bimodality the proposal found.",
+      "acceptance": [
+        "seven-day default window",
+        "no series reads /admin/api/stats or any lifetime aggregate",
+        "a unit test fixes each series to a fixture and a named expectation"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-40-02",
+      "text": "Charts render as static SVG through foldkit-viz with the app's own tokens (ink, subtle, line-rule, danger), so no client JavaScript is needed and the look matches the approved proposal.",
+      "rationale": "A chart library default palette would drift from the design system on day one.",
+      "acceptance": [
+        "vendored or reproduced with its specs, decided in DEC-40-01",
+        "theme colours come from tokens.ts",
+        "a snapshot test asserts the SVG carries the token colours"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-40-03",
+      "text": "The page is the eighth nav tab, with the approved anatomy at 1440 and 390 and the four approved KPIs.",
+      "rationale": "DEC-39-08 A1/A5/A8.",
+      "acceptance": [
+        "Telemetry after Roles",
+        "four KPIs: median decode, p90 decode, remote share, median decision",
+        "390 fits to width with no hidden horizontal scroll"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-40-04",
+      "text": "The three states are honest: empty draws no axes, partial names the missing field and its cause, loading keeps the last good chart.",
+      "rationale": "DEC-39-08 A9 and the proposal's states board.",
+      "acceptance": [
+        "empty state is one line plus the range control",
+        "on an engine without memory the memory KPI reads 'not reported' with the cause",
+        "a range change keeps the previous series with a 'reading 7d …' line"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    },
+    {
+      "id": "R-40-05",
+      "text": "A compact speed strip also appears on the Engine page and the routing ceiling card, sharing the same series code as the page.",
+      "rationale": "DEC-39-08 A6.",
+      "acceptance": [
+        "ceiling card shows p50, floor and the count below floor",
+        "Engine page shows the same numbers",
+        "both are computed by the one series function, not a copy"
+      ],
+      "status": "uncovered",
+      "implementation": [
+        "pending"
+      ],
+      "tests": [
+        "pending"
+      ],
+      "reviews": [
+        "pending — S6"
+      ],
+      "tdd": "pending"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-40-01",
+      "decision": "foldkit-viz is vendored into vendor/ with a SHA-256 pin (like the other vendored artifacts) rather than reimplemented, and its theme is fed the app tokens.",
+      "rationale": "Reproducing its SVG output by hand would drift; a pinned vendor entry is the repo's existing rule for pre-release dependencies.",
+      "decidedBy": "lead (pending Owner confirmation on vendoring)",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-40-02",
+      "decision": "Series are computed in the host evidence layer (packages/plugin/lib) and shipped in the payload; the UI never parses the ledger.",
+      "rationale": "One source of truth, and the UI payload stays a decoded schema.",
+      "decidedBy": "lead",
+      "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-40-03",
+      "decision": "The approved design (DEC-39-08) is implemented unchanged: KPIs as drawn, 7d default, eighth tab, compact strip on Engine and the ceiling card, 48-point scatter, quiet hours omitted, mobile fit-to-width, not-reported with cause.",
+      "rationale": "Owner approval is the contract for this run.",
+      "decidedBy": "Owner (2026-12-06)",
+      "decidedAt": "2026-12-06"
+    }
+  ],
+  "analysis": {
+    "proposal": "p-1I-0 — 1440 (1C1U-0), 390 (1CL5-0), states (1CCP-0); Owner approved 2026-12-06.",
+    "realData": {
+      "window": "2026-11-28 → 2026-12-06",
+      "observations": 306,
+      "decisions": 1047,
+      "sessions": 5,
+      "decodeTps": {
+        "median": 56.1,
+        "p90": 148.7,
+        "max": 259.8
+      },
+      "promptTokens": {
+        "median": 41471,
+        "p90": 56742,
+        "max": 76040,
+        "bands": {
+          "<=32k": 60,
+          "<=48k": 148,
+          "<=64k": 68,
+          "<=80k": 24
+        }
+      },
+      "gates": {
+        "scope": 580,
+        "floor": 259,
+        "fallback": 206
+      },
+      "latencyMs": {
+        "p50": 465,
+        "p90": 1159,
+        "p99": 2270,
+        "max": 21604
+      },
+      "trafficPerHour": [
+        [
+          "06:00",
+          2
+        ],
+        [
+          "07:00",
+          4
+        ],
+        [
+          "08:00",
+          7
+        ],
+        [
+          "12:00",
+          5
+        ],
+        [
+          "13:00",
+          1
+        ],
+        [
+          "14:00",
+          2
+        ],
+        [
+          "16:00",
+          1
+        ],
+        [
+          "22:00",
+          5
+        ],
+        [
+          "23:00",
+          8
+        ],
+        [
+          "00:00",
+          1
+        ]
+      ]
+    },
+    "foldkitViz": "compilePlot(spec) → plotHtml(rendered) emits static SVG; marks include bar, line, area, dot, rule, density, text; theme accepts a colour map; plotTable gives an accessibility table per layer."
+  },
+  "notes": "Created 2026-12-06 after the Owner approved both Run 39 and the Telemetry design. Run 39 is closed as approved; this run implements its proposal.",
+  "nextAction": "S2A-3: confirm the vendoring route for foldkit-viz, then plan the series + payload shape (R1b).",
+  "findings": [],
+  "verification": []
+}
