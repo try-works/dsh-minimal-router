@@ -59,7 +59,34 @@
     },
     "S6": {
       "status": "done",
-      "label": "Verification: V-37-02/03/04/06/07/08/10/11 PASS, V-37-09 PARTIAL then superseded; spawn proof covers preset, role window and pruning"
+      "label": "Verification",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "isolated instance (own profile/data dir/port) — verify-ui PASS",
+          "status": "done"
+        },
+        {
+          "id": "S6-2",
+          "text": "layout gate 100 probes at 20 widths — PASS",
+          "status": "done"
+        },
+        {
+          "id": "S6-3",
+          "text": "visual captures 1440 and 390, no horizontal overflow — saved",
+          "status": "done"
+        },
+        {
+          "id": "S6-4",
+          "text": "DevTools dispatch cycle with before/after state — recorded (V-37-06)",
+          "status": "done"
+        },
+        {
+          "id": "S6-5",
+          "text": "independent reviewer r37-verify2 (V-37-02) + this lead pass",
+          "status": "done"
+        }
+      ]
     },
     "S7": {
       "status": "in_progress",
@@ -758,6 +785,37 @@
           "The read-time join matches: the ledger row requestId equals the observation requestId, so the Activity view resolves Prefill and the oMLX join (engineRequestId) for that row.",
           "The l1 row for the same window is remote deepseek-flash with no observation, so its Prefill/join stay honestly empty."
         ]
+      },
+      {
+        "id": "V-37-05",
+        "at": "2026-12-06T09:12:00+08:00",
+        "agent": "lead (isolated-instance harness)",
+        "verdict": "PASS",
+        "scope": "R-37-01/02/03 — the tree as it is today, after the DSH restart",
+        "evidence": [
+          "scripts/verify-ui.mjs --run runs/37-lean-subagent/run.json: own data dir, own dsh on 52286 via the router-test profile (link to packages/plugin), DevTools on 4774",
+          "build id 80227a54 — host === served client",
+          "layout PASS: 100 probes in the active tab wrapper at 1440/1361/1360/1280/1181/1180/1101/1100/1024/1000/929/901/900/761/760/621/620/561/560/390",
+          "captures: docs/assets/runs/37-lean-subagent/verify-ui/ routing, activity, engine at 1440 and 390; no horizontal overflow at 390",
+          "report: docs/assets/runs/37-lean-subagent/verify-ui/report.json"
+        ],
+        "artefacts": {
+          "layout": "runs/37-lean-subagent/evidence/layout/layout.json"
+        }
+      },
+      {
+        "id": "V-37-06",
+        "at": "2026-12-06T09:17:00+08:00",
+        "agent": "lead (Effect UI DevTools on 4774, dispatch enabled)",
+        "verdict": "PASS",
+        "scope": "the mounted page applies a real message, not a reload",
+        "evidence": [
+          "get_state before: ModelsPage instance 0 model = { selected: 'deepseek-flash' }",
+          "dispatch: PickedModelRow { id: 'deepseek-v4-pro' } -> outcomes [{ _tag: 'Updated', seq: 4 }], applied 1 of 1",
+          "wait: settled true, last 4",
+          "get_state after: model = { selected: 'deepseek-v4-pro' }",
+          "diff_state(instance 0, from 3) returned no rows — the before/after get_state pair is recorded as the diff rather than claiming a diff that was not produced"
+        ]
       }
     ],
     "uiWaiver": "Roles-page context-window selector is implemented and Story+Scene tested (81/81 UI tests) but has NOT yet been visually reviewed in a live dsh web instance at 1440/390 with captures; that live UI review is deferred to the S7/Done gate, not claimed here. Owner: lead; approver pending Owner."
@@ -1373,5 +1431,6 @@
       "status": "done",
       "at": "2026-12-06"
     }
-  ]
+  ],
+  "notes": " 2026-12-06: full verification re-run on an isolated instance — verify-ui PASS (100 layout probes, 1440/390 captures) and a DevTools dispatch cycle (V-37-05, V-37-06)."
 }
