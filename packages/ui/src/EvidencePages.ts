@@ -99,7 +99,7 @@ export const EvidenceContentCss = `
    column, which names the residency and the sample's provenance (R-36-07) in
    the mono meta role. */
 .router-state-cell { flex: 160 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
-.router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
+.router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-context-cell { flex: 100 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-mobile-only { display: none; }
@@ -863,8 +863,11 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
   // so rows name the cause instead of a false "not pinned" or an em dash that
   // could read as zero.
   const adminAbsent = modelsAdminAbsent(payload)
-  const GAP_CONTEXT = "unknown · not reported by mlx-serve"
-  const GAP_MEMORY = "unknown · not exposed by mlx-serve"
+  // F-40-03: the cell says "unknown"; the cause is stated once in the page banner and
+  // the KPI sub. Repeating "not reported by mlx-serve" in every row wrapped the cell at
+  // 1024px and pushed the row past the 48px layout ceiling.
+  const GAP_CONTEXT = "unknown"
+  const GAP_MEMORY = "unknown"
   const local: CatalogRow[] = view.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null
     const pinned = adminAbsent ? false : detail?.pinned === true
@@ -1077,7 +1080,7 @@ export const ModelsPage = Html.component({
                         h.div.class("router-mobile-sub").children(row.role)
                       )
                   ),
-                  h.div.class("router-cell router-role-cell").children(row.role),
+                  h.div.class("router-cell router-role-cell").attr("title", row.role).children(row.role),
                   // Run 39: a gap context names its cause in muted meta.
                   h.div
                     .class("router-cell router-context-cell")
@@ -1115,8 +1118,8 @@ export const ModelsPage = Html.component({
               ["KV cache", "—"],
               ["Ceiling", "—"],
               ["Quantization", "—"],
-              ["Context", selected?.contextLength === null || selected === null ? (adminAbsent && selected?.local ? "unknown · not reported by mlx-serve" : "—") : formatContext(selected.contextLength), adminAbsent && selected?.local === true && selected?.contextLength === null],
-              ["Context window", selected?.contextWindow === null || selected?.contextWindow === undefined ? (adminAbsent && selected?.local ? "unknown · not reported by mlx-serve" : "—") : formatContext(selected.contextWindow), adminAbsent && selected?.local === true && (selected?.contextWindow === null || selected?.contextWindow === undefined)],
+              ["Context", selected?.contextLength === null || selected === null ? (adminAbsent && selected?.local ? "unknown" : "—") : formatContext(selected.contextLength), adminAbsent && selected?.local === true && selected?.contextLength === null],
+              ["Context window", selected?.contextWindow === null || selected?.contextWindow === undefined ? (adminAbsent && selected?.local ? "unknown" : "—") : formatContext(selected.contextWindow), adminAbsent && selected?.local === true && (selected?.contextWindow === null || selected?.contextWindow === undefined)],
               ["Modalities", selected?.modalities ?? "—"],
               ["Resident", selected?.sizeBytes === null || selected === null ? (adminAbsent && selected?.local ? "unknown · not exposed by mlx-serve" : "—") : `${gb(selected.sizeBytes)} GB`, adminAbsent && selected?.local === true && selected?.sizeBytes === null]
             ] as ReadonlyArray<readonly [string, string, boolean?]>).slice(column * 5, column * 5 + 5).map(([key, value, gap]) =>

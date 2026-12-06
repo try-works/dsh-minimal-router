@@ -66767,7 +66767,7 @@ var EvidenceContentCss = `
    column, which names the residency and the sample's provenance (R-36-07) in
    the mono meta role. */
 .router-state-cell { flex: 160 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); }
-.router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; }
+.router-role-cell { flex: 200 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: ${MUTED}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-num-cell { width: 66px; flex-shrink: 0; font-family: ${MONO}; font-size: var(--text-caption); line-height: var(--leading-caption); color: var(--color-body); }
 .router-context-cell { flex: 100 1 0; min-width: 0; font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: ${INK}; }
 .router-mobile-only { display: none; }
@@ -67215,21 +67215,27 @@ var EvidenceStatus = Html_exports.component({
     ] : [];
     return PageFrame(h3, {
       props: { variant: variant ?? "railless" },
+      // Run 40 (F-40-01, found by the layout gate): a status page is still a page.
+      // Without this wrapper the loading/empty/error surface had no .page-body, so
+      // it fell outside the page grid the other tabs use and no layout check could
+      // verify it. The frame's body is the grid every page shares.
       slots: {
         content: [
-          RouterState(h3, {
-            key: "evidence-state",
-            props: {
-              tone,
-              density: "page",
-              title,
-              message: detail,
-              ...retryable === false ? { note: RELOAD_HINT } : {},
-              ...codes3.length === 0 ? {} : { code: codes3 },
-              loading: state3 === "loading"
-            },
-            slots: { actions }
-          })
+          h3.div.class("page-body").children(
+            RouterState(h3, {
+              key: "evidence-state",
+              props: {
+                tone,
+                density: "page",
+                title,
+                message: detail,
+                ...retryable === false ? { note: RELOAD_HINT } : {},
+                ...codes3.length === 0 ? {} : { code: codes3 },
+                loading: state3 === "loading"
+              },
+              slots: { actions }
+            })
+          )
         ]
       }
     });
@@ -67290,8 +67296,8 @@ var modelCatalog = (payload) => {
   const sampleSource = snapshot2?.observedTpsSource ?? null;
   const details = new Map((snapshot2?.models ?? []).map((model) => [model.id, model]));
   const adminAbsent = modelsAdminAbsent(payload);
-  const GAP_CONTEXT = "unknown \xB7 not reported by mlx-serve";
-  const GAP_MEMORY = "unknown \xB7 not exposed by mlx-serve";
+  const GAP_CONTEXT = "unknown";
+  const GAP_MEMORY = "unknown";
   const local = view2.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null;
     const pinned = adminAbsent ? false : detail?.pinned === true;
@@ -67473,7 +67479,7 @@ var ModelsPage = Html_exports.component({
                         h3.div.class("router-mobile-sub").children(row.role)
                       )
                     ),
-                    h3.div.class("router-cell router-role-cell").children(row.role),
+                    h3.div.class("router-cell router-role-cell").attr("title", row.role).children(row.role),
                     // Run 39: a gap context names its cause in muted meta.
                     h3.div.class("router-cell router-context-cell").attr("data-gap", row.local && adminAbsent ? "true" : void 0).children(row.context),
                     h3.div.class("router-mobile-only").children(
@@ -67503,8 +67509,8 @@ var ModelsPage = Html_exports.component({
                     ["KV cache", "\u2014"],
                     ["Ceiling", "\u2014"],
                     ["Quantization", "\u2014"],
-                    ["Context", selected?.contextLength === null || selected === null ? adminAbsent && selected?.local ? "unknown \xB7 not reported by mlx-serve" : "\u2014" : formatContext(selected.contextLength), adminAbsent && selected?.local === true && selected?.contextLength === null],
-                    ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? adminAbsent && selected?.local ? "unknown \xB7 not reported by mlx-serve" : "\u2014" : formatContext(selected.contextWindow), adminAbsent && selected?.local === true && (selected?.contextWindow === null || selected?.contextWindow === void 0)],
+                    ["Context", selected?.contextLength === null || selected === null ? adminAbsent && selected?.local ? "unknown" : "\u2014" : formatContext(selected.contextLength), adminAbsent && selected?.local === true && selected?.contextLength === null],
+                    ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? adminAbsent && selected?.local ? "unknown" : "\u2014" : formatContext(selected.contextWindow), adminAbsent && selected?.local === true && (selected?.contextWindow === null || selected?.contextWindow === void 0)],
                     ["Modalities", selected?.modalities ?? "\u2014"],
                     ["Resident", selected?.sizeBytes === null || selected === null ? adminAbsent && selected?.local ? "unknown \xB7 not exposed by mlx-serve" : "\u2014" : `${gb(selected.sizeBytes)} GB`, adminAbsent && selected?.local === true && selected?.sizeBytes === null]
                   ].slice(column * 5, column * 5 + 5).map(

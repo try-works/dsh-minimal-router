@@ -188,8 +188,10 @@ test("models catalog: a gap engine names the cause in the row instead of a false
   assert.equal(llama.role, "L2 workers")
   assert.equal(llama.pinned, false)
   assert.equal(llama.preferred, false)
-  assert.equal(llama.context, "unknown · not reported by mlx-serve")
-  assert.equal(llama.memory, "unknown · not exposed by mlx-serve")
+  // F-40-03: the cell carries "unknown"; the cause is stated once on the page
+  // (banner + KPI sub) instead of repeated inside every row, which wrapped.
+  assert.equal(llama.context, "unknown")
+  assert.equal(llama.memory, "unknown")
   assert.equal(llama.tps, "—")
 })
 

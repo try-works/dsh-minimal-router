@@ -1,0 +1,221 @@
+{
+  "run": "40-telemetry-page",
+  "settings": {},
+  "mobile": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/40-telemetry-page/verify-ui/routing-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/40-telemetry-page/verify-ui/activity-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/40-telemetry-page/verify-ui/engine-390.png",
+      "scrollW": 390,
+      "clientW": 390,
+      "overflows": false
+    }
+  },
+  "instance": {
+    "port": 52284,
+    "cdpPort": 9352,
+    "dataDir": "/var/folders/8l/50q1kc_x7q1f12t6h937v55h0000gn/T/verify-ui-1796518958953"
+  },
+  "devtools": {
+    "flag": "1",
+    "sessions": {
+      "result": [
+        {
+          "session": "mxb50h58-k3",
+          "app": "Overview",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 9,
+          "entries": 10,
+          "first": 1,
+          "last": 10
+        },
+        {
+          "session": "mxb50k7w-k7",
+          "app": "RoutingPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 7,
+          "entries": 8,
+          "first": 1,
+          "last": 8
+        },
+        {
+          "session": "mxb50m79-kb",
+          "app": "ActivityPage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mxb50o6q-kf",
+          "app": "EnginePage",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 4,
+          "entries": 5,
+          "first": 1,
+          "last": 5
+        },
+        {
+          "session": "mxb50q5l-kj",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mxb50q5p-kl",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mxb50s3k-kn",
+          "app": "EvidenceNotice",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 1,
+          "entries": 2,
+          "first": 1,
+          "last": 2
+        },
+        {
+          "session": "mxb50s3m-kp",
+          "app": "ModelsPage",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 2,
+          "entries": 3,
+          "first": 1,
+          "last": 3
+        },
+        {
+          "session": "mxb50u1h-kr",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": false,
+          "controllable": false,
+          "instances": 3,
+          "entries": 4,
+          "first": 1,
+          "last": 4
+        },
+        {
+          "session": "mxb50vyl-kt",
+          "app": "EvidenceStatus",
+          "host": "browser",
+          "connected": true,
+          "controllable": true,
+          "instances": 3,
+          "entries": 4,
+          "first": 1,
+          "last": 4
+        }
+      ]
+    },
+    "sessionCount": 10,
+    "sessionId": "mxb50h58-k3"
+  },
+  "ledgerRows": 5,
+  "results": {
+    "Routing": {
+      "clicked": true,
+      "file": "docs/assets/runs/40-telemetry-page/verify-ui/routing-1440.png",
+      "rail": {
+        "width": 355,
+        "right": 1402
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces metal-rlvr stateful local-inference dsh-local-router New Session Implementation 12min Routing and spawning workers test 1d Ping-pong reply request 1d SWE-Sweep Multi-Agent Explanation 2d Convert AGENTS.md to JSON config 6d Show 6 more"
+    },
+    "Activity": {
+      "clicked": true,
+      "file": "docs/assets/runs/40-telemetry-page/verify-ui/activity-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces metal-rlvr stateful local-inference dsh-local-router New Session Implementation 12min Routing and spawning workers test 1d Ping-pong reply request 1d SWE-Sweep Multi-Agent Explanation 2d Convert AGENTS.md to JSON config 6d Show 6 more"
+    },
+    "Engine": {
+      "clicked": true,
+      "file": "docs/assets/runs/40-telemetry-page/verify-ui/engine-1440.png",
+      "rail": {
+        "width": 0,
+        "right": 0
+      },
+      "empty": false,
+      "schemaError": false,
+      "unavailable": false,
+      "excerpt": "New Session ⌥ ⌘ N Plugins Automation tasks Router More Workspaces metal-rlvr stateful local-inference dsh-local-router New Session Implementation 12min Routing and spawning workers test 1d Ping-pong reply request 1d SWE-Sweep Multi-Agent Explanation 2d Convert AGENTS.md to JSON config 6d Show 6 more"
+    }
+  },
+  "forced": {
+    "network": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nmetal-rlvr\nstateful\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n12min\nRouting and spawning workers test\n1d\nPing-pong reply request\n1d\nSWE-"
+    },
+    "http401": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nmetal-rlvr\nstateful\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n12min\nRouting and spawning workers test\n1d\nPing-pong reply request\n1d\nSWE-"
+    },
+    "decode": {
+      "ok": true,
+      "excerpt": "New Session\n⌥\n⌘\nN\nPlugins\nAutomation tasks\nRouter\nMore\nWorkspaces\nmetal-rlvr\nstateful\nlocal-inference\ndsh-local-router\nNew Session\nImplementation\n12min\nRouting and spawning workers test\n1d\nPing-pong reply request\n1d\nSWE-"
+    }
+  },
+  "buildChecks": [],
+  "layout": {
+    "status": "pass",
+    "exitCode": 0,
+    "line": "layout PASS — 100 probes in the active tab wrapper at 1440/1361/1360/1280/1181/1180/1101/1100/1024/1000/929/901/900/761/760/621/620/561/560/390 · report: runs/40-telemetry-page/evidence/layout/layout.json",
+    "report": "runs/40-telemetry-page/evidence/layout/layout.json"
+  },
+  "handshake": {
+    "committedBuildId": "13b6e8382687ff91dd3c5cf8d13210e433e6346123c325449a86738f74b4e3b3",
+    "hostBuildId": "13b6e8382687ff91dd3c5cf8d13210e433e6346123c325449a86738f74b4e3b3",
+    "clientBuildId": "13b6e8382687ff91dd3c5cf8d13210e433e6346123c325449a86738f74b4e3b3",
+    "result": "match",
+    "problems": []
+  },
+  "consoleErrors": [],
+  "failures": [],
+  "at": "2026-12-06T01:05:57.318Z"
+}

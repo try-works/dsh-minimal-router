@@ -1,17 +1,17 @@
 {
   "run": "40-telemetry-page",
   "instance": {
-    "port": 52430,
-    "cdpPort": 9478,
-    "dataDir": "/tmp/layout-check-1796518286109"
+    "port": 52439,
+    "cdpPort": 9468,
+    "dataDir": "/tmp/layout-check-1796519003094"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52430/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=5cd99ef609f9",
-      "http://127.0.0.1:52430/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52439/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=244c21501861",
+      "http://127.0.0.1:52439/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52430/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=5cd99ef609f9"
+    "client": "http://127.0.0.1:52439/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=244c21501861"
   },
   "probes": [
     {
@@ -40,15 +40,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 185
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 448
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 231
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 116
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -171,15 +192,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 170
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 412
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 213
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 106
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -302,15 +344,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 170
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 412
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 212
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 106
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -433,15 +496,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 155
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 375
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 193
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 97
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -564,15 +648,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 136
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 330
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 170
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 85
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -695,15 +800,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 136
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 329
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 170
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 85
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -826,15 +952,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 121
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 293
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 151
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 76
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -957,15 +1104,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 121
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 293
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 151
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 75
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1088,15 +1256,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 106
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 258
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 133
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 67
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1219,15 +1408,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 144
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 350
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 180
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 90
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1350,15 +1560,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 131
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 317
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 163
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 82
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1481,15 +1712,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 125
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 304
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 157
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 78
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1612,15 +1864,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 125
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 304
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 157
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 78
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1743,15 +2016,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 110
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 266
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 137
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 69
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 0
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -1874,15 +2168,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 553
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 43
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -2005,15 +2320,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 414
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 43
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -2136,15 +2472,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 413
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 43
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -2267,15 +2624,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 354
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 43
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -2398,15 +2776,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 61,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 353
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 43
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -2529,15 +2928,36 @@
       "visibleTabs": [
         "models"
       ],
-      "hasRoot": false,
+      "hasRoot": true,
       "expectedRoot": ".page-body",
-      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "stateText": null,
       "overflowing": [],
       "overflowCount": 0,
-      "tableScroll": null,
-      "maxRow": 0,
+      "tableScroll": 0,
+      "maxRow": 75,
       "requestWidth": null,
-      "cells": [],
+      "cells": [
+        {
+          "c": "router-state-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-model-cel",
+          "w": 183
+        },
+        {
+          "c": "router-cell router-role-cell",
+          "w": 0
+        },
+        {
+          "c": "router-cell router-context-c",
+          "w": 0
+        },
+        {
+          "c": "router-mobile-only",
+          "w": 43
+        }
+      ],
       "skippedCustom": [],
       "skippedCount": 0
     },
@@ -2635,27 +3055,6 @@
       "skippedCount": 2
     }
   ],
-  "failures": [
-    "1440px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1361px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1360px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1280px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1181px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1180px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1101px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1100px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1024px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "1000px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "929px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "901px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "900px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "761px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "760px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "621px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "620px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "561px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "560px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
-    "390px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)"
-  ],
-  "at": "2026-12-06T00:54:00.078Z"
+  "failures": [],
+  "at": "2026-12-06T01:05:57.308Z"
 }

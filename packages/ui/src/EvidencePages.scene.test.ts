@@ -13,6 +13,7 @@ import {
   EngineSave,
   EvidenceNotice,
   EvidenceStatus,
+  MODELS_GAP_NOTE,
   ModelsPage,
   RoutingPage
 } from "./EvidencePages.ts"
@@ -401,8 +402,9 @@ test("scene: models names the cause of every unavailable value on mlx-serve", as
     // Rows never carry a false pin: the preferred marker is suppressed and the
     // gap cells name the cause.
     s.expect(Locator.text("· pinned")).toBeAbsent()
-    s.expect(Locator.text("unknown · not reported by mlx-serve")).toExist()
-    s.expect(Locator.text("unknown · not exposed by mlx-serve")).toExist()
+    // F-40-03: the row cell states the gap; the page banner states the cause once.
+    s.expect(Locator.text("unknown")).toExist()
+    s.expect(Locator.text(MODELS_GAP_NOTE)).toExist()
     s.expect(Locator.text("selected · default")).toBeAbsent()
     s.expect(Locator.text("selected · resident")).toExist()
   })))
