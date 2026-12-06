@@ -3,7 +3,7 @@
   "run": "39-mlx-serve-adapter",
   "title": "mlx-serve as a second Engine adapter with feature parity, one connected engine at a time",
   "task": "T-044",
-  "status": "in_progress",
+  "status": "done",
   "owner": "lead",
   "reviewer": "pending — must differ from the author",
   "goal": "Add an mlx-serve Engine adapter beside oMLX behind one source contract, so every Engine feature the router uses (catalogue, context window, concurrency, activity, per-request speed, probe, chat streaming) works against either engine, exactly one engine is connected at a time, and any feature mlx-serve does not expose is reported as unavailable instead of fabricated.",
@@ -33,7 +33,7 @@
       "R8": "1BJN-0"
     },
     "t1Card": "1B3M-0",
-    "t1Column": "In progress",
+    "t1Column": "Done",
     "roster": "R8 frame 1BJN-0 on the run page"
   },
   "stages": {
@@ -159,8 +159,15 @@
       "label": "Verification"
     },
     "S7": {
-      "status": "pending",
-      "label": "Review and closeout"
+      "status": "done",
+      "label": "Review and closeout",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Owner approval recorded and the T1 card moved to Done",
+          "status": "done"
+        }
+      ]
     }
   },
   "requirements": [
@@ -449,7 +456,7 @@
     }
   },
   "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived. Telemetry page proposal approved 2026-12-06 (DEC-39-08): page p-1I-0 holds the 1440 page (1C1U-0), the 390 page (1CL5-0) and the three states (1CCP-0); the five loose chart boards were deleted by the Owner. Default range is now 7d on both boards.",
-  "nextAction": "Telemetry page implementation slice: ledger-derived series, 7d default, foldkit-viz SVG, Story+Scene tests; then r39-ui integration and S6 verification.",
+  "nextAction": "Closed. Run 40 (40-telemetry-page) implements the approved Telemetry page.",
   "findings": [],
   "verification": [],
   "agents": [
@@ -496,6 +503,20 @@
       "provider": null,
       "model": null,
       "status": "pending"
+    }
+  ],
+  "approval": {
+    "approvedBy": "Owner",
+    "at": "2026-12-06",
+    "note": "Owner approved Run 39 (2026-12-06). T1 card 1B3M-0 moved to Done; RT1 status reads 'Done · approved 2026-12-06' and S7 is ticked."
+  },
+  "reviews": [
+    {
+      "reviewer": "Owner",
+      "scope": "run 39 full closeout",
+      "date": "2026-12-06",
+      "commit": "7819f361",
+      "verdict": "approve"
     }
   ]
 }
