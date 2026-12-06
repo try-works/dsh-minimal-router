@@ -264,11 +264,13 @@ test("scene: activity export link carries the class and attributes the CSV rule 
 test("scene: engine shows adapter, endpoint, masked key, models and health", async () => {
   await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
     const s = yield* HtmlScene.make(EnginePage, { payload: fixtureEnginePayload() })
-    s.expect(Locator.text("Adapter")).toExist()
+    // Run 39: the card names the active engine kind, never "Adapter".
+    s.expect(Locator.text("Engine · oMLX")).toExist()
+    s.expect(Locator.text("oMLX · admin API")).toExist()
     s.expect(Locator.text("oMLX · current")).toExist()
     s.expect(Locator.text("mtplx · later")).toExist()
-    s.expect(HtmlLocator.label("Admin endpoint")).toHaveValue("127.0.0.1:8000/admin/api")
-    s.expect(HtmlLocator.label("Admin endpoint")).toHaveAttribute("readonly", false)
+    s.expect(HtmlLocator.label("Endpoint")).toHaveValue("127.0.0.1:8000/admin/api")
+    s.expect(HtmlLocator.label("Endpoint")).toHaveAttribute("readonly", false)
     s.expect(HtmlLocator.label("API key")).toHaveAttribute("type", "password")
     s.expect(HtmlLocator.label("API key")).toHaveAttribute("readonly", false)
     s.expect(Locator.text("Save")).toExist()
@@ -278,6 +280,11 @@ test("scene: engine shows adapter, endpoint, masked key, models and health", asy
     // Board 17RD-0: KIND / ENDPOINT / AUTH / HEALTH replace the prose status line.
     s.expect(Locator.text("kind")).toExist()
     s.expect(Locator.text("health")).toExist()
+    // Run 39: the memory/pressure/waiting facts render the snapshot values.
+    s.expect(Locator.text("memory")).toExist()
+    s.expect(Locator.text("92 / 128 GB")).toExist()
+    s.expect(Locator.text("pressure")).toExist()
+    s.expect(Locator.text("waiting")).toExist()
     s.expect(Locator.text("last test")).toBeAbsent()
     s.expect(Locator.text("of 3 models")).toBeAbsent()
     s.expect(Locator.text("3 resident")).toExist()
@@ -325,12 +332,12 @@ test("scene: the engine endpoint and API key are kit Field + Input pairs", async
     const s = yield* HtmlScene.make(EnginePage, { payload: fixtureEnginePayload() })
     // Field generates the control id and points the label at it, and reports
     // the filled state; the input carries the value and the edit message.
-    const endpoint = HtmlLocator.label("Admin endpoint")
+    const endpoint = HtmlLocator.label("Endpoint")
     s.expect(endpoint).toHaveAttribute("id", /.+/)
     s.expect(endpoint).toHaveAttribute("data-filled", "")
     s.expect(endpoint).toHaveValue("127.0.0.1:8000/admin/api")
     s.type(endpoint, "127.0.0.1:9000/admin/api")
-    s.expect(HtmlLocator.label("Admin endpoint")).toHaveValue("127.0.0.1:9000/admin/api")
+    s.expect(HtmlLocator.label("Endpoint")).toHaveValue("127.0.0.1:9000/admin/api")
     const key = HtmlLocator.label("API key")
     s.expect(key).toHaveAttribute("type", "password")
     s.type(key, "sk-new")
@@ -339,6 +346,65 @@ test("scene: the engine endpoint and API key are kit Field + Input pairs", async
     s.click(HtmlLocator.role("button", { name: "Save" }))
     s.resolve(EngineSave, EnginePageMessage.SaveSucceeded())
     s.expect(HtmlLocator.role("button", { name: "Save" })).toExist()
+  })))
+})
+
+test("scene: engine names the active kind and the memory cause on mlx-serve", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const payload = structuredClone(fixtureEnginePayload()) as any
+    payload.backend.kind = "mlx-serve"
+    payload.adapter.kind = "mlx-serve"
+    payload.adapter.label = "mlx-serve"
+    payload.adapter.adapters = [
+      { id: "mlx-serve", label: "mlx-serve", current: true, enabled: true },
+      { id: "mtplx", label: "mtplx", current: false, enabled: false }
+    ]
+    payload.capabilities = { fetchedAt: 1, sources: { models: true, admin: false }, advertised: 3, excluded: [] }
+    payload.models = payload.models.map((model: any) => ({ ...model, default: false, loaded: true }))
+    const s = yield* HtmlScene.make(EnginePage, { payload })
+    // Run 39: the active kind is named, and the admin API line is the cause.
+    s.expect(Locator.text("Engine · mlx-serve")).toExist()
+    s.expect(Locator.text("mlx-serve · HTTP API")).toExist()
+    s.expect(Locator.text("admin API: not available on this engine")).toExist()
+    s.expect(Locator.text("oMLX · admin API")).toBeAbsent()
+    // The unavailable fields name their cause, in the muted meta role.
+    s.expect(Locator.text("not exposed by mlx-serve (start it with --metrics)")).toExist()
+    s.expect(Locator.text("not exposed by mlx-serve")).toExist()
+    s.expect(Locator.text("mlx-serve has no queue view")).toExist()
+    // mlx-serve reports the served state, not admin-API residency semantics.
+    s.expect(Locator.text("served")).toExist()
+    s.expect(Locator.text("default · loaded")).toBeAbsent()
+    s.expect(HtmlLocator.label("Endpoint")).toExist()
+    s.click(HtmlLocator.role("button", { name: "Test connection" }))
+    s.resolve(EngineProbe, EnginePageMessage.ProbeSucceeded({ status: 200, latencyMs: 8 }))
+  })))
+})
+
+test("scene: models names the cause of every unavailable value on mlx-serve", async () => {
+  await Effect.runPromise(Effect.scoped(Effect.gen(function*() {
+    const payload = structuredClone(fixtureModelsPayload()) as any
+    payload.backend.kind = "mlx-serve"
+    payload.view.capabilities = { fetchedAt: 1, sources: { models: true, admin: false }, advertised: 3, excluded: [] }
+    payload.evidence.telemetry.snapshot = null
+    payload.view.kpis.engineMax = 128
+    const s = yield* HtmlScene.make(ModelsPage, { payload })
+    // The note banner names what mlx-serve does and does not expose.
+    s.expect(Locator.text("mlx-serve exposes models, slots and per-request speed; memory pressure and the waiting queue are not part of its API. Start the server with --metrics for memory.")).toExist()
+    // The memory KPI names the cause instead of reading as zero.
+    s.expect(Locator.text("not reported")).toExist()
+    s.expect(Locator.text("mlx-serve reports memory only when started with --metrics")).toExist()
+    // The pressure strip keeps the real ceiling and names the rest.
+    s.expect(Locator.text("PRESSURE — not reported by mlx-serve")).toExist()
+    s.expect(Locator.text("HEADROOM — unknown")).toExist()
+    s.expect(Locator.text("ACTIVE 3 · WAITING not reported")).toExist()
+    s.expect(Locator.text("ENGINE MAX 128")).toExist()
+    // Rows never carry a false pin: the preferred marker is suppressed and the
+    // gap cells name the cause.
+    s.expect(Locator.text("· pinned")).toBeAbsent()
+    s.expect(Locator.text("unknown · not reported by mlx-serve")).toExist()
+    s.expect(Locator.text("unknown · not exposed by mlx-serve")).toExist()
+    s.expect(Locator.text("selected · default")).toBeAbsent()
+    s.expect(Locator.text("selected · resident")).toExist()
   })))
 })
 

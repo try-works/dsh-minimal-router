@@ -1290,6 +1290,48 @@ export function apply(ctx, config = {}) {
     } catch {}
     return null
   }
+  // Run 40 (R-40-01): the two files the Telemetry series are computed from. The
+  // read is bounded and tolerant: a missing or unreadable file is reported with
+  // its reason so the page can say what is missing instead of drawing zeroes.
+  const TELEMETRY_MAX_ROWS = 20_000
+  const readJsonlRows = (file) => {
+    try {
+      if (!fs.existsSync(file)) return { rows: [], error: null, missing: true }
+      const text = fs.readFileSync(file, "utf8")
+      const lines = text.split("\n").filter((line) => line.trim() !== "")
+      const kept = lines.length > TELEMETRY_MAX_ROWS ? lines.slice(lines.length - TELEMETRY_MAX_ROWS) : lines
+      const rows = []
+      for (const line of kept) {
+        try {
+          const parsed = JSON.parse(line)
+          if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) rows.push(parsed)
+        } catch {}
+      }
+      return { rows, error: null, missing: false }
+    } catch (error) {
+      return { rows: [], error: error?.message ?? "unreadable", missing: false }
+    }
+  }
+  const readTelemetrySources = () => {
+    const ledgerRead = readJsonlRows(ledgerFile)
+    const observationsRead = readJsonlRows(observationsFile)
+    return {
+      ledger: ledgerRead.rows,
+      observations: observationsRead.rows,
+      sources: {
+        ledger: ledgerRead.error !== null
+          ? { available: false, reason: "ledger.jsonl is unreadable: " + ledgerRead.error }
+          : ledgerRead.missing
+            ? { available: false, reason: "ledger.jsonl does not exist yet" }
+            : { available: true, reason: null },
+        observations: observationsRead.error !== null
+          ? { available: false, reason: "request-observations.jsonl is unreadable: " + observationsRead.error }
+          : observationsRead.missing
+            ? { available: false, reason: "request-observations.jsonl does not exist yet" }
+            : { available: true, reason: null }
+      }
+    }
+  }
   const evidenceAdapter = createEvidenceAdapter({
     buildId,
     runtime,
@@ -1301,6 +1343,7 @@ export function apply(ctx, config = {}) {
     // Run 37 F-37-12: join a historical ledger row to its recorded request
     // observation so Prefill and the oMLX join survive a restart.
     getObservations: observationsForRequest,
+    getTelemetrySources: readTelemetrySources,
     // F-37-51: the Overview's sessions card reads the cached recent-session list.
     readSessions: () => recentSessionsCache,
     // DEC-37-09/14: the Overview's engine meter shows the fresh probe/measured

@@ -13,6 +13,7 @@
 // available; without it the routes are unauthenticated (ROUTE_AUTH_LIMITATION).
 
 import { initialPolicy } from "./host.js"
+import { DEFAULT_RANGE, TELEMETRY_RANGES, buildTelemetrySeries } from "./telemetry-series.js"
 import { GATES, isPolicy } from "./routing.js"
 
 // Run 36 (R-36-01/15, DEC-36-02/15): the scope gate is gone; the order is the
@@ -58,6 +59,7 @@ export const EVIDENCE_ROUTES = Object.freeze({
   activity: "/api/router/activity",
   engine: "/api/router/engine",
   overview: "/api/router/overview",
+  telemetry: "/api/router/telemetry",
   settings: "/api/router/settings"
 })
 
@@ -116,6 +118,9 @@ export function createEvidenceAdapter(options = {}) {
     throw new TypeError("createEvidenceAdapter needs a backend with a string kind")
   }
   const cache = options.cache ?? null
+  // Run 40: the host injects a reader for the two files the series come from, so
+  // the adapter stays transport-free and a test can pass fixtures.
+  const telemetrySources = typeof options.getTelemetrySources === "function" ? options.getTelemetrySources : null
   const now = options.now ?? (() => new Date())
   const maxAgeMs = finiteNumber(options.cacheMaxAgeMs, defaultCacheMaxAgeMs)
   const baseUrl = typeof backend.baseUrl === "string" ? backend.baseUrl : null
@@ -300,6 +305,45 @@ export function createEvidenceAdapter(options = {}) {
       label: typeof engineInfo.label === "string" ? engineInfo.label : null,
       endpoint: typeof endpoint === "string" ? endpoint : null
     }
+  }
+
+  // Run 40 (R-40-01): the Telemetry page payload. Every series is computed from
+  // the ledger and the request observations over the requested window; a source
+  // the host could not read is reported with its reason instead of as zeros.
+  const telemetry = (range = DEFAULT_RANGE) => {
+    const requested = TELEMETRY_RANGES.includes(range) ? range : DEFAULT_RANGE
+    if (telemetrySources === null) {
+      return buildTelemetrySeries({
+        ledger: [],
+        observations: [],
+        range: requested,
+        now: at().getTime(),
+        sources: {
+          ledger: { available: false, reason: "the host did not provide a telemetry reader" },
+          observations: { available: false, reason: "the host did not provide a telemetry reader" }
+        }
+      })
+    }
+    let read
+    try {
+      read = telemetrySources()
+    } catch (error) {
+      read = {
+        ledger: [],
+        observations: [],
+        sources: {
+          ledger: { available: false, reason: "could not read the ledger: " + (error?.message ?? "unknown error") },
+          observations: { available: false, reason: "could not read the observations: " + (error?.message ?? "unknown error") }
+        }
+      }
+    }
+    return buildTelemetrySeries({
+      ledger: read?.ledger ?? [],
+      observations: read?.observations ?? [],
+      sources: read?.sources ?? {},
+      range: requested,
+      now: at().getTime()
+    })
   }
 
   const evidence = () => {
@@ -1101,6 +1145,16 @@ export function createRouterRoutes(adapter, options = {}) {
     { kind: "exact", path: EVIDENCE_ROUTES.routing, handler: routingHandler },
     { kind: "exact", path: EVIDENCE_ROUTES.activity, handler: createHandler(() => adapter.activity(), auth) },
     { kind: "exact", path: EVIDENCE_ROUTES.engine, handler: engineHandler },
+    ...(typeof adapter.telemetry === "function"
+      ? [{
+          kind: "exact",
+          path: EVIDENCE_ROUTES.telemetry,
+          handler: createHandler((request) => {
+            const url = new URL(request.url ?? "/", "http://localhost")
+            return adapter.telemetry(url.searchParams.get("range") ?? undefined)
+          }, auth)
+        }]
+      : []),
     { kind: "exact", path: EVIDENCE_ROUTES.overview, handler: overviewHandler },
     { kind: "exact", path: EVIDENCE_ROUTES.settings, handler: settingsHandler }
   ]

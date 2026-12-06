@@ -159,6 +159,7 @@ test("evidence routes: exact read-only paths and the auth limitation are declare
     activity: "/api/router/activity",
     engine: "/api/router/engine",
     overview: "/api/router/overview",
+    telemetry: "/api/router/telemetry",
     settings: "/api/router/settings"
   })
   assert.equal(AUTH_HEADER, "x-router-auth")

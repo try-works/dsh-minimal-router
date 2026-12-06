@@ -66593,7 +66593,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "bf5bbd1e3755a40d9050d9311984a2e32278149df8207bbfac40c44a37a4ddf6" : "";
+var clientBuildId = true ? "13b6e8382687ff91dd3c5cf8d13210e433e6346123c325449a86738f74b4e3b3" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -66724,6 +66724,9 @@ var EvidenceContentCss = `
 .router-kpi-label { font-family: ${INTER}; font-size: var(--text-label); line-height: var(--leading-label); letter-spacing: var(--tracking-none); text-transform: none; color: var(--color-meta); white-space: nowrap; }
 .router-kpi-value { font-family: ${MONO}; font-size: var(--text-kpi); line-height: var(--leading-kpi); font-weight: 400; font-variant-numeric: tabular-nums; color: ${INK}; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .router-kpi-sub { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-meta); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Run 39: an unavailable value is a name in the muted meta role - never the
+   ink data role, never danger; it wraps instead of truncating. */
+.router-kpi-value[data-gap="true"], .router-kpi-sub[data-gap="true"] { color: var(--color-meta); white-space: normal; overflow: visible; text-overflow: clip; }
 /* Models only: Paper 17UD-0/1822-0 label Geist Mono 9.5/12 caps 0.06em. */
 .router-kpis-stats .router-kpi-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; }
 .router-kpis-stats .router-kpi-sub { font-family: ${INTER}; font-size: var(--text-caption); line-height: var(--leading-caption); }
@@ -66960,6 +66963,13 @@ var EvidenceContentCss = `
    12/16 ink (was Inter 13/18 body). */
 .router-engine-fact-label { font-family: ${MONO}; font-size: var(--text-caps); line-height: var(--leading-caps); letter-spacing: var(--tracking-caps); text-transform: uppercase; color: var(--color-meta); }
 .router-engine-fact-value { font-family: ${MONO}; font-size: var(--text-meta); line-height: var(--leading-meta); color: var(--color-ink); }
+/* Run 39: a field the engine cannot report names its cause in muted meta -
+   unavailable is not an error and never reads as zero (F-34-08 attribute
+   selector keeps this rule a distinct key). */
+.router-engine-fact-value[data-gap="true"] { color: var(--color-meta); }
+/* Run 39: the same muted cause styling for the Catalogue context cell and the
+   selected-model facts, so a gap never reads as zero in the data roles. */
+.router-context-cell[data-gap="true"], .router-kv-value[data-gap="true"] { color: var(--color-meta); }
 .router-engine-grid { display: flex; flex-direction: column; gap: var(--spacing-7); align-items: stretch; width: 100%; }
 .router-engine-grid > .router-card { width: 100%; }
 
@@ -67056,8 +67066,11 @@ var Kpis = (h3, items, variant) => h3.div.class(variant === "stats" ? "router-kp
   ...items.map(
     (item) => h3.div.class("router-kpi").children(
       h3.div.class("router-kpi-label").children(item.label),
-      h3.div.class("router-kpi-value").children(item.value),
-      h3.div.class("router-kpi-sub").children(item.sub)
+      // Run 39: a gap value (the engine cannot report it) renders in the muted
+      // meta role via the data-gap attribute rule, never the ink data role.
+      h3.div.class("router-kpi-value").attr("data-gap", item.gap === true ? "true" : void 0).children(item.value),
+      // Run 39: a gap sub (the cause line) wraps instead of truncating.
+      h3.div.class("router-kpi-sub").attr("data-gap", item.gap === true ? "true" : void 0).children(item.sub)
     )
   )
 );
@@ -67095,6 +67108,45 @@ var GATE_COPY = {
   fallback: { name: "Fallback", meaning: "The request goes to the next model in this role's chain.", source: "router" }
 };
 var GATE_ORDER = ["residency", "headroom", "floor", "fallback"];
+var engineKindLabel = (kind) => {
+  if (kind === "omlx") return "oMLX";
+  if (kind === "mlx-serve") return "mlx-serve";
+  if (kind === null || kind === void 0 || kind === "") return "unknown";
+  return kind;
+};
+var engineStatement = (kind) => `Engine \xB7 ${engineKindLabel(kind)}`;
+var enginePayloadKind = (payload) => {
+  const adapterKind = payload.adapter.kind;
+  if (typeof adapterKind === "string" && adapterKind !== "") return adapterKind;
+  const backendKind = payload.backend.kind;
+  if (typeof backendKind === "string" && backendKind !== "") return backendKind;
+  const current3 = payload.adapter.adapters.find((entry) => entry.current);
+  if (current3 !== void 0 && current3.id !== "") return current3.id;
+  return null;
+};
+var engineAdminAbsent = (payload) => {
+  const sources = payload.capabilities?.sources;
+  return sources !== null && sources !== void 0 && sources.admin === false;
+};
+var modelsAdminAbsent = (payload) => {
+  const caps = payload.view.capabilities;
+  if (typeof caps !== "object" || caps === null) return false;
+  const sources = caps.sources;
+  if (typeof sources !== "object" || sources === null) return false;
+  return sources.admin === false;
+};
+var engineKindFact = (kind, adapterLabel) => engineKindLabel(kind) === "mlx-serve" ? "mlx-serve \xB7 HTTP API" : `${adapterLabel} \xB7 admin API`;
+var engineAdminFactLine = () => "admin API: not available on this engine";
+var MODELS_GAP_NOTE = "mlx-serve exposes models, slots and per-request speed; memory pressure and the waiting queue are not part of its API. Start the server with --metrics for memory.";
+var MODELS_MEMORY_GAP_VALUE = "not reported";
+var MODELS_MEMORY_GAP_SUB = "mlx-serve reports memory only when started with --metrics";
+var ENGINE_MEMORY_GAP = "not exposed by mlx-serve (start it with --metrics)";
+var ENGINE_PRESSURE_GAP = "not exposed by mlx-serve";
+var ENGINE_WAITING_GAP = "mlx-serve has no queue view";
+var ENGINE_FACT_NOT_CAPTURED = "not captured";
+var engineMemoryFact = (used, max6) => used === null || max6 === null ? ENGINE_FACT_NOT_CAPTURED : `${gb(used)} / ${gb(max6)} GB`;
+var enginePressureFact = (level) => level === null ? ENGINE_FACT_NOT_CAPTURED : level;
+var engineWaitingFact = (count3) => count3 === null ? ENGINE_FACT_NOT_CAPTURED : String(count3);
 var NO_MODEL_LABEL = "no usable model";
 var gateName = (gate) => gate === null || gate === void 0 ? "\u2014" : GATE_COPY[gate]?.name ?? gate;
 var decisionPart = (value3) => {
@@ -67237,9 +67289,12 @@ var modelCatalog = (payload) => {
   const snapshot2 = evidence.telemetry.snapshot;
   const sampleSource = snapshot2?.observedTpsSource ?? null;
   const details = new Map((snapshot2?.models ?? []).map((model) => [model.id, model]));
+  const adminAbsent = modelsAdminAbsent(payload);
+  const GAP_CONTEXT = "unknown \xB7 not reported by mlx-serve";
+  const GAP_MEMORY = "unknown \xB7 not exposed by mlx-serve";
   const local = view2.residents.map((resident) => {
     const detail = details.get(resident.id) ?? null;
-    const pinned = detail?.pinned === true;
+    const pinned = adminAbsent ? false : detail?.pinned === true;
     const viewTps = resident.tps;
     const tpsValue = Number.isFinite(viewTps) ? viewTps : detail?.tps ?? null;
     const contextLength = detail?.contextLength ?? null;
@@ -67251,12 +67306,12 @@ var modelCatalog = (payload) => {
       role: roleLabel(resident.roles) + (pinned ? " \xB7 pinned" : ""),
       tps: tpsValue === null ? "\u2014" : String(Math.round(tpsValue)),
       kv: "\u2014",
-      context: formatContext(contextLength),
+      context: contextLength === null && adminAbsent ? GAP_CONTEXT : formatContext(contextLength),
       modalities: modalitiesLabel(resident.inputModalities),
       contextWindow: Number.isFinite(resident.contextWindow) ? resident.contextWindow : null,
-      memory: sizeBytes === null ? "\u2014" : `${gb(sizeBytes)} GB`,
+      memory: sizeBytes === null ? adminAbsent ? GAP_MEMORY : "\u2014" : `${gb(sizeBytes)} GB`,
       local: true,
-      preferred: resident.preferred,
+      preferred: adminAbsent ? false : resident.preferred,
       selected: resident.id === view2.selectedModel,
       pinned,
       contextLength,
@@ -67321,6 +67376,7 @@ var ModelsPage = Html_exports.component({
     const max6 = snapshot2?.activity.memoryMaxBytes ?? 0;
     const active2 = snapshot2?.activity.activeRequests ?? 0;
     const waiting = snapshot2?.activity.waitingRequests ?? 0;
+    const adminAbsent = modelsAdminAbsent(payload);
     return PageFrame(h3, {
       // No footer: the frame's footer slot is actions-only (DEC-34-03).
       // D2 (P6, approved boards 17RD-0/17VD-0): the Models order is the board's
@@ -67333,7 +67389,7 @@ var ModelsPage = Html_exports.component({
             h3.div.class("router-notice router-panel").attr("data-surface", "flush").children(
               h3.span.class("router-caps-label").children("NOTE"),
               h3.p.class("router-note").children(
-                "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
+                adminAbsent ? MODELS_GAP_NOTE : "Context and resident size come from the oMLX model list; decode rate is live when the model is generating. KV cache and quantization are not exposed by the admin API."
               )
             ),
             h3.div.class("router-card router-panel").attr("data-card-density", "models").attr("data-surface", "raised").children(
@@ -67345,9 +67401,11 @@ var ModelsPage = Html_exports.component({
                 },
                 {
                   label: "Memory",
-                  value: snapshot2 === null ? "\u2014" : `${gb(used)} / ${gb(max6)}`,
+                  // Run 39: a gap engine names the cause; the value wraps in muted meta.
+                  value: adminAbsent ? MODELS_MEMORY_GAP_VALUE : snapshot2 === null ? "\u2014" : `${gb(used)} / ${gb(max6)}`,
+                  gap: adminAbsent,
                   // F-37-48: the engine's own soft limit is the guard; unknown stays "—".
-                  sub: Number.isFinite(payload.view.kpis?.memorySoftBytes) ? `GB \xB7 guard ${gb(payload.view.kpis?.memorySoftBytes)}` : "GB \xB7 guard \u2014"
+                  sub: adminAbsent ? MODELS_MEMORY_GAP_SUB : Number.isFinite(payload.view.kpis?.memorySoftBytes) ? `GB \xB7 guard ${gb(payload.view.kpis?.memorySoftBytes)}` : "GB \xB7 guard \u2014"
                 },
                 {
                   label: "Concurrent",
@@ -67358,10 +67416,11 @@ var ModelsPage = Html_exports.component({
                 { label: "Evicted", value: "\u2014", sub: "not captured" }
               ], "stats"),
               h3.div.class("router-pressure").children(
-                h3.span.children("PRESSURE " + (snapshot2 === null ? "\u2014" : String(snapshot2.pressureLevel).toUpperCase())),
-                h3.span.children("HEADROOM " + (snapshot2 === null ? "\u2014" : Math.round(snapshot2.headroomRatio * 100) + "%")),
-                h3.span.children("ACTIVE " + active2 + " \xB7 WAITING " + waiting),
-                h3.span.children("ENGINE MAX " + (snapshot2?.engineMax === null || snapshot2?.engineMax === void 0 ? "\u2014" : snapshot2.engineMax))
+                // Run 39: the gap engine names the cause; the strip stays muted meta.
+                h3.span.children(adminAbsent ? "PRESSURE \u2014 not reported by mlx-serve" : "PRESSURE " + (snapshot2 === null ? "\u2014" : String(snapshot2.pressureLevel).toUpperCase())),
+                h3.span.children(adminAbsent ? "HEADROOM \u2014 unknown" : "HEADROOM " + (snapshot2 === null ? "\u2014" : Math.round(snapshot2.headroomRatio * 100) + "%")),
+                h3.span.children(adminAbsent ? "ACTIVE " + (payload.view.kpis?.activeRequests ?? "\u2014") + " \xB7 WAITING not reported" : "ACTIVE " + active2 + " \xB7 WAITING " + waiting),
+                h3.span.children("ENGINE MAX " + (payload.view.kpis?.engineMax ?? "\u2014"))
               )
             ),
             h3.div.class("router-card router-panel").attr("data-card-density", "models").attr("data-surface", "raised").children(
@@ -67415,10 +67474,11 @@ var ModelsPage = Html_exports.component({
                       )
                     ),
                     h3.div.class("router-cell router-role-cell").children(row.role),
-                    h3.div.class("router-cell router-context-cell").children(row.context),
+                    // Run 39: a gap context names its cause in muted meta.
+                    h3.div.class("router-cell router-context-cell").attr("data-gap", row.local && adminAbsent ? "true" : void 0).children(row.context),
                     h3.div.class("router-mobile-only").children(
                       h3.span.class("router-mobile-state").children(row.state),
-                      h3.span.class("router-model-sub").children(row.memory)
+                      h3.span.class("router-model-sub").attr("data-gap", row.local && adminAbsent ? "true" : void 0).children(row.memory)
                     )
                   );
                 })
@@ -67443,14 +67503,14 @@ var ModelsPage = Html_exports.component({
                     ["KV cache", "\u2014"],
                     ["Ceiling", "\u2014"],
                     ["Quantization", "\u2014"],
-                    ["Context", selected?.contextLength === null || selected === null ? "\u2014" : formatContext(selected.contextLength)],
-                    ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? "\u2014" : formatContext(selected.contextWindow)],
+                    ["Context", selected?.contextLength === null || selected === null ? adminAbsent && selected?.local ? "unknown \xB7 not reported by mlx-serve" : "\u2014" : formatContext(selected.contextLength), adminAbsent && selected?.local === true && selected?.contextLength === null],
+                    ["Context window", selected?.contextWindow === null || selected?.contextWindow === void 0 ? adminAbsent && selected?.local ? "unknown \xB7 not reported by mlx-serve" : "\u2014" : formatContext(selected.contextWindow), adminAbsent && selected?.local === true && (selected?.contextWindow === null || selected?.contextWindow === void 0)],
                     ["Modalities", selected?.modalities ?? "\u2014"],
-                    ["Resident", selected?.sizeBytes === null || selected === null ? "\u2014" : `${gb(selected.sizeBytes)} GB`]
+                    ["Resident", selected?.sizeBytes === null || selected === null ? adminAbsent && selected?.local ? "unknown \xB7 not exposed by mlx-serve" : "\u2014" : `${gb(selected.sizeBytes)} GB`, adminAbsent && selected?.local === true && selected?.sizeBytes === null]
                   ].slice(column * 5, column * 5 + 5).map(
-                    ([key5, value3]) => h3.div.class("router-kv").children(
+                    ([key5, value3, gap]) => h3.div.class("router-kv").children(
                       h3.span.class("router-kv-key").children(key5),
-                      h3.span.class("router-kv-value").children(value3)
+                      h3.span.class("router-kv-value").attr("data-gap", gap === true ? "true" : void 0).children(value3)
                     )
                   )
                 ))
@@ -68051,9 +68111,18 @@ var EnginePage = Html_exports.component({
     const healthy = payload.health.status === "healthy";
     const tested = payload.health.checkedAt === null ? "not tested" : clock(payload.health.checkedAt);
     const capabilityReport = payload.capabilities ?? null;
-    const capabilitySources = capabilityReport?.sources ?? {};
-    const capabilityGap = capabilitySources.models === false || capabilitySources.admin === false;
+    const engineKind = enginePayloadKind(payload);
+    const adminAbsent = engineAdminAbsent(payload);
     const capabilityDrift = capabilityReport !== null && capabilityReport !== void 0 && capabilityReport.drift !== null && capabilityReport.drift !== void 0;
+    const engineMetaLine = adminAbsent ? engineAdminFactLine() : capabilityDrift ? "capability drift: the engine report disagrees with the adapter" : null;
+    const telemetrySnapshot = payload.evidence.telemetry.snapshot;
+    const memoryUsed = telemetrySnapshot?.activity.memoryUsedBytes ?? null;
+    const memoryMax = telemetrySnapshot?.activity.memoryMaxBytes ?? null;
+    const pressureLevel = telemetrySnapshot?.pressureLevel ?? null;
+    const waitingCount = telemetrySnapshot?.activity.waitingRequests ?? null;
+    const memoryFact = adminAbsent ? ENGINE_MEMORY_GAP : engineMemoryFact(memoryUsed, memoryMax);
+    const pressureFact = adminAbsent ? ENGINE_PRESSURE_GAP : enginePressureFact(pressureLevel);
+    const waitingFact = adminAbsent ? ENGINE_WAITING_GAP : engineWaitingFact(waitingCount);
     return PageFrame(h3, {
       // D6 (P6, boards 17RD-0/17VD-0): the board puts Test/Save at the page
       // bottom, so they go in the frame's footer action cluster (DEC-34-03 keeps
@@ -68069,7 +68138,9 @@ var EnginePage = Html_exports.component({
           h3.div.class("router-engine-grid").children(
             h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
               h3.div.class("router-card-head").children(
-                h3.span.class("router-card-label").children("Adapter")
+                // Run 39: the card names the active engine kind (never guessed).
+                h3.span.class("router-card-label").children(engineStatement(engineKind)),
+                ...engineMetaLine === null ? [] : [h3.span.class("router-card-meta").children(engineMetaLine)]
               ),
               // Run 17, R-17-03: the adapter row is a labelled group of non-interactive
               // chips. Each chip says "current" or "later" in its own text, so the
@@ -68082,14 +68153,19 @@ var EnginePage = Html_exports.component({
               // Board 17RD-0: KIND / ENDPOINT / AUTH / HEALTH under a hairline, not prose.
               h3.div.class("router-engine-facts").children(
                 ...[
-                  ["kind", `${payload.adapter.label} \xB7 admin API`],
-                  ["endpoint", payload.connection.endpoint],
-                  ["auth", `${payload.connection.authKind === "bearer" ? "bearer" : "no auth"} \xB7 ${payload.connection.source}`],
-                  ["health", payload.health.httpStatus === null ? "unreachable" : `healthy \xB7 ${payload.health.httpStatus} \xB7 ${tested}`]
+                  ["kind", engineKindFact(engineKind, payload.adapter.label), false],
+                  ["endpoint", payload.connection.endpoint, false],
+                  ["auth", `${payload.connection.authKind === "bearer" ? "bearer" : "no auth"} \xB7 ${payload.connection.source}`, false],
+                  ["health", payload.health.httpStatus === null ? "unreachable" : `healthy \xB7 ${payload.health.httpStatus} \xB7 ${tested}`, false],
+                  // Run 39: memory, pressure and waiting name their cause when the
+                  // engine cannot report them; a real 0 still renders "0".
+                  ["memory", memoryFact, adminAbsent || memoryUsed === null || memoryMax === null],
+                  ["pressure", pressureFact, adminAbsent || pressureLevel === null],
+                  ["waiting", waitingFact, adminAbsent || waitingCount === null]
                 ].map(
-                  ([label, value3]) => h3.div.class("router-engine-fact").children(
+                  ([label, value3, gap]) => h3.div.class("router-engine-fact").children(
                     h3.div.class("router-engine-fact-label").children(label),
-                    h3.div.class("router-engine-fact-value").children(value3)
+                    h3.div.class("router-engine-fact-value").attr("data-gap", gap ? "true" : void 0).children(value3)
                   )
                 )
               )
@@ -68106,7 +68182,7 @@ var EnginePage = Html_exports.component({
                   key: "endpoint",
                   props: { filled: model.endpointDraft !== "" },
                   view: (field2) => field2.root(h3.div.class("router-field")).children(
-                    field2.label(h3.label.class("router-field-label")).children("Admin endpoint"),
+                    field2.label(h3.label.class("router-field-label")).children("Endpoint"),
                     Input(h3, {
                       element: field2.control(h3.input.class("router-input")),
                       props: { value: model.endpointDraft },
@@ -68140,7 +68216,9 @@ var EnginePage = Html_exports.component({
                 (entry) => h3.div.class("router-engine-model").children(
                   h3.span.children(entry.id),
                   h3.span.class("router-engine-model-state").children(
-                    entry.default ? "default \xB7 loaded" : entry.loaded ? "loaded" : "resident"
+                    // Run 39: mlx-serve reports the served state, not admin-API
+                    // residency semantics.
+                    engineKindLabel(engineKind) === "mlx-serve" ? "served" : entry.default ? "default \xB7 loaded" : entry.loaded ? "loaded" : "resident"
                   )
                 )
               )

@@ -259,17 +259,20 @@
         "pinning and preferred-model are unavailable when the engine has no such concept",
         "the Engine page and Models page say which engine cannot report a field"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "engines/mlx-serve.js memoryOf/activityOf declare the gaps with reasons"
+        "packages/ui/src/EvidencePages.ts — engineStatement (Engine · oMLX / Engine · mlx-serve / Engine · unknown), engineAdminFactLine, ENGINE_MEMORY_GAP, ENGINE_PRESSURE_GAP, ENGINE_WAITING_GAP, GAP_CONTEXT, GAP_MEMORY, the Models banner, 'Endpoint' replacing 'Admin endpoint', 'served' for mlx-serve model state"
       ],
       "tests": [
-        "engines/mlx-serve.test.js 'memory is unavailable with the reason unless --metrics answered' + 'declares the gaps'"
+        "packages/ui/src/EvidencePages.test.ts (+7 helpers/null-safety)",
+        "packages/ui/src/EvidencePages.scene.test.ts (+2 mlx-serve scenes, 2 updated)",
+        "268/268 UI suite"
       ],
       "reviews": [
-        "pending — S6"
+        "r39-ui delivered 2026-12-06, lead-audited (tsc clean, 268/268, strings inspected in source); the Owner approval (2026-12-06) predates this slice"
       ],
-      "tdd": "pending"
+      "tdd": "pending",
+      "coveredAfterApproval": true
     },
     {
       "id": "R-39-05",
@@ -533,5 +536,14 @@
     "userApproval": "approved",
     "approvedBy": "Owner",
     "approvedAt": "2026-12-06"
-  }
+  },
+  "postApproval": [
+    {
+      "at": "2026-12-06",
+      "what": "R-39-04 completed: Engine and Models name the active engine kind and show every unavailable field with its cause (r39-ui slice 4).",
+      "why": "The subagent finished after the Owner approved the run; the requirement was recorded partial at approval.",
+      "commit": "pending",
+      "note": "Recorded as coveredAfterApproval rather than silently flipping a Done run. The Owner may re-approve, or treat it as the start of the next run."
+    }
+  ]
 }

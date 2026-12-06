@@ -25,9 +25,26 @@ import {
   decisionCeiling,
   decisionDetail,
   decisionSkips,
+  engineAdminAbsent,
+  engineAdminFactLine,
+  engineKindFact,
+  engineKindLabel,
+  engineMemoryFact,
+  enginePayloadKind,
+  enginePressureFact,
+  engineStatement,
+  engineWaitingFact,
   filterActivityRows,
   modelCatalog,
+  modelsAdminAbsent,
   outcomeText,
+  MODELS_GAP_NOTE,
+  MODELS_MEMORY_GAP_SUB,
+  MODELS_MEMORY_GAP_VALUE,
+  ENGINE_MEMORY_GAP,
+  ENGINE_PRESSURE_GAP,
+  ENGINE_WAITING_GAP,
+  ENGINE_FACT_NOT_CAPTURED,
   type DecisionDetailView
 } from "./EvidencePages.ts"
 import {
@@ -83,6 +100,113 @@ test("models catalog: local residents plus the policy remote main and advisory m
       ["Qwen3.7 Max", "41", "131k", "31 GB"]
     ]
   )
+})
+
+// Run 39 (slice 4): the engine-kind naming helpers and the unavailable-value
+// copy. A null never coerces to 0 or "ok"; a real 0 still renders "0".
+test("engine kind helpers: the statement names the kind, never a guess", () => {
+  assert.equal(engineKindLabel("omlx"), "oMLX")
+  assert.equal(engineKindLabel("mlx-serve"), "mlx-serve")
+  assert.equal(engineKindLabel(null), "unknown")
+  assert.equal(engineKindLabel(undefined), "unknown")
+  assert.equal(engineKindLabel(""), "unknown")
+  assert.equal(engineKindLabel("mtplx"), "mtplx")
+  assert.equal(engineStatement("omlx"), "Engine · oMLX")
+  assert.equal(engineStatement("mlx-serve"), "Engine · mlx-serve")
+  assert.equal(engineStatement(null), "Engine · unknown")
+  assert.equal(engineStatement(undefined), "Engine · unknown")
+})
+
+test("engine kind helpers: the payload kind reads adapter, backend, then the current entry", () => {
+  const omlx = structuredClone(fixtureEnginePayload()) as any
+  assert.equal(enginePayloadKind(omlx), "omlx")
+  const noAdapter = structuredClone(fixtureEnginePayload()) as any
+  delete noAdapter.adapter.kind
+  assert.equal(enginePayloadKind(noAdapter), "omlx")
+  const noKindAtAll = structuredClone(fixtureEnginePayload()) as any
+  delete noKindAtAll.adapter.kind
+  delete noKindAtAll.backend.kind
+  assert.equal(enginePayloadKind(noKindAtAll), "omlx")
+  const nothing = structuredClone(fixtureEnginePayload()) as any
+  delete nothing.adapter.kind
+  delete nothing.backend.kind
+  nothing.adapter.adapters = []
+  assert.equal(enginePayloadKind(nothing), null)
+})
+
+test("engine kind helpers: the kind fact and the admin capability line", () => {
+  assert.equal(engineKindFact("mlx-serve", "mlx-serve"), "mlx-serve · HTTP API")
+  assert.equal(engineKindFact(null, "oMLX"), "oMLX · admin API")
+  assert.equal(engineKindFact("omlx", "oMLX"), "oMLX · admin API")
+  assert.equal(engineAdminFactLine(), "admin API: not available on this engine")
+})
+
+test("engine kind helpers: admin absence reads sources.admin === false only", () => {
+  const absentEngine = structuredClone(fixtureEnginePayload()) as any
+  assert.equal(engineAdminAbsent(absentEngine), false)
+  absentEngine.capabilities = { fetchedAt: 1, sources: { models: true, admin: false }, advertised: 3, excluded: [] }
+  assert.equal(engineAdminAbsent(absentEngine), true)
+  absentEngine.capabilities = { fetchedAt: 1, sources: { models: true, admin: true }, advertised: 3, excluded: [] }
+  assert.equal(engineAdminAbsent(absentEngine), false)
+  const absentModels = structuredClone(fixtureModelsPayload()) as any
+  assert.equal(modelsAdminAbsent(absentModels), false)
+  absentModels.view.capabilities = { fetchedAt: 1, sources: { models: true, admin: false }, advertised: 3, excluded: [] }
+  assert.equal(modelsAdminAbsent(absentModels), true)
+  absentModels.view.capabilities = "not-a-report"
+  assert.equal(modelsAdminAbsent(absentModels), false)
+})
+
+test("engine facts: null never coerces to 0 and a real 0 renders 0", () => {
+  assert.equal(engineMemoryFact(null, null), ENGINE_FACT_NOT_CAPTURED)
+  assert.equal(engineMemoryFact(92 * 1024 ** 3, 128 * 1024 ** 3), "92 / 128 GB")
+  assert.equal(engineMemoryFact(0, 128 * 1024 ** 3), "0 / 128 GB")
+  assert.equal(enginePressureFact(null), ENGINE_FACT_NOT_CAPTURED)
+  assert.equal(enginePressureFact("ok"), "ok")
+  assert.equal(engineWaitingFact(null), ENGINE_FACT_NOT_CAPTURED)
+  assert.equal(engineWaitingFact(0), "0")
+  assert.equal(engineWaitingFact(3), "3")
+})
+
+test("run 39 copy constants: the lead strings survive verbatim", () => {
+  assert.equal(MODELS_GAP_NOTE, "mlx-serve exposes models, slots and per-request speed; memory pressure and the waiting queue are not part of its API. Start the server with --metrics for memory.")
+  assert.equal(MODELS_MEMORY_GAP_VALUE, "not reported")
+  assert.equal(MODELS_MEMORY_GAP_SUB, "mlx-serve reports memory only when started with --metrics")
+  assert.equal(ENGINE_MEMORY_GAP, "not exposed by mlx-serve (start it with --metrics)")
+  assert.equal(ENGINE_PRESSURE_GAP, "not exposed by mlx-serve")
+  assert.equal(ENGINE_WAITING_GAP, "mlx-serve has no queue view")
+  assert.equal(ENGINE_FACT_NOT_CAPTURED, "not captured")
+})
+
+test("models catalog: a gap engine names the cause in the row instead of a false pin", () => {
+  const payload = structuredClone(fixtureModelsPayload()) as any
+  payload.view.capabilities = { fetchedAt: 1, sources: { models: true, admin: false }, advertised: 3, excluded: [] }
+  payload.evidence.telemetry.snapshot = null
+  const catalog = modelCatalog(payload)
+  const llama = catalog.find((row) => row.id === "Llama 3.3 70B")
+  // No pinned suffix, no preferred marker: the engine cannot report them.
+  assert.ok(llama !== undefined)
+  assert.equal(llama.role, "L2 workers")
+  assert.equal(llama.pinned, false)
+  assert.equal(llama.preferred, false)
+  assert.equal(llama.context, "unknown · not reported by mlx-serve")
+  assert.equal(llama.memory, "unknown · not exposed by mlx-serve")
+  assert.equal(llama.tps, "—")
+})
+
+test("models catalog: a gap engine keeps a real sample when the snapshot exists", () => {
+  const payload = structuredClone(fixtureModelsPayload()) as any
+  payload.view.capabilities = { fetchedAt: 1, sources: { models: true, admin: false }, advertised: 3, excluded: [] }
+  const catalog = modelCatalog(payload)
+  const llama = catalog.find((row) => row.id === "Llama 3.3 70B")
+  assert.ok(llama !== undefined)
+  // The pin is suppressed even when the sample knows it; the real context stays.
+  assert.equal(llama.context, "262k")
+  assert.equal(llama.memory, "38.6 GB")
+  assert.equal(llama.tps, "54")
+  const qwen = catalog.find((row) => row.id === "Qwen3.7 Max")
+  assert.ok(qwen !== undefined)
+  assert.equal(qwen.role, "L2 workers + L3 assistants")
+  assert.equal(qwen.pinned, false)
 })
 
 test("models catalog: remote policy rows render when telemetry is empty", () => {
