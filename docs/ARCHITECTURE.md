@@ -37,6 +37,9 @@ The architecture diagrams live on the Paper page
   primitives and web components the page uses, and the ones deliberately not used.
 - [Alchemy Domain](assets/architecture-alchemy-domain.jpg) — the aggregate,
   command/event/rejection, projection and Story exports in use.
+- [Wiremap](assets/architecture-wiremap.jpg) — the checked model rendered (A9):
+  services, stores and the edges between them, with the rules the gate enforces.
+  Generated from `wiremap/model.txt`; the source of the picture is the gate.
 
 ## Stack
 
