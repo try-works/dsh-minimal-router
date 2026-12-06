@@ -422,6 +422,20 @@
         "packages/ui/src/EvidencePages.ts engineGapCopy",
         "packages/ui/src/EvidencePages.test.ts"
       ]
+    },
+    {
+      "id": "F-40-06",
+      "at": "2026-12-06",
+      "status": "open — blocks the tab",
+      "found_by": "packages/ui/src/hygiene.test.ts",
+      "text": "The Telemetry page is written and typechecks, but three hygiene gates fail: F-34-08 (a generated meter/bar class list declares a selector twice), F-34-15 (a base class in the new sheet is also owned/defined elsewhere), F-34-19 (the panel count expectation is 9 and the page adds a tenth .router-card that must be chained with a surface variant).",
+      "fix": "Next: collapse the generated steps to unique selectors, give the new classes one owning sheet, and either chain the tenth card's data-surface or raise the count with a comment. The tab stays unshipped until these pass; the page module is in place and tsc is clean."
+    },
+    {
+      "id": "F-40-07",
+      "at": "2026-12-06",
+      "status": "in progress",
+      "text": "The eighth tab is wired end to end: domain TelemetryPayloadSchema in the union, the host envelope {kind, backend, evidence, view}, the client tab + decode branch + classification + empty hint, and the page component. The isolated-instance harness now visits Telemetry too, but the tab will not render until F-40-06 is fixed."
     }
   ],
   "verification": [

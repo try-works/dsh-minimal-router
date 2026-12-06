@@ -174,7 +174,7 @@ const EMPTY_STATE_TEXT = {
 const results = {}
 const mobile = {}
 const failures = []
-for (const tab of ["Routing", "Activity", "Engine"]) {
+for (const tab of ["Routing", "Activity", "Engine", "Telemetry"]) {
   const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
   await sleep(2500)
   const state = await ev("(()=>{const b=document.body.innerText.replace(/\\s+/g,' ');return {text:b,schemaError:/did not match the shared schema/i.test(b),unavailable:/evidence is unavailable/i.test(b)}})()")
@@ -276,7 +276,7 @@ const sessionId = sessionList[0]?.session ?? null
 // 390 capture pass: the same tabs at the mobile width
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true })
 await sleep(1200)
-for (const tab of ["Routing", "Activity", "Engine"]) {
+for (const tab of ["Routing", "Activity", "Engine", "Telemetry"]) {
   const clicked = await ev("(()=>{const t=[...document.querySelectorAll('button,[role=tab],a')].find(x=>(x.textContent||'').trim()==='" + tab + "');if(!t)return 0;t.click();return 1})()")
   await sleep(1500)
   const shot = await send("Page.captureScreenshot", { format: "png" })

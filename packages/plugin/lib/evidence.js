@@ -310,7 +310,7 @@ export function createEvidenceAdapter(options = {}) {
   // Run 40 (R-40-01): the Telemetry page payload. Every series is computed from
   // the ledger and the request observations over the requested window; a source
   // the host could not read is reported with its reason instead of as zeros.
-  const telemetry = (range = DEFAULT_RANGE) => {
+  const telemetrySeries = (range = DEFAULT_RANGE) => {
     const requested = TELEMETRY_RANGES.includes(range) ? range : DEFAULT_RANGE
     if (telemetrySources === null) {
       return buildTelemetrySeries({
@@ -344,6 +344,18 @@ export function createEvidenceAdapter(options = {}) {
       range: requested,
       now: at().getTime()
     })
+  }
+
+  // The page payload: kind + backend + evidence + the series (the same envelope
+  // every other tab answers with, so the client decodes it through one union).
+  const telemetry = (range = DEFAULT_RANGE) => {
+    const series = telemetrySeries(range)
+    return {
+      kind: "telemetry",
+      backend: { kind: backend.kind, label: backend.kind === "unknown" ? "Local engine adapter" : backend.kind },
+      evidence: evidence(),
+      view: series
+    }
   }
 
   const evidence = () => {

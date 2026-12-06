@@ -41,6 +41,7 @@ import {
   ActivityPage,
   ENGINE_REFRESH_EVENT,
   EnginePage,
+  TelemetryPage,
   EvidenceNotice,
   EvidenceStatus,
   ModelsPage,
@@ -51,7 +52,8 @@ import type {
   ActivityPayload,
   EnginePayload,
   ModelsPayload,
-  RoutingPayload
+  RoutingPayload,
+  TelemetryPayload
 } from "../../domain/src/evidence.ts"
 
 /**
@@ -105,21 +107,24 @@ const TABS: ReadonlyArray<{ readonly id: ShellTab; readonly label: string }> = [
   { id: "activity", label: "Activity" },
   { id: "engine", label: "Engine" },
   { id: "context", label: "Context" },
-  { id: "roles", label: "Roles" }
+  { id: "roles", label: "Roles" },
+  { id: "telemetry", label: "Telemetry" }
 ]
 
 const EMPTY_COPY: Record<EvidenceTab, string> = {
   models: "Start a model in the backend, then Refresh.",
   routing: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
   activity: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
-  engine: "Choose an adapter, then test the connection."
+  engine: "Choose an adapter, then test the connection.",
+  telemetry: "Send a request through the router; every series is computed from the ledger and the request observations."
 }
 
 const OFFLINE_COPY: Record<EvidenceTab, readonly [string, string]> = {
   models: ["Local backend offline", "Policy only. Remote models still routable."],
   routing: ["No current decision", "Offline: routing falls back to remote. No edits."],
   activity: ["Ledger offline", "Cached rows stay visible, labelled offline."],
-  engine: ["Backend unreachable", "Saved endpoint retained; routing policy untouched."]
+  engine: ["Backend unreachable", "Saved endpoint retained; routing policy untouched."],
+  telemetry: ["Telemetry offline", "The series cannot be read; the last read is not faked."]
 }
 
 const clock = (iso: string | null | undefined): string => {
@@ -180,6 +185,9 @@ const pageFor = (tab: EvidenceTab, payload: EvidencePagePayload) => {
   }
   if (tab === "engine" && payload.kind === "engine") {
     return { component: EnginePage, props: { payload: payload as EnginePayload } }
+  }
+  if (tab === "telemetry" && payload.kind === "telemetry") {
+    return { component: TelemetryPage, props: { payload: payload as TelemetryPayload } }
   }
   return null
 }

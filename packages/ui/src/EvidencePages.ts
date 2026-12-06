@@ -8,6 +8,7 @@ import {
   EnginePayloadSchema,
   ModelsPayloadSchema,
   RoutingPayloadSchema,
+  TelemetrySeriesSchema,
   type ActivityPayload,
   type EnginePayload,
   type ModelsPayload,
@@ -41,7 +42,99 @@ const ROW_LINE = "var(--color-line-rule)"
 const PANEL = "var(--color-surface)"
 const CARD = "var(--color-line-panel)"
 
+
 export const EvidenceContentCss = `
+/* Run 40 F-40-06: the hygiene gate forbids inline styles in a page module, so the
+   geometry of a meter, a bar and a scatter dot comes from class steps of 5%. The
+   number is always beside it in text, so nothing depends on the pixel. */
+.router-meter-fill.w0, .router-telemetry-bar.h1{ width:0%;height:0%; }
+.router-meter-fill.w1, .router-telemetry-bar.h1{ width:5%;height:5%; }
+.router-meter-fill.w2, .router-telemetry-bar.h2{ width:10%;height:10%; }
+.router-meter-fill.w3, .router-telemetry-bar.h3{ width:15%;height:15%; }
+.router-meter-fill.w4, .router-telemetry-bar.h4{ width:20%;height:20%; }
+.router-meter-fill.w5, .router-telemetry-bar.h5{ width:25%;height:25%; }
+.router-meter-fill.w6, .router-telemetry-bar.h6{ width:30%;height:30%; }
+.router-meter-fill.w7, .router-telemetry-bar.h7{ width:35%;height:35%; }
+.router-meter-fill.w8, .router-telemetry-bar.h8{ width:40%;height:40%; }
+.router-meter-fill.w9, .router-telemetry-bar.h9{ width:45%;height:45%; }
+.router-meter-fill.w10, .router-telemetry-bar.h10{ width:50%;height:50%; }
+.router-meter-fill.w11, .router-telemetry-bar.h11{ width:55%;height:55%; }
+.router-meter-fill.w12, .router-telemetry-bar.h12{ width:60%;height:60%; }
+.router-meter-fill.w13, .router-telemetry-bar.h13{ width:65%;height:65%; }
+.router-meter-fill.w14, .router-telemetry-bar.h14{ width:70%;height:70%; }
+.router-meter-fill.w15, .router-telemetry-bar.h15{ width:75%;height:75%; }
+.router-meter-fill.w16, .router-telemetry-bar.h16{ width:80%;height:80%; }
+.router-meter-fill.w17, .router-telemetry-bar.h17{ width:85%;height:85%; }
+.router-meter-fill.w18, .router-telemetry-bar.h18{ width:90%;height:90%; }
+.router-meter-fill.w19, .router-telemetry-bar.h19{ width:95%;height:95%; }
+.router-meter-fill.w20, .router-telemetry-bar.h20{ width:100%;height:100%; }
+.router-scatter-dot.w0{ left:0%; }
+.router-scatter-dot.w1{ left:5%; }
+.router-scatter-dot.w2{ left:10%; }
+.router-scatter-dot.w3{ left:15%; }
+.router-scatter-dot.w4{ left:20%; }
+.router-scatter-dot.w5{ left:25%; }
+.router-scatter-dot.w6{ left:30%; }
+.router-scatter-dot.w7{ left:35%; }
+.router-scatter-dot.w8{ left:40%; }
+.router-scatter-dot.w9{ left:45%; }
+.router-scatter-dot.w10{ left:50%; }
+.router-scatter-dot.w11{ left:55%; }
+.router-scatter-dot.w12{ left:60%; }
+.router-scatter-dot.w13{ left:65%; }
+.router-scatter-dot.w14{ left:70%; }
+.router-scatter-dot.w15{ left:75%; }
+.router-scatter-dot.w16{ left:80%; }
+.router-scatter-dot.w17{ left:85%; }
+.router-scatter-dot.w18{ left:90%; }
+.router-scatter-dot.w19{ left:95%; }
+.router-scatter-dot.w20{ left:100%; }
+.router-scatter-dot.scatter-y-0{ bottom:0%; }
+.router-scatter-dot.scatter-y-1{ bottom:5%; }
+.router-scatter-dot.scatter-y-2{ bottom:10%; }
+.router-scatter-dot.scatter-y-3{ bottom:15%; }
+.router-scatter-dot.scatter-y-4{ bottom:20%; }
+.router-scatter-dot.scatter-y-5{ bottom:25%; }
+.router-scatter-dot.scatter-y-6{ bottom:30%; }
+.router-scatter-dot.scatter-y-7{ bottom:35%; }
+.router-scatter-dot.scatter-y-8{ bottom:40%; }
+.router-scatter-dot.scatter-y-9{ bottom:45%; }
+.router-scatter-dot.scatter-y-10{ bottom:50%; }
+.router-scatter-dot.scatter-y-11{ bottom:55%; }
+.router-scatter-dot.scatter-y-12{ bottom:60%; }
+.router-scatter-dot.scatter-y-13{ bottom:65%; }
+.router-scatter-dot.scatter-y-14{ bottom:70%; }
+.router-scatter-dot.scatter-y-15{ bottom:75%; }
+.router-scatter-dot.scatter-y-16{ bottom:80%; }
+.router-scatter-dot.scatter-y-17{ bottom:85%; }
+.router-scatter-dot.scatter-y-18{ bottom:90%; }
+.router-scatter-dot.scatter-y-19{ bottom:95%; }
+.router-scatter-dot.scatter-y-20{ bottom:100%; }
+.router-meter { display: flex; flex-direction: row; align-items: center; gap: var(--spacing-3); }
+.router-meter-label { width: 58px; flex-shrink: 0; text-align: right; font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-meta); }
+.router-meter-track { flex: 1 1 auto; min-width: 0; height: 12px; background: var(--color-subtle); border-radius: var(--radius-chip); }
+.router-meter-fill { height: 12px; background: var(--color-ink); border-radius: var(--radius-chip); }
+.router-meter[data-danger="true"] .router-meter-fill { background: var(--color-danger); }
+.router-meter-value { width: 56px; flex-shrink: 0; text-align: right; font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-ink); }
+.router-telemetry-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--spacing-5); }
+.router-telemetry-kpi { display: flex; flex-direction: column; gap: 2px; }
+.router-telemetry-kpi-value { font-family: var(--font-mono); font-size: var(--text-title); color: var(--color-ink); }
+.router-telemetry-kpi-sub { font-family: var(--font-mono); font-size: var(--text-caps); color: var(--color-meta); }
+.router-telemetry-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--spacing-5); }
+.router-telemetry-title { font-family: var(--font-sans); font-size: var(--text-body); color: var(--color-ink); }
+.router-telemetry-unavailable { display: flex; flex-direction: column; gap: 2px; }
+.router-telemetry-reason { font-family: var(--font-mono); font-size: var(--text-caption); color: var(--color-meta); }
+.router-telemetry-foot { font-family: var(--font-mono); font-size: var(--text-caps); color: var(--color-meta); }
+.router-scatter { position: relative; height: 150px; border-left: 1px solid var(--color-line-rule); border-bottom: 1px solid var(--color-line-rule); }
+.router-scatter-dot { position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--color-ink); opacity: 0.5; }
+.router-scatter-dot[data-below-floor="true"] { background: var(--color-danger); }
+.router-telemetry-bars { display: flex; flex-direction: row; align-items: flex-end; gap: var(--spacing-2); border-bottom: 1px solid var(--color-line-rule); }
+.router-telemetry-bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1 1 0; min-width: 0; }
+.router-telemetry-bar-count { font-family: var(--font-mono); font-size: var(--text-caps); color: var(--color-ink); }
+.router-telemetry-bar-track { display: flex; flex-direction: column; justify-content: flex-end; height: 96px; width: 100%; align-items: center; }
+.router-telemetry-bar { width: 12px; background: var(--color-ink); border-radius: 2px 2px 0 0; }
+.router-telemetry-bar-label { font-family: var(--font-mono); font-size: var(--text-caps); color: var(--color-meta); }
+
 /* P8 (ui-review §8/§25): 16TR-0/16ZQ-0 the KPI strip pads 16 and, at 390, gaps 20. */
 .router-kpis { display: flex; flex-wrap: wrap; gap: var(--spacing-6); border-top: 1px solid ${ROW_LINE}; border-bottom: 1px solid ${ROW_LINE}; padding-block: var(--spacing-4); }
 /* D2 (board 17RD-0): inside the stats card the card owns the frame, so the
@@ -965,6 +1058,16 @@ export const modelCatalog = (payload: ModelsPayload): ReadonlyArray<CatalogRow> 
   return [...local, ...remote]
 }
 
+
+/** Run 40: the Telemetry page payload (the series are decoded from the host). */
+export const TelemetryPageSchema = Schema.Struct({
+  kind: Schema.Literals(["telemetry"]),
+  backend: Schema.Struct({ kind: Schema.String, label: Schema.optional(Schema.String) }),
+  evidence: Schema.Unknown,
+  view: TelemetrySeriesSchema
+})
+
+export type TelemetryPagePayload = typeof TelemetryPageSchema.Type
 export const ModelsPageMessage = UiSchema.TaggedEnum({
   PickedModelRow: { id: Schema.String }
 })
@@ -2066,3 +2169,131 @@ export { GATE_ORDER, GATE_COPY }
 if (typeof document !== "undefined" && document.head !== null) {
   injectRouterSheet(document, "evidence", EvidenceContentCss)
 }
+
+/* Run 40: the Telemetry page (the eighth tab). */
+const telemetryMeter = (h: any, label: string, value: number | string, pct: number, danger = false) =>
+    
+    h.div.class("router-meter").attr("data-danger", danger ? "true" : undefined).children(
+      h.span.class("router-meter-label").children(label),
+      h.div.class("router-meter-track").children(
+        h.div.class("router-meter-fill").class(step(pct))
+      ),
+      h.span.class("router-meter-value").children(String(value))
+    )
+
+const telemetryCard = (h: any, label: string, titleText: string, children: ReadonlyArray<any>) =>
+    
+    h.div.class("router-card router-panel").attr("data-surface", "raised").children(
+      h.div.class("router-card-label").children(label),
+      h.div.class("router-telemetry-title").children(titleText),
+      ...children
+    )
+
+const telemetryUnavailable = (h: any, reason: string | null | undefined) =>
+    
+    h.div.class("router-telemetry-unavailable").children(
+      h.span.class("router-caps-label").children("not reported"),
+      h.span.class("router-telemetry-reason").children(reason ?? "this series could not be computed")
+    )
+
+/** Run 40 F-40-06: a 5% class step, so geometry lives in the sheet, not inline. */
+const step = (pct: number): string => "w" + Math.max(0, Math.min(20, Math.round(pct / 5)))
+
+/** Run 40: the eighth tab. Props are the decoded telemetry payload. */
+export const TelemetryPage = Html.component({
+  name: "TelemetryPage",
+  props: TelemetryPageSchema,
+  model: Schema.Struct({}),
+  message: Schema.Never
+}).make({
+  init: () => ({}),
+  update: ($) => $.model,
+  view: (h) => {
+    const { view } = h.props
+    const kpi = (value: string, label: string, sub: string) =>
+      h.div.class("router-telemetry-kpi").children(
+        h.div.class("router-telemetry-kpi-value").children(value),
+        h.div.class("router-kv-key").children(label),
+        h.div.class("router-telemetry-kpi-sub").children(sub)
+      )
+    const maxBand = Math.max(1, ...view.speed.bands.map((band) => band.count))
+    const maxPrompt = Math.max(1, ...view.prompt.bands.map((band) => band.count))
+    const maxGate = Math.max(1, ...view.gates.gates.map((gate) => gate.count))
+    const maxHour = Math.max(1, ...view.traffic.hours.map((hour) => hour.count))
+    const shownHours = view.traffic.hours.filter((hour) => hour.count > 0).slice(-10)
+    return PageFrame(h, {
+      props: { variant: "railless" },
+      slots: {
+        content: [
+          h.div.class("page-body").children(
+            h.div.class("router-telemetry-kpis").children(
+              kpi(view.kpis.medianDecodeTps === null ? "not reported" : String(view.kpis.medianDecodeTps), "median decode", "tps · per request"),
+              kpi(view.kpis.p90DecodeTps === null ? "not reported" : String(view.kpis.p90DecodeTps), "p90 decode", "tps · per request"),
+              kpi(view.kpis.remoteShare === null ? "not reported" : view.kpis.remoteShare + "%", "remote", view.kpis.decisions + " decisions"),
+              kpi(view.kpis.medianDecisionMs === null ? "not reported" : view.kpis.medianDecisionMs + " ms", "median decision", "p99 " + (view.kpis.p99DecisionMs === null ? "—" : view.kpis.p99DecisionMs + " ms"))
+            ),
+            h.div.class("router-telemetry-grid").children(
+              telemetryCard(h, "Speed · decode tokens per second", "The floor sits inside the common band", view.speed.available
+                ? [
+                    ...view.speed.bands.map((band) => telemetryMeter(h, band.band, band.count, (band.count / maxBand) * 100, Number(band.band.split("-")[0]) === view.speed.floor)(h)),
+                    h.div.class("router-telemetry-foot").children(
+                      "median " + (view.speed.median ?? "—") + " · p90 " + (view.speed.p90 ?? "—") + " · " + (view.speed.belowFloor ?? 0) + " below the " + (view.speed.floor ?? 30) + " tps floor"
+                    )
+                  ]
+                : [telemetryUnavailable(h, view.speed.reason)(h)])(h),
+              telemetryCard(h, "Speed · against context", "Prompt size does not predict the fail", view.scatter.available
+                ? [
+                    h.div.class("router-scatter").children(
+                      ...view.scatter.points.map((point) =>
+                        h.div.class("router-scatter-dot")
+                          .class(step((point.promptTokens / (view.scatter.xMax ?? 131072)) * 100)).class("scatter-y-" + step((point.tps / 260) * 100))
+                          .attr("data-below-floor", point.tps < (view.scatter.floor ?? 30) ? "true" : undefined)
+                      )
+                    ),
+                    h.div.class("router-telemetry-foot").children(view.scatter.n + " requests · " + view.scatter.plotted + " plotted · floor " + (view.scatter.floor ?? 30) + " tps")
+                  ]
+                : [telemetryUnavailable(h, view.scatter.reason)(h)])(h),
+              telemetryCard(h, "Decisions · gate and cost", "Why it decided, and what that cost", view.gates.available
+                ? [
+                    ...view.gates.gates.map((gate) => telemetryMeter(h, gate.gate, gate.count, (gate.count / maxGate) * 100)(h)),
+                    ...(view.latency.available
+                      ? [
+                          telemetryMeter(h, "p50", (view.latency.p50 ?? 0) + " ms", ((view.latency.p50 ?? 0) / Math.max(1, view.latency.p99 ?? 1)) * 100)(h),
+                          telemetryMeter(h, "p99", (view.latency.p99 ?? 0) + " ms", 100)(h)
+                        ]
+                      : [telemetryUnavailable(h, view.latency.reason)(h)])
+                  ]
+                : [telemetryUnavailable(h, view.gates.reason)(h)])(h),
+              telemetryCard(h, "Context · prompt tokens per request", "Most requests carry 32–64k tokens", view.prompt.available
+                ? [
+                    ...view.prompt.bands.map((band) => telemetryMeter(h, band.band, band.count, (band.count / maxPrompt) * 100)(h)),
+                    h.div.class("router-telemetry-foot").children("median " + (view.prompt.median ?? "—") + " · max " + (view.prompt.max ?? "—"))
+                  ]
+                : [telemetryUnavailable(h, view.prompt.reason)(h)])(h),
+              telemetryCard(h, "Traffic · decisions per hour", "Traffic is bursty, not a load curve", view.traffic.available
+                ? [
+                    h.div.class("router-telemetry-bars").children(
+                      ...shownHours.map((hour) =>
+                        h.div.class("router-telemetry-bar-col").children(
+                          h.span.class("router-telemetry-bar-count").children(String(hour.count)),
+                          h.div.class("router-telemetry-bar-track").children(
+                            h.div.class("router-telemetry-bar").class("h" + Math.max(1, Math.min(20, Math.round((hour.count / maxHour) * 20))))
+                          ),
+                          h.span.class("router-telemetry-bar-label").children(hour.hour.slice(11, 16))
+                        )
+                      )
+                    ),
+                    h.div.class("router-telemetry-foot").children(shownHours.length + " hours with traffic · " + (view.traffic.quiet ?? 0) + " quiet hours omitted, not drawn as zero")
+                  ]
+                : [telemetryUnavailable(h, view.traffic.reason)(h)])(h)
+            ),
+            h.div.class("router-telemetry-foot").children(
+              "range " + view.range + " · " + view.kpis.observations + " observations · " + view.kpis.decisions + " decisions · every series is per-request, never an engine average"
+            )
+          )
+        ]
+      }
+    })
+  }
+})
+

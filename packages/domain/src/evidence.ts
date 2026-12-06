@@ -425,17 +425,112 @@ export const EngineSaveErrorSchema = Schema.Struct({
 
 export const EngineSaveResponseSchema = Schema.Union([EnginePayloadSchema, EngineSaveErrorSchema])
 
+
+/**
+ * Run 40: the Telemetry page payload. Every series is computed host-side from the
+ * ledger and the request observations (DEC-40-02); a series that could not be
+ * computed is unavailable WITH a reason rather than empty or zero (R-40-01).
+ */
+const TelemetrySourceSchema = Schema.Struct({
+  available: Schema.Boolean,
+  reason: Schema.NullOr(Schema.String)
+})
+
+const TelemetryBandSchema = Schema.Struct({ band: Schema.String, count: Schema.Number })
+
+export const TelemetrySeriesSchema = Schema.Struct({
+  range: Schema.Literals(["24h", "7d", "all"]),
+  windowStart: Schema.NullOr(Schema.String),
+  fetchedAt: Schema.String,
+  sources: Schema.Struct({ ledger: TelemetrySourceSchema, observations: TelemetrySourceSchema }),
+  kpis: Schema.Struct({
+    medianDecodeTps: Schema.NullOr(Schema.Number),
+    p90DecodeTps: Schema.NullOr(Schema.Number),
+    remoteShare: Schema.NullOr(Schema.Number),
+    medianDecisionMs: Schema.NullOr(Schema.Number),
+    p99DecisionMs: Schema.NullOr(Schema.Number),
+    observations: Schema.Number,
+    decisions: Schema.Number,
+    unavailable: Schema.Array(Schema.String)
+  }),
+  speed: Schema.Struct({
+    available: Schema.Boolean,
+    reason: Schema.optional(Schema.NullOr(Schema.String)),
+    n: Schema.Number,
+    bands: Schema.Array(TelemetryBandSchema),
+    over: Schema.optional(Schema.Number),
+    median: Schema.optional(Schema.NullOr(Schema.Number)),
+    p90: Schema.optional(Schema.NullOr(Schema.Number)),
+    max: Schema.optional(Schema.NullOr(Schema.Number)),
+    floor: Schema.optional(Schema.Number),
+    belowFloor: Schema.optional(Schema.Number)
+  }),
+  prompt: Schema.Struct({
+    available: Schema.Boolean,
+    reason: Schema.optional(Schema.NullOr(Schema.String)),
+    n: Schema.Number,
+    bands: Schema.Array(TelemetryBandSchema),
+    over: Schema.optional(Schema.Number),
+    median: Schema.optional(Schema.NullOr(Schema.Number)),
+    p90: Schema.optional(Schema.NullOr(Schema.Number)),
+    max: Schema.optional(Schema.NullOr(Schema.Number)),
+    window: Schema.optional(Schema.Number)
+  }),
+  gates: Schema.Struct({
+    available: Schema.Boolean,
+    reason: Schema.optional(Schema.NullOr(Schema.String)),
+    total: Schema.optional(Schema.Number),
+    gates: Schema.Array(Schema.Struct({ gate: Schema.String, count: Schema.Number }))
+  }),
+  latency: Schema.Struct({
+    available: Schema.Boolean,
+    reason: Schema.optional(Schema.NullOr(Schema.String)),
+    n: Schema.optional(Schema.Number),
+    p50: Schema.optional(Schema.NullOr(Schema.Number)),
+    p90: Schema.optional(Schema.NullOr(Schema.Number)),
+    p99: Schema.optional(Schema.NullOr(Schema.Number)),
+    max: Schema.optional(Schema.NullOr(Schema.Number))
+  }),
+  traffic: Schema.Struct({
+    available: Schema.Boolean,
+    reason: Schema.optional(Schema.NullOr(Schema.String)),
+    hours: Schema.Array(Schema.Struct({ hour: Schema.String, count: Schema.Number, quiet: Schema.Boolean })),
+    quiet: Schema.optional(Schema.Number),
+    busiest: Schema.optional(Schema.NullOr(Schema.Struct({ hour: Schema.String, count: Schema.Number, quiet: Schema.Boolean })))
+  }),
+  scatter: Schema.Struct({
+    available: Schema.Boolean,
+    reason: Schema.optional(Schema.NullOr(Schema.String)),
+    n: Schema.Number,
+    plotted: Schema.optional(Schema.Number),
+    points: Schema.Array(Schema.Struct({ promptTokens: Schema.Number, tps: Schema.Number, model: Schema.NullOr(Schema.String) })),
+    floor: Schema.optional(Schema.Number),
+    xMax: Schema.optional(Schema.Number)
+  })
+})
+
+export type TelemetrySeries = typeof TelemetrySeriesSchema.Type
+
+export const TelemetryPayloadSchema = Schema.Struct({
+  kind: Schema.Literals(["telemetry"]),
+  backend: BackendSchema,
+  evidence: EvidenceSchema,
+  view: TelemetrySeriesSchema
+})
+
 export const EvidencePayloadSchema = Schema.Union([
   ModelsPayloadSchema,
   RoutingPayloadSchema,
   ActivityPayloadSchema,
-  EnginePayloadSchema
+  EnginePayloadSchema,
+  TelemetryPayloadSchema
 ])
 
 export type ModelsPayload = typeof ModelsPayloadSchema.Type
 export type RoutingPayload = typeof RoutingPayloadSchema.Type
 export type ActivityPayload = typeof ActivityPayloadSchema.Type
 export type EnginePayload = typeof EnginePayloadSchema.Type
+export type TelemetryPayload = typeof TelemetryPayloadSchema.Type
 export type EvidencePayload = typeof EvidencePayloadSchema.Type
 
 export const HealthSchema = Schema.Struct({
@@ -462,5 +557,6 @@ export const decodeRoutingPayload = Schema.decodeUnknownSync(RoutingPayloadSchem
 export const decodeActivityPayload = Schema.decodeUnknownSync(ActivityPayloadSchema)
 export const decodeEnginePayload = Schema.decodeUnknownSync(EnginePayloadSchema)
 export const decodeEngineSaveResponse = Schema.decodeUnknownSync(EngineSaveResponseSchema)
+export const decodeTelemetryPayload = Schema.decodeUnknownSync(TelemetryPayloadSchema)
 export const decodeEvidencePayload = Schema.decodeUnknownSync(EvidencePayloadSchema)
 export const decodeHealth = Schema.decodeUnknownSync(HealthSchema)
