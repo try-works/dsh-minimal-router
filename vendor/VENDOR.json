@@ -106,6 +106,21 @@
       "upstream": {
         "repo": "https://github.com/vercel-labs/ui"
       }
+    },
+    {
+      "id": "foldkit-viz",
+      "name": "@opsydyn/foldkit-viz",
+      "version": "3.0.0",
+      "license": "MIT",
+      "source": {
+        "kind": "npm",
+        "url": "https://registry.npmjs.org/@opsydyn/foldkit-viz/-/foldkit-viz-3.0.0.tgz",
+        "sha256": "6b82943fca6f8a5cd78ae5377737befb5f7e522ed9d995a31ba5fcc047cf3a41"
+      },
+      "upstream": {
+        "repo": "https://github.com/opsydyn/fold-kit-experiments",
+        "packageDir": "packages/foldkit-viz"
+      }
     }
   ]
 }

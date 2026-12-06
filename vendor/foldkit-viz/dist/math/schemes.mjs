@@ -1,0 +1,2 @@
+import { S as wong, _ as set1, a as dark2, b as tolMuted, c as inferno, d as plasma, f as purples, h as reds, i as cividis, l as magma, m as rdYlGn, n as brBG, o as greens, p as rdBu, r as category10, s as ibmCarbon, t as blues, u as oranges, v as spectral, x as viridis, y as tableau10 } from "../schemes-BeOqQBfu.mjs";
+export { blues, brBG, category10, cividis, dark2, greens, ibmCarbon, inferno, magma, oranges, plasma, purples, rdBu, rdYlGn, reds, set1, spectral, tableau10, tolMuted, viridis, wong };

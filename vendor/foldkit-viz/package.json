@@ -1,0 +1,528 @@
+{
+  "name": "@opsydyn/foldkit-viz",
+  "version": "3.0.0",
+  "description": "D3-quality visualisation primitives with optional Effect UI renderers — no D3 dependency.",
+  "keywords": [
+    "charts",
+    "d3",
+    "effect",
+    "effect-ui",
+    "elm-architecture",
+    "svg",
+    "visualisation"
+  ],
+  "bugs": {
+    "url": "https://github.com/opsydyn/fold-kit-experiments/issues"
+  },
+  "license": "MIT",
+  "author": "Alan P Currie",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/opsydyn/fold-kit-experiments.git",
+    "directory": "packages/foldkit-viz"
+  },
+  "files": [
+    "CHANGELOG.md",
+    "dist",
+    "README.md",
+    "schema",
+    "THIRD-PARTY-NOTICES.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "typesVersions": {
+    "*": {
+      "interaction/selection": [
+        "./dist/interaction/selection.d.mts"
+      ],
+      "math/scale": [
+        "./dist/math/scale.d.mts"
+      ],
+      "shape/path": [
+        "./dist/shape/path.d.mts"
+      ],
+      "shape/arc": [
+        "./dist/shape/arc.d.mts"
+      ],
+      "shape/area": [
+        "./dist/shape/area.d.mts"
+      ],
+      "shape/line": [
+        "./dist/shape/line.d.mts"
+      ],
+      "shape/pie": [
+        "./dist/shape/pie.d.mts"
+      ],
+      "shape/lineRadial": [
+        "./dist/shape/lineRadial.d.mts"
+      ],
+      "shape/stack": [
+        "./dist/shape/stack.d.mts"
+      ],
+      "shape/chord": [
+        "./dist/shape/chord.d.mts"
+      ],
+      "shape/sankey": [
+        "./dist/shape/sankey.d.mts"
+      ],
+      "math/color": [
+        "./dist/math/color.d.mts"
+      ],
+      "math/stats": [
+        "./dist/math/stats.d.mts"
+      ],
+      "hierarchy": [
+        "./dist/hierarchy.d.mts"
+      ],
+      "simulation": [
+        "./dist/simulation.d.mts"
+      ],
+      "stateflow": [
+        "./dist/stateflow.d.mts"
+      ],
+      "math/zoom": [
+        "./dist/math/zoom.d.mts"
+      ],
+      "math/bin": [
+        "./dist/math/bin.d.mts"
+      ],
+      "shape/symbol": [
+        "./dist/shape/symbol.d.mts"
+      ],
+      "shape/link": [
+        "./dist/shape/link.d.mts"
+      ],
+      "math/time": [
+        "./dist/math/time.d.mts"
+      ],
+      "math/format": [
+        "./dist/math/format.d.mts"
+      ],
+      "math/schemes": [
+        "./dist/math/schemes.d.mts"
+      ],
+      "math/random": [
+        "./dist/math/random.d.mts"
+      ],
+      "math/ease": [
+        "./dist/math/ease.d.mts"
+      ],
+      "math/contour": [
+        "./dist/math/contour.d.mts"
+      ],
+      "math/delaunay": [
+        "./dist/math/delaunay.d.mts"
+      ],
+      "shape/globe": [
+        "./dist/shape/globe.d.mts"
+      ],
+      "shape/geo": [
+        "./dist/shape/geo.d.mts"
+      ],
+      "math/array": [
+        "./dist/math/array.d.mts"
+      ],
+      "math/brush": [
+        "./dist/math/brush.d.mts"
+      ],
+      "shape/areaRadial": [
+        "./dist/shape/areaRadial.d.mts"
+      ],
+      "math/tween": [
+        "./dist/math/tween.d.mts"
+      ],
+      "chart/cartesian": [
+        "./dist/chart/cartesian.d.mts"
+      ],
+      "chart/bars": [
+        "./dist/chart/bars.d.mts"
+      ],
+      "chart/theme": [
+        "./dist/chart/theme.d.mts"
+      ],
+      "layout/wordcloud": [
+        "./dist/layout/wordcloud.d.mts"
+      ],
+      "layout/text": [
+        "./dist/layout/text.d.mts"
+      ],
+      "interaction/coordinates": [
+        "./dist/interaction/coordinates.d.mts"
+      ],
+      "interaction/viewport": [
+        "./dist/interaction/viewport.d.mts"
+      ],
+      "interaction/inspection": [
+        "./dist/interaction/inspection.d.mts"
+      ],
+      "chart/segments": [
+        "./dist/chart/segments.d.mts"
+      ],
+      "chart/intervalBand": [
+        "./dist/chart/intervalBand.d.mts"
+      ],
+      "chart/errorBars": [
+        "./dist/chart/errorBars.d.mts"
+      ],
+      "chart/orbit": [
+        "./dist/chart/orbit.d.mts"
+      ],
+      "math/regression": [
+        "./dist/math/regression.d.mts"
+      ],
+      "chart/cells": [
+        "./dist/chart/cells.d.mts"
+      ],
+      "math/bin2d": [
+        "./dist/math/bin2d.d.mts"
+      ],
+      "math/downsample": [
+        "./dist/math/downsample.d.mts"
+      ],
+      "plot": [
+        "./dist/plot.d.mts"
+      ],
+      "effect/plot": [
+        "./dist/effect/plot.d.mts"
+      ],
+      "effect-ui/cartesian": [
+        "./dist/effect-ui/cartesian.d.mts"
+      ],
+      "effect-ui/orbit": [
+        "./dist/effect-ui/orbit.d.mts"
+      ],
+      "effect-ui/paint": [
+        "./dist/effect-ui/paint.d.mts"
+      ],
+      "effect-ui/plot": [
+        "./dist/effect-ui/plot.d.mts"
+      ],
+      "canvas/plot": [
+        "./dist/canvas/plot.d.mts"
+      ],
+      "canvas/image": [
+        "./dist/canvas/image.d.mts"
+      ],
+      "webgl/points": [
+        "./dist/webgl/points.d.mts"
+      ],
+      "svg/plot": [
+        "./dist/svg/plot.d.mts"
+      ],
+      "jupyter": [
+        "./dist/jupyter.d.mts"
+      ],
+      "interaction/keyboard": [
+        "./dist/interaction/keyboard.d.mts"
+      ],
+      "effect-ui/keyboard": [
+        "./dist/effect-ui/keyboard.d.mts"
+      ],
+      "chart/space3d": [
+        "./dist/chart/space3d.d.mts"
+      ],
+      "effect-three/space3d": [
+        "./dist/effect-three/space3d.d.mts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs"
+    },
+    "./interaction/selection": {
+      "types": "./dist/interaction/selection.d.mts",
+      "import": "./dist/interaction/selection.mjs"
+    },
+    "./math/scale": {
+      "types": "./dist/math/scale.d.mts",
+      "import": "./dist/math/scale.mjs"
+    },
+    "./shape/path": {
+      "types": "./dist/shape/path.d.mts",
+      "import": "./dist/shape/path.mjs"
+    },
+    "./shape/arc": {
+      "types": "./dist/shape/arc.d.mts",
+      "import": "./dist/shape/arc.mjs"
+    },
+    "./shape/area": {
+      "types": "./dist/shape/area.d.mts",
+      "import": "./dist/shape/area.mjs"
+    },
+    "./shape/line": {
+      "types": "./dist/shape/line.d.mts",
+      "import": "./dist/shape/line.mjs"
+    },
+    "./shape/pie": {
+      "types": "./dist/shape/pie.d.mts",
+      "import": "./dist/shape/pie.mjs"
+    },
+    "./shape/lineRadial": {
+      "types": "./dist/shape/lineRadial.d.mts",
+      "import": "./dist/shape/lineRadial.mjs"
+    },
+    "./shape/stack": {
+      "types": "./dist/shape/stack.d.mts",
+      "import": "./dist/shape/stack.mjs"
+    },
+    "./shape/chord": {
+      "types": "./dist/shape/chord.d.mts",
+      "import": "./dist/shape/chord.mjs"
+    },
+    "./shape/sankey": {
+      "types": "./dist/shape/sankey.d.mts",
+      "import": "./dist/shape/sankey.mjs"
+    },
+    "./math/color": {
+      "types": "./dist/math/color.d.mts",
+      "import": "./dist/math/color.mjs"
+    },
+    "./math/stats": {
+      "types": "./dist/math/stats.d.mts",
+      "import": "./dist/math/stats.mjs"
+    },
+    "./hierarchy": {
+      "types": "./dist/hierarchy.d.mts",
+      "import": "./dist/hierarchy.mjs"
+    },
+    "./simulation": {
+      "types": "./dist/simulation.d.mts",
+      "import": "./dist/simulation.mjs"
+    },
+    "./stateflow": {
+      "types": "./dist/stateflow.d.mts",
+      "import": "./dist/stateflow.mjs"
+    },
+    "./math/zoom": {
+      "types": "./dist/math/zoom.d.mts",
+      "import": "./dist/math/zoom.mjs"
+    },
+    "./math/bin": {
+      "types": "./dist/math/bin.d.mts",
+      "import": "./dist/math/bin.mjs"
+    },
+    "./shape/symbol": {
+      "types": "./dist/shape/symbol.d.mts",
+      "import": "./dist/shape/symbol.mjs"
+    },
+    "./shape/link": {
+      "types": "./dist/shape/link.d.mts",
+      "import": "./dist/shape/link.mjs"
+    },
+    "./math/time": {
+      "types": "./dist/math/time.d.mts",
+      "import": "./dist/math/time.mjs"
+    },
+    "./math/format": {
+      "types": "./dist/math/format.d.mts",
+      "import": "./dist/math/format.mjs"
+    },
+    "./math/schemes": {
+      "types": "./dist/math/schemes.d.mts",
+      "import": "./dist/math/schemes.mjs"
+    },
+    "./math/random": {
+      "types": "./dist/math/random.d.mts",
+      "import": "./dist/math/random.mjs"
+    },
+    "./math/ease": {
+      "types": "./dist/math/ease.d.mts",
+      "import": "./dist/math/ease.mjs"
+    },
+    "./math/contour": {
+      "types": "./dist/math/contour.d.mts",
+      "import": "./dist/math/contour.mjs"
+    },
+    "./math/delaunay": {
+      "types": "./dist/math/delaunay.d.mts",
+      "import": "./dist/math/delaunay.mjs"
+    },
+    "./shape/globe": {
+      "types": "./dist/shape/globe.d.mts",
+      "import": "./dist/shape/globe.mjs"
+    },
+    "./shape/geo": {
+      "types": "./dist/shape/geo.d.mts",
+      "import": "./dist/shape/geo.mjs"
+    },
+    "./math/array": {
+      "types": "./dist/math/array.d.mts",
+      "import": "./dist/math/array.mjs"
+    },
+    "./math/brush": {
+      "types": "./dist/math/brush.d.mts",
+      "import": "./dist/math/brush.mjs"
+    },
+    "./shape/areaRadial": {
+      "types": "./dist/shape/areaRadial.d.mts",
+      "import": "./dist/shape/areaRadial.mjs"
+    },
+    "./math/tween": {
+      "types": "./dist/math/tween.d.mts",
+      "import": "./dist/math/tween.mjs"
+    },
+    "./chart/cartesian": {
+      "types": "./dist/chart/cartesian.d.mts",
+      "import": "./dist/chart/cartesian.mjs"
+    },
+    "./chart/bars": {
+      "types": "./dist/chart/bars.d.mts",
+      "import": "./dist/chart/bars.mjs"
+    },
+    "./chart/theme": {
+      "types": "./dist/chart/theme.d.mts",
+      "import": "./dist/chart/theme.mjs"
+    },
+    "./layout/wordcloud": {
+      "types": "./dist/layout/wordcloud.d.mts",
+      "import": "./dist/layout/wordcloud.mjs"
+    },
+    "./layout/text": {
+      "types": "./dist/layout/text.d.mts",
+      "import": "./dist/layout/text.mjs"
+    },
+    "./interaction/coordinates": {
+      "types": "./dist/interaction/coordinates.d.mts",
+      "import": "./dist/interaction/coordinates.mjs"
+    },
+    "./interaction/viewport": {
+      "types": "./dist/interaction/viewport.d.mts",
+      "import": "./dist/interaction/viewport.mjs"
+    },
+    "./interaction/inspection": {
+      "types": "./dist/interaction/inspection.d.mts",
+      "import": "./dist/interaction/inspection.mjs"
+    },
+    "./chart/segments": {
+      "types": "./dist/chart/segments.d.mts",
+      "import": "./dist/chart/segments.mjs"
+    },
+    "./chart/intervalBand": {
+      "types": "./dist/chart/intervalBand.d.mts",
+      "import": "./dist/chart/intervalBand.mjs"
+    },
+    "./chart/errorBars": {
+      "types": "./dist/chart/errorBars.d.mts",
+      "import": "./dist/chart/errorBars.mjs"
+    },
+    "./chart/orbit": {
+      "types": "./dist/chart/orbit.d.mts",
+      "import": "./dist/chart/orbit.mjs"
+    },
+    "./math/regression": {
+      "types": "./dist/math/regression.d.mts",
+      "import": "./dist/math/regression.mjs"
+    },
+    "./chart/cells": {
+      "types": "./dist/chart/cells.d.mts",
+      "import": "./dist/chart/cells.mjs"
+    },
+    "./math/bin2d": {
+      "types": "./dist/math/bin2d.d.mts",
+      "import": "./dist/math/bin2d.mjs"
+    },
+    "./math/downsample": {
+      "types": "./dist/math/downsample.d.mts",
+      "import": "./dist/math/downsample.mjs"
+    },
+    "./plot": {
+      "types": "./dist/plot.d.mts",
+      "import": "./dist/plot.mjs"
+    },
+    "./plot-spec.schema.json": "./schema/plot-spec.schema.json",
+    "./effect/plot": {
+      "types": "./dist/effect/plot.d.mts",
+      "import": "./dist/effect/plot.mjs"
+    },
+    "./effect-ui/cartesian": {
+      "types": "./dist/effect-ui/cartesian.d.mts",
+      "import": "./dist/effect-ui/cartesian.mjs"
+    },
+    "./effect-ui/orbit": {
+      "types": "./dist/effect-ui/orbit.d.mts",
+      "import": "./dist/effect-ui/orbit.mjs"
+    },
+    "./effect-ui/paint": {
+      "types": "./dist/effect-ui/paint.d.mts",
+      "import": "./dist/effect-ui/paint.mjs"
+    },
+    "./effect-ui/plot": {
+      "types": "./dist/effect-ui/plot.d.mts",
+      "import": "./dist/effect-ui/plot.mjs"
+    },
+    "./canvas/plot": {
+      "types": "./dist/canvas/plot.d.mts",
+      "import": "./dist/canvas/plot.mjs"
+    },
+    "./canvas/image": {
+      "types": "./dist/canvas/image.d.mts",
+      "import": "./dist/canvas/image.mjs"
+    },
+    "./webgl/points": {
+      "types": "./dist/webgl/points.d.mts",
+      "import": "./dist/webgl/points.mjs"
+    },
+    "./svg/plot": {
+      "types": "./dist/svg/plot.d.mts",
+      "import": "./dist/svg/plot.mjs"
+    },
+    "./jupyter": {
+      "types": "./dist/jupyter.d.mts",
+      "import": "./dist/jupyter.mjs"
+    },
+    "./interaction/keyboard": {
+      "types": "./dist/interaction/keyboard.d.mts",
+      "import": "./dist/interaction/keyboard.mjs"
+    },
+    "./effect-ui/keyboard": {
+      "types": "./dist/effect-ui/keyboard.d.mts",
+      "import": "./dist/effect-ui/keyboard.mjs"
+    },
+    "./chart/space3d": {
+      "types": "./dist/chart/space3d.d.mts",
+      "import": "./dist/chart/space3d.mjs"
+    },
+    "./effect-three/space3d": {
+      "types": "./dist/effect-three/space3d.d.mts",
+      "import": "./dist/effect-three/space3d.mjs"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "bun run --filter @opsydyn/effect-three build && tsc --noEmit",
+    "test": "bun run test:unit && bun run test:package",
+    "test:unit": "bun test --path-ignore-patterns='**/package-import-smoke.test.ts' --path-ignore-patterns='**/cartesian-scales.test.ts' && vitest run",
+    "test:package": "bun test ./test/package-import-smoke.test.ts",
+    "check": "NODE_OPTIONS=\"--experimental-strip-types\" oxlint . && oxfmt --check .",
+    "check:fix": "oxfmt . && NODE_OPTIONS=\"--experimental-strip-types\" oxlint --fix .",
+    "docs": "bun run --filter @opsydyn/effect-three build && typedoc",
+    "api:report": "bun ../../tools/api-surface.ts",
+    "api:check": "bun ../../tools/api-surface.ts --check",
+    "size:check": "bun ../../tools/bundle-budget.ts",
+    "size:write": "bun ../../tools/bundle-budget.ts --write",
+    "schema:write": "bun ../../tools/plot-schema.ts",
+    "schema:check": "bun ../../tools/plot-schema.ts --check"
+  },
+  "peerDependencies": {
+    "@opsydyn/effect-three": ">=0.6.4 <0.9.0",
+    "effect": "~4.2.0"
+  },
+  "peerDependenciesMeta": {
+    "@opsydyn/effect-three": {
+      "optional": true
+    },
+    "effect": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}

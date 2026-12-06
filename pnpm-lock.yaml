@@ -46,7 +46,11 @@ importers:
 
   packages/plugin: {}
 
-  packages/ui: {}
+  packages/ui:
+    dependencies:
+      '@opsydyn/foldkit-viz':
+        specifier: workspace:*
+        version: link:../../vendor/foldkit-viz
 
   vendor/alchemy-domain:
     devDependencies:
@@ -179,6 +183,8 @@ importers:
       effect:
         specifier: workspace:*
         version: link:../effect
+
+  vendor/foldkit-viz: {}
 
   vendor/ui-sdk-core:
     devDependencies:

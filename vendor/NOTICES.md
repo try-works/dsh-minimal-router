@@ -16,3 +16,8 @@ Their full license texts are kept next to the code in each tree.
 Effect UI artifacts are snapshots from `pkg.pr.new` at commit
 `fb618d45fb6d68ea269952c40e8ef84fa437a056` of https://github.com/Effect-TS/ui.
 See `vendor/VENDOR.json` for exact source URLs and SHA-256 hashes.
+
+## @opsydyn/foldkit-viz 3.0.0
+
+MIT. Source: https://github.com/opsydyn/fold-kit-experiments (packages/foldkit-viz).
+The upstream `THIRD-PARTY-NOTICES.md` is kept at `vendor/foldkit-viz/THIRD-PARTY-NOTICES.md`.

@@ -51,7 +51,7 @@
       ]
     },
     "S2A": {
-      "status": "in_progress",
+      "status": "done",
       "label": "Analysis (R1a)",
       "todos": [
         {
@@ -67,7 +67,7 @@
         {
           "id": "S2A-3",
           "text": "Vendoring decision (DEC-40-01) and payload shape",
-          "status": "in_progress"
+          "status": "done"
         }
       ]
     },
@@ -76,8 +76,40 @@
       "label": "Plan (R1b)"
     },
     "S3": {
-      "status": "pending",
-      "label": "Implementation"
+      "status": "in_progress",
+      "label": "Implementation",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "vendor foldkit-viz 3.0.0 with a SHA-256 pin (+ the documented devDependency patch)",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "packages/ui/src/telemetry-charts.ts — renderBandChart through compilePlot/plotHtml with app tokens",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "4 chart tests: SVG, rule-only-when-asked, token colours, empty renders nothing",
+          "status": "done"
+        },
+        {
+          "id": "S3-4",
+          "text": "evidence series in the host (7d window) + payload schema",
+          "status": "pending"
+        },
+        {
+          "id": "S3-5",
+          "text": "Telemetry page (eighth tab) + the three states",
+          "status": "pending"
+        },
+        {
+          "id": "S3-6",
+          "text": "compact strip on Engine and the ceiling card",
+          "status": "pending"
+        }
+      ]
     },
     "S4": {
       "status": "pending",
@@ -127,12 +159,13 @@
         "theme colours come from tokens.ts",
         "a snapshot test asserts the SVG carries the token colours"
       ],
-      "status": "uncovered",
+      "status": "partial",
       "implementation": [
-        "pending"
+        "vendor/foldkit-viz (pinned 3.0.0)",
+        "packages/ui/src/telemetry-charts.ts"
       ],
       "tests": [
-        "pending"
+        "packages/ui/src/telemetry-charts.test.ts (4 tests)"
       ],
       "reviews": [
         "pending — S6"
@@ -206,9 +239,9 @@
   "decisions": [
     {
       "id": "DEC-40-01",
-      "decision": "foldkit-viz is vendored into vendor/ with a SHA-256 pin (like the other vendored artifacts) rather than reimplemented, and its theme is fed the app tokens.",
-      "rationale": "Reproducing its SVG output by hand would drift; a pinned vendor entry is the repo's existing rule for pre-release dependencies.",
-      "decidedBy": "lead (pending Owner confirmation on vendoring)",
+      "decision": "foldkit-viz 3.0.0 is vendored into vendor/foldkit-viz with a SHA-256 pin in vendor/VENDOR.json (Owner: 'vendor it'), and only its framework-agnostic subpaths (@opsydyn/foldkit-viz/plot, /svg/plot) are imported. One local patch removes the published workspace:* devDependency; it is documented in vendor/foldkit-viz/PATCHES.md.",
+      "rationale": "Reproducing its SVG output by hand would drift; a pinned vendor entry is the repo's existing rule for pre-release dependencies. The patch is required because pnpm refuses a workspace: protocol outside the upstream monorepo.",
+      "decidedBy": "Owner (2026-12-06)",
       "decidedAt": "2026-12-06"
     },
     {
@@ -303,10 +336,10 @@
         ]
       ]
     },
-    "foldkitViz": "compilePlot(spec) → plotHtml(rendered) emits static SVG; marks include bar, line, area, dot, rule, density, text; theme accepts a colour map; plotTable gives an accessibility table per layer."
+    "foldkitViz": "Vendored 3.0.0 (tarball sha256 6b82943f…, MIT, 160 files). plot exports compilePlot/plotTable; svg/plot exports plotHtml/plotSvg. Rendered a real 6-band chart with a floor rule from the vendored build (3.4 kB SVG with an accessible summary). One patch needed: the published devDependencies carry \"@opsydyn/effect-three\": \"workspace:*\", which pnpm rejects outside its monorepo."
   },
   "notes": "Created 2026-12-06 after the Owner approved both Run 39 and the Telemetry design. Run 39 is closed as approved; this run implements its proposal.",
-  "nextAction": "S2A-3: confirm the vendoring route for foldkit-viz, then plan the series + payload shape (R1b).",
+  "nextAction": "S3-4: the host evidence series over the 7d window and the payload schema, then the page.",
   "findings": [],
   "verification": []
 }

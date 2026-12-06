@@ -5,5 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/Overview.ts"
+  },
+  "dependencies": {
+    "@opsydyn/foldkit-viz": "workspace:*"
   }
 }

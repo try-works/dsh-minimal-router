@@ -15,10 +15,19 @@ every vendored tree carries the exact artifact hash it came from.
 | `vendor/alchemy-domain` | `@alchemy.run/domain` | 2.0.0-beta.87 | Apache-2.0 | npm |
 | `vendor/ui-sdk-core` | `@ui-sdk/core` | 0.1.0-beta.17 | Apache-2.0 | npm |
 | `vendor/ui-sdk-web` | `@ui-sdk/web` | 0.1.0-beta.17 | Apache-2.0 | npm |
+| `vendor/foldkit-viz` | `@opsydyn/foldkit-viz` | 3.0.0 | MIT | npm |
 
 Effect UI is not published to npm; its snapshots come from `pkg.pr.new` pinned to
 `Effect-TS/ui` commit `fb618d45fb6d68ea269952c40e8ef84fa437a056`. Bump the commit and the
 hashes together when updating.
+
+**foldkit-viz** is vendored for the Run 40 Telemetry page: the framework-agnostic
+`plot` and `svg/plot` subpaths render static SVG, so the page needs no client JavaScript.
+One local patch is required and documented in
+[`vendor/foldkit-viz/PATCHES.md`](../vendor/foldkit-viz/PATCHES.md): the published tarball
+ships a `workspace:*` devDependency that pnpm refuses outside the upstream monorepo.
+Its `effect ~4.2.0` and `@opsydyn/effect-three` peers are satisfied by the root
+`pnpm.peerDependencyRules` because only the pure subpaths are imported.
 
 Licenses: full upstream texts are kept inside each vendored tree and summarised in
 [`vendor/NOTICES.md`](../vendor/NOTICES.md).
