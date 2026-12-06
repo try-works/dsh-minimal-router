@@ -250,6 +250,9 @@ written.
 The architecture blueprint and diagrams live on Paper page `p-3-0`
 ("Architecture — DSH plugin/app"), not in this repo's Markdown. A5–A7 map the
 exact Effect, Effect UI, UI SDK and Alchemy Domain primitives/components in use.
+A9 is the wiremap model rendered (nodes, edges, and the rules the gate enforces);
+it is generated from `wiremap/model.txt` and every model node must appear on it
+(`wiremap/paper-map.json` + `scripts/wiremap.test.mjs`).
 Use `.agents/skills/architecture-blueprint` and its bundled Paper helper for any
 architecture diagram or blueprint change. Do not create `ARCHITECTURE-*.md` or
 diagram sources in the repo; keep docs as links to Paper.

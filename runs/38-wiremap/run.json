@@ -200,9 +200,10 @@
       ],
       "status": "covered",
       "implementation": [
-        "wiremap/paper-map.json (14 nodes → A1..A8 boards)",
-        "wiremap/paper-snapshot.json (the page as read through the Paper MCP)",
-        "docs/WIREMAP.md refresh procedure"
+        "wiremap/paper-map.json — every node → the p-3-0 board(s), including A9, the wiremap diagram itself",
+        "wiremap/paper-snapshot.json — the page as read through the Paper MCP (9 boards)",
+        "docs/WIREMAP.md — the refresh procedure and the link",
+        "Paper A9 · Wiremap — the checked model (board 1CZJ-0, 2400×1300) — the model rendered: 5 columns (DSH services, router host, engine layer, engines, state files), the call/transport/write edges, the 10 rules and a legend"
       ],
       "tests": [
         "'R-38-04 · every wiremap node maps to an architecture board on p-3-0'",
@@ -244,7 +245,7 @@
       ]
     }
   ],
-  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review. 2026-12-06: implemented the completeness duty - the model now covers the run 39 engine layer (20 nodes, 10 rules, wiremap check green).",
+  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review. 2026-12-06: implemented the completeness duty - the model now covers the run 39 engine layer (20 nodes, 10 rules, wiremap check green). 2026-12-06: the model is now visible on p-3-0 as A9 (1CZJ-0), generated from wiremap/model.txt.",
   "nextAction": "S6: independent review of the model, the gate and the Paper mapping; then Owner approval for Done.",
   "version": 1,
   "reviews": [
@@ -271,9 +272,9 @@
     {
       "id": "F-38-02",
       "at": "2026-12-06",
-      "status": "open-for-owner",
-      "text": "The p-3-0 A8 board still describes M2 host routing only; it does not yet name the engine layer as a band. The model now points at A8 for those nodes, which is the right board, but the board itself has not been redrawn.",
-      "fix": "Follow-up: redraw A8 with an engine band (sources, selector, snapshot) once the Owner approves a canonical architecture change."
+      "status": "partly-fixed",
+      "text": "The p-3-0 architecture page had no view of the wiremap model at all, and the A8 board still describes M2 host routing without an engine band.",
+      "fix": "Added A9 · Wiremap — the checked model (1CZJ-0), generated from wiremap/model.txt: every node, the call/transport/write edges, the 10 rules and the legend. All 20 nodes are mapped to A9, so the drawing is a coverage check too. The A8 redraw (engine band in the M2 story) stays open for the Owner."
     }
   ]
 }

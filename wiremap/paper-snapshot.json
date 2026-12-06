@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-06T08:30:00.000Z",
+  "fetchedAt": "2026-12-06T08:52:00.000Z",
   "fileId": "01M886MM65ERCVH3JBN3RP81N8",
   "pageId": "p-3-0",
   "pageName": "Architecture — DSH plugin/app",
@@ -35,6 +35,10 @@
     {
       "id": "GBG-0",
       "name": "A8 · M2 host routing and LocalBackend"
+    },
+    {
+      "id": "1CZJ-0",
+      "name": "A9 · Wiremap — the checked model"
     }
   ]
 }

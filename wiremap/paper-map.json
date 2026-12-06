@@ -13,82 +13,103 @@
     "5CZ-0": "A5 · Effect primitives in use",
     "5H1-0": "A6 · Effect UI and UI SDK map",
     "5M7-0": "A7 · Alchemy Domain primitives in use",
-    "GBG-0": "A8 · M2 host routing and LocalBackend"
+    "GBG-0": "A8 · M2 host routing and LocalBackend",
+    "1CZJ-0": "A9 · Wiremap — the checked model"
   },
   "nodes": {
     "agent-presets": [
+      "1CZJ-0",
       "GBG-0"
     ],
     "connection": [
+      "1CZJ-0",
       "GBG-0",
       "56S-0"
     ],
     "dsh-llm": [
+      "1CZJ-0",
       "52X-0",
       "GBG-0"
     ],
     "dsh-router-client": [
+      "1CZJ-0",
       "5H1-0",
       "52X-0"
     ],
     "dsh-router-host": [
+      "1CZJ-0",
       "GBG-0",
       "56S-0"
     ],
     "dsh-settings": [
+      "1CZJ-0",
       "56S-0"
     ],
     "omlx": [
+      "1CZJ-0",
       "GBG-0",
       "52X-0"
     ],
     "web-server": [
+      "1CZJ-0",
       "GBG-0",
       "4Z8-0"
     ],
     "connection-credentials": [
+      "1CZJ-0",
       "GBG-0"
     ],
     "ledger": [
+      "1CZJ-0",
       "56S-0",
       "GBG-0"
     ],
     "request-observations": [
+      "1CZJ-0",
       "GBG-0"
     ],
     "session-routing": [
+      "1CZJ-0",
       "GBG-0"
     ],
     "settings-doc": [
+      "1CZJ-0",
       "56S-0",
       "GBG-0"
     ],
     "tool-results": [
+      "1CZJ-0",
       "GBG-0"
     ],
     "engine-selector": [
+      "1CZJ-0",
       "GBG-0",
       "4Z8-0"
     ],
     "engine-source-contract": [
+      "1CZJ-0",
       "GBG-0",
       "56S-0"
     ],
     "engine-snapshot": [
+      "1CZJ-0",
       "GBG-0",
       "56S-0"
     ],
     "mlx-serve": [
+      "1CZJ-0",
       "4Z8-0",
       "GBG-0"
     ],
     "mlx-serve-source": [
+      "1CZJ-0",
       "GBG-0"
     ],
     "omlx-source": [
+      "1CZJ-0",
       "GBG-0",
       "56S-0"
     ]
   },
-  "note": "Every wiremap node names the p-3-0 architecture board that documents it. scripts/wiremap.test.mjs fails when a node is unmapped, when a mapped board is not declared here, or when a board is missing from wiremap/paper-snapshot.json. Refresh the snapshot (via the Paper MCP) after changing the architecture boards; the model itself is never edited to silence a mismatch. Run 39 added the engine layer (selector, contract, snapshot, two sources, the second engine); those nodes map to A8 (host routing and LocalBackend) and A1 (system context) because that is where the host and its engines are documented."
+  "note": "Every wiremap node names the p-3-0 architecture board that documents it. scripts/wiremap.test.mjs fails when a node is unmapped, when a mapped board is not declared here, or when a board is missing from wiremap/paper-snapshot.json. Refresh the snapshot (via the Paper MCP) after changing the architecture boards; the model itself is never edited to silence a mismatch. Run 39 added the engine layer (selector, contract, snapshot, two sources, the second engine); those nodes map to A8 (host routing and LocalBackend) and A1 (system context) because that is where the host and its engines are documented. A9 (1CZJ-0) IS the model rendered: every node appears on it, so the mapping is also a visual coverage check — a node missing from the drawing is visible to a reader, and the gate fails if a node is missing from the map."
 }
