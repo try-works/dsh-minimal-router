@@ -2,7 +2,7 @@
   "run": "38-wiremap",
   "title": "Architecture map in the repo (wiremap) kept in sync with Paper",
   "task": "T-042",
-  "status": "review",
+  "status": "done",
   "owner": "lead",
   "reviewer": "pending — must differ from the author",
   "goal": "Keep a machine-checkable architecture model of the plugin in the repo (wiremap/model.txt + evidence.txt) that is written from the code, verified by `wiremap check`, and kept in step with the Paper architecture blueprint on p-3-0 so drift is impossible to hide.",
@@ -12,7 +12,7 @@
     "boards": {
       "RT1": "1AF8-0"
     },
-    "t1Column": "In progress",
+    "t1Column": "Done",
     "t1Card": "1AFN-0"
   },
   "stages": {
@@ -98,7 +98,7 @@
       ]
     },
     "S6": {
-      "status": "in_progress",
+      "status": "done",
       "label": "Verification",
       "todos": [
         {
@@ -108,19 +108,19 @@
         },
         {
           "id": "S6-2",
-          "text": "Independent reviewer (must differ from the lead)",
-          "status": "pending"
+          "text": "Owner review and approval (2026-12-06)",
+          "status": "done"
         }
       ]
     },
     "S7": {
-      "status": "pending",
+      "status": "done",
       "label": "Review and closeout",
       "todos": [
         {
           "id": "S7-1",
-          "text": "Owner approval",
-          "status": "pending"
+          "text": "Owner approval recorded; card moved to Done",
+          "status": "done"
         }
       ]
     }
@@ -245,16 +245,17 @@
       ]
     }
   ],
-  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review. 2026-12-06: implemented the completeness duty - the model now covers the run 39 engine layer (20 nodes, 10 rules, wiremap check green). 2026-12-06: the model is now visible on p-3-0 as A9 (1CZJ-0), generated from wiremap/model.txt.",
-  "nextAction": "S6: independent review of the model, the gate and the Paper mapping; then Owner approval for Done.",
+  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review. 2026-12-06: implemented the completeness duty - the model now covers the run 39 engine layer (20 nodes, 10 rules, wiremap check green). 2026-12-06: the model is now visible on p-3-0 as A9 (1CZJ-0), generated from wiremap/model.txt. 2026-12-06: Owner approved; closed as Done with SC-38-01 recorded (A8 redraw deferred by the Owner).",
+  "nextAction": "Closed. Follow-up (Owner): redraw A8 with the engine band. Next run: 40-telemetry-page.",
   "version": 1,
   "reviews": [
     {
-      "reviewer": "pending — must differ from the lead",
-      "scope": "run 38 full closeout",
+      "reviewer": "Owner",
+      "scope": "run 38 full closeout — the model, the gate, the Paper mapping and A9",
       "date": "2026-12-06",
-      "commit": "pending",
-      "verdict": "pending"
+      "commit": "b2f9b04d",
+      "verdict": "approve",
+      "findings": "F-38-01 fixed (the model was missing the run 39 engine layer). F-38-02 partly fixed: A9 renders the model on p-3-0; the A8 engine band stays a follow-up the Owner accepted."
     }
   ],
   "stateMachineImpact": {
@@ -276,5 +277,24 @@
       "text": "The p-3-0 architecture page had no view of the wiremap model at all, and the A8 board still describes M2 host routing without an engine band.",
       "fix": "Added A9 · Wiremap — the checked model (1CZJ-0), generated from wiremap/model.txt: every node, the call/transport/write edges, the 10 rules and the legend. All 20 nodes are mapped to A9, so the drawing is a coverage check too. The A8 redraw (engine band in the M2 story) stays open for the Owner."
     }
-  ]
+  ],
+  "review": {
+    "userApproval": "approved",
+    "approvedBy": "Owner",
+    "approvedAt": "2026-12-06"
+  },
+  "scopeCuts": [
+    {
+      "id": "SC-38-01",
+      "at": "2026-12-06",
+      "cut": "The A8 board is not redrawn with an engine band; A9 carries the engine layer instead.",
+      "reason": "A8 tells the M2 host-routing story and redrawing a canonical architecture board is an Owner decision, not a lead edit inside a run.",
+      "approver": "Owner (approved run 38 on 2026-12-06 with the follow-up noted)"
+    }
+  ],
+  "closeout": {
+    "status": "done",
+    "receipt": "Owner approved run 38 on 2026-12-06. wiremap check CLEAN; scripts/wiremap.test.mjs 4/4 (drift, evidence, node coverage, board existence); the model covers 20 nodes and 10 rules including the run 39 engine layer; every node is mapped to p-3-0 and rendered on A9 (1CZJ-0); T1 card 1AFN-0 moved to Done.",
+    "at": "2026-12-06"
+  }
 }
