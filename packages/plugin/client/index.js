@@ -67136,13 +67136,37 @@ var modelsAdminAbsent = (payload) => {
   return sources.admin === false;
 };
 var engineKindFact = (kind, adapterLabel) => engineKindLabel(kind) === "mlx-serve" ? "mlx-serve \xB7 HTTP API" : `${adapterLabel} \xB7 admin API`;
-var engineAdminFactLine = () => "admin API: not available on this engine";
 var MODELS_GAP_NOTE = "mlx-serve exposes models, slots and per-request speed; memory pressure and the waiting queue are not part of its API. Start the server with --metrics for memory.";
 var MODELS_MEMORY_GAP_VALUE = "not reported";
 var MODELS_MEMORY_GAP_SUB = "mlx-serve reports memory only when started with --metrics";
-var ENGINE_MEMORY_GAP = "not exposed by mlx-serve (start it with --metrics)";
-var ENGINE_PRESSURE_GAP = "not exposed by mlx-serve";
-var ENGINE_WAITING_GAP = "mlx-serve has no queue view";
+var isGapEngine = (kind) => engineKindLabel(kind) === "mlx-serve";
+var engineGapCopy = (kind) => {
+  if (isGapEngine(kind)) {
+    return {
+      memory: "not exposed by mlx-serve (start it with --metrics)",
+      pressure: "not exposed by mlx-serve",
+      waiting: "mlx-serve has no queue view",
+      adminLine: "admin API: not available on this engine"
+    };
+  }
+  if (engineKindLabel(kind) === "oMLX") {
+    return {
+      memory: "not reported - the oMLX admin API is unreachable",
+      pressure: "not reported - the oMLX admin API is unreachable",
+      waiting: "not reported - the oMLX admin API is unreachable",
+      adminLine: "admin API: unreachable"
+    };
+  }
+  return {
+    memory: "not reported",
+    pressure: "not reported",
+    waiting: "not reported",
+    adminLine: "admin API: not reported"
+  };
+};
+var ENGINE_MEMORY_GAP = engineGapCopy("mlx-serve").memory;
+var ENGINE_PRESSURE_GAP = engineGapCopy("mlx-serve").pressure;
+var ENGINE_WAITING_GAP = engineGapCopy("mlx-serve").waiting;
 var ENGINE_FACT_NOT_CAPTURED = "not captured";
 var engineMemoryFact = (used, max6) => used === null || max6 === null ? ENGINE_FACT_NOT_CAPTURED : `${gb(used)} / ${gb(max6)} GB`;
 var enginePressureFact = (level) => level === null ? ENGINE_FACT_NOT_CAPTURED : level;
@@ -68119,16 +68143,17 @@ var EnginePage = Html_exports.component({
     const capabilityReport = payload.capabilities ?? null;
     const engineKind = enginePayloadKind(payload);
     const adminAbsent = engineAdminAbsent(payload);
+    const gapCopy = engineGapCopy(enginePayloadKind(payload));
     const capabilityDrift = capabilityReport !== null && capabilityReport !== void 0 && capabilityReport.drift !== null && capabilityReport.drift !== void 0;
-    const engineMetaLine = adminAbsent ? engineAdminFactLine() : capabilityDrift ? "capability drift: the engine report disagrees with the adapter" : null;
+    const engineMetaLine = adminAbsent ? gapCopy.adminLine : capabilityDrift ? "capability drift: the engine report disagrees with the adapter" : null;
     const telemetrySnapshot = payload.evidence.telemetry.snapshot;
     const memoryUsed = telemetrySnapshot?.activity.memoryUsedBytes ?? null;
     const memoryMax = telemetrySnapshot?.activity.memoryMaxBytes ?? null;
     const pressureLevel = telemetrySnapshot?.pressureLevel ?? null;
     const waitingCount = telemetrySnapshot?.activity.waitingRequests ?? null;
-    const memoryFact = adminAbsent ? ENGINE_MEMORY_GAP : engineMemoryFact(memoryUsed, memoryMax);
-    const pressureFact = adminAbsent ? ENGINE_PRESSURE_GAP : enginePressureFact(pressureLevel);
-    const waitingFact = adminAbsent ? ENGINE_WAITING_GAP : engineWaitingFact(waitingCount);
+    const memoryFact = adminAbsent ? gapCopy.memory : engineMemoryFact(memoryUsed, memoryMax);
+    const pressureFact = adminAbsent ? gapCopy.pressure : enginePressureFact(pressureLevel);
+    const waitingFact = adminAbsent ? gapCopy.waiting : engineWaitingFact(waitingCount);
     return PageFrame(h3, {
       // D6 (P6, boards 17RD-0/17VD-0): the board puts Test/Save at the page
       // bottom, so they go in the frame's footer action cluster (DEC-34-03 keeps

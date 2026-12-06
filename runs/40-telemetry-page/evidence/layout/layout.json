@@ -1,17 +1,17 @@
 {
   "run": "40-telemetry-page",
   "instance": {
-    "port": 52439,
-    "cdpPort": 9468,
-    "dataDir": "/tmp/layout-check-1796519003094"
+    "port": 52445,
+    "cdpPort": 9470,
+    "dataDir": "/tmp/layout-check-1796519231639"
   },
   "servedBuildId": {
     "banner": null,
     "scripts": [
-      "http://127.0.0.1:52439/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=244c21501861",
-      "http://127.0.0.1:52439/assets/index-Ciz7DZxv.js"
+      "http://127.0.0.1:52445/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=860417086928",
+      "http://127.0.0.1:52445/assets/index-Ciz7DZxv.js"
     ],
-    "client": "http://127.0.0.1:52439/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=244c21501861"
+    "client": "http://127.0.0.1:52445/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=860417086928"
   },
   "probes": [
     {
@@ -3056,5 +3056,5 @@
     }
   ],
   "failures": [],
-  "at": "2026-12-06T01:05:57.308Z"
+  "at": "2026-12-06T01:09:46.017Z"
 }

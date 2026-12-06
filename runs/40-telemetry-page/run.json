@@ -409,6 +409,19 @@
       "status": "fixed",
       "text": "The role cell lists every role a model serves ('L1 controller + L2 workers · remote'); at 1024px it wrapped to three lines and made the row 49px, one pixel over the gate's 48px ceiling.",
       "fix": "The role cell is one line with an ellipsis and the full text in its title attribute, so nothing is lost and the row height holds."
+    },
+    {
+      "id": "F-40-05",
+      "at": "2026-12-06",
+      "found_by": "visual verification — the engine-1440 capture showed an oMLX engine reading 'not exposed by mlx-serve'",
+      "status": "fixed",
+      "text": "The engine gap copy was hard-coded to mlx-serve. With the oMLX adapter connected and its admin API unreachable, the Engine card read 'not exposed by mlx-serve (start it with --metrics)' and 'mlx-serve has no queue view' — naming a different engine than the one on the wire. Not a layout bug; a truth bug, and exactly the class the run exists to prevent.",
+      "fix": "engineGapCopy(kind) chooses the cause by the connected engine: mlx-serve keeps its by-design copy, oMLX says 'not reported - the oMLX admin API is unreachable' and 'admin API: unreachable', unknown says 'not reported'. A unit test asserts an oMLX engine never names mlx-serve (it also caught my first comparison using 'omlx' against a label of 'oMLX').",
+      "evidence": [
+        "docs/assets/runs/40-telemetry-page/verify-ui/engine-1440.png (after)",
+        "packages/ui/src/EvidencePages.ts engineGapCopy",
+        "packages/ui/src/EvidencePages.test.ts"
+      ]
     }
   ],
   "verification": [
@@ -421,6 +434,13 @@
       "layoutReport": "runs/40-telemetry-page/evidence/layout/layout.json",
       "captures": "docs/assets/runs/40-telemetry-page/verify-ui/*.png (models/routing/activity/engine at 1440, 1280, 929 and 390)",
       "limits": "This pass covers the pages that exist. The Telemetry tab does not exist yet, so its own visual and DevTools dispatch evidence is still S6 work."
+    },
+    {
+      "at": "2026-12-06T09:20:00+08:00",
+      "tool": "scripts/verify-ui.mjs --run runs/40-telemetry-page/run.json (after the gap-copy fix)",
+      "result": "PASS",
+      "detail": "layout PASS over 100 probes at 20 widths; three tabs rendered on a fresh instance; the Engine card now names the oMLX admin API for its own gap.",
+      "report": "docs/assets/runs/40-telemetry-page/verify-ui/report.json"
     }
   ],
   "verificationPlan": {

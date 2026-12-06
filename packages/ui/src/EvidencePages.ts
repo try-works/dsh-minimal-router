@@ -536,11 +536,50 @@ export const MODELS_GAP_NOTE =
 export const MODELS_MEMORY_GAP_VALUE = "not reported"
 export const MODELS_MEMORY_GAP_SUB = "mlx-serve reports memory only when started with --metrics"
 
-/** The Engine memory fact cause (lead-reviewed). */
-export const ENGINE_MEMORY_GAP = "not exposed by mlx-serve (start it with --metrics)"
-/** The Engine pressure and waiting fact causes (lead-reviewed). */
-export const ENGINE_PRESSURE_GAP = "not exposed by mlx-serve"
-export const ENGINE_WAITING_GAP = "mlx-serve has no queue view"
+/**
+ * F-40-05 (found by visual verification): the gap copy was hard-coded to mlx-serve, so
+ * an oMLX engine whose admin API was unreachable also read "not exposed by mlx-serve" -
+ * naming a different engine than the one connected. The cause now belongs to the kind:
+ * mlx-serve does not expose these by design; oMLX does, so a missing reading there is an
+ * unreachable admin API (an evidence problem, not a capability gap).
+ */
+const isGapEngine = (kind: string | null | undefined): boolean => engineKindLabel(kind) === "mlx-serve"
+
+export const engineGapCopy = (kind: string | null | undefined): {
+  readonly memory: string
+  readonly pressure: string
+  readonly waiting: string
+  readonly adminLine: string
+} => {
+  if (isGapEngine(kind)) {
+    return {
+      memory: "not exposed by mlx-serve (start it with --metrics)",
+      pressure: "not exposed by mlx-serve",
+      waiting: "mlx-serve has no queue view",
+      adminLine: "admin API: not available on this engine"
+    }
+  }
+  if (engineKindLabel(kind) === "oMLX") {
+    return {
+      memory: "not reported - the oMLX admin API is unreachable",
+      pressure: "not reported - the oMLX admin API is unreachable",
+      waiting: "not reported - the oMLX admin API is unreachable",
+      adminLine: "admin API: unreachable"
+    }
+  }
+  return {
+    memory: "not reported",
+    pressure: "not reported",
+    waiting: "not reported",
+    adminLine: "admin API: not reported"
+  }
+}
+
+/** The Engine memory fact cause for an mlx-serve engine (lead-reviewed). */
+export const ENGINE_MEMORY_GAP = engineGapCopy("mlx-serve").memory
+/** The Engine pressure and waiting fact causes for an mlx-serve engine (lead-reviewed). */
+export const ENGINE_PRESSURE_GAP = engineGapCopy("mlx-serve").pressure
+export const ENGINE_WAITING_GAP = engineGapCopy("mlx-serve").waiting
 /** The fallback cause for a snapshot that simply is not there (composed copy). */
 export const ENGINE_FACT_NOT_CAPTURED = "not captured"
 
@@ -1869,10 +1908,12 @@ export const EnginePage = Html.component({
     // engine cannot report shows its cause instead of reading as zero.
     const engineKind = enginePayloadKind(payload)
     const adminAbsent = engineAdminAbsent(payload)
+    // F-40-05: the cause follows the connected engine, never a fixed label.
+    const gapCopy = engineGapCopy(enginePayloadKind(payload))
     const capabilityDrift =
       capabilityReport !== null && capabilityReport !== undefined && capabilityReport.drift !== null && capabilityReport.drift !== undefined
     const engineMetaLine = adminAbsent
-      ? engineAdminFactLine()
+      ? gapCopy.adminLine
       : capabilityDrift
         ? "capability drift: the engine report disagrees with the adapter"
         : null
@@ -1883,9 +1924,9 @@ export const EnginePage = Html.component({
     const memoryMax = telemetrySnapshot?.activity.memoryMaxBytes ?? null
     const pressureLevel = telemetrySnapshot?.pressureLevel ?? null
     const waitingCount = telemetrySnapshot?.activity.waitingRequests ?? null
-    const memoryFact = adminAbsent ? ENGINE_MEMORY_GAP : engineMemoryFact(memoryUsed, memoryMax)
-    const pressureFact = adminAbsent ? ENGINE_PRESSURE_GAP : enginePressureFact(pressureLevel)
-    const waitingFact = adminAbsent ? ENGINE_WAITING_GAP : engineWaitingFact(waitingCount)
+    const memoryFact = adminAbsent ? gapCopy.memory : engineMemoryFact(memoryUsed, memoryMax)
+    const pressureFact = adminAbsent ? gapCopy.pressure : enginePressureFact(pressureLevel)
+    const waitingFact = adminAbsent ? gapCopy.waiting : engineWaitingFact(waitingCount)
     return PageFrame(h, {
       // D6 (P6, boards 17RD-0/17VD-0): the board puts Test/Save at the page
       // bottom, so they go in the frame's footer action cluster (DEC-34-03 keeps

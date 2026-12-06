@@ -27,6 +27,7 @@ import {
   decisionSkips,
   engineAdminAbsent,
   engineAdminFactLine,
+  engineGapCopy,
   engineKindFact,
   engineKindLabel,
   engineMemoryFact,
@@ -496,4 +497,23 @@ test("status page keeps the page body every page shares", () => {
   const around = source.slice(Math.max(0, index - 900), index)
   assert.match(around, /h\.div\.class\("page-body"\)\.children\(/u,
     "the status surface is wrapped in .page-body, like every other page")
+})
+
+// F-40-05 (found by visual verification): the gap copy was hard-coded to mlx-serve, so
+// an oMLX engine with an unreachable admin API also read "not exposed by mlx-serve" -
+// naming a different engine than the one connected.
+test("gap copy follows the connected engine, never a fixed label", () => {
+  const mlx = engineGapCopy("mlx-serve")
+  assert.match(mlx.memory, /not exposed by mlx-serve \(start it with --metrics\)/u)
+  assert.match(mlx.waiting, /mlx-serve has no queue view/u)
+  assert.equal(mlx.adminLine, "admin API: not available on this engine")
+
+  const omlx = engineGapCopy("omlx")
+  assert.doesNotMatch(omlx.memory, /mlx-serve/u, "an oMLX engine never names mlx-serve")
+  assert.match(omlx.memory, /oMLX admin API is unreachable/u)
+  assert.equal(omlx.adminLine, "admin API: unreachable")
+
+  const unknown = engineGapCopy(null)
+  assert.equal(unknown.memory, "not reported")
+  assert.equal(unknown.adminLine, "admin API: not reported")
 })
