@@ -338,6 +338,13 @@
       "rationale": "Two admin clients in one change would make the diff unreviewable; the advisor confirmed nothing imports it.",
       "decidedBy": "lead",
       "decidedAt": "2026-12-06"
+    },
+    {
+      "id": "DEC-39-08",
+      "decision": "Owner approved the Telemetry page proposal (2026-12-06), as drawn: KPIs = median decode, p90 decode, remote share, median decision; charts live from the ledger (foldkit-viz SVG, no client JS), default range 7d; eighth tab after Roles; a compact speed strip on the Engine page and the routing ceiling card; 48-point scatter and quiet hours omitted with a note; mobile fits to width.",
+      "rationale": "Owner answers A1-A9: A1 as drawn, A2 live, A3 7d, A4 delete loose boards, A5 eighth tab, A6 compact strip, A7 agree, A8 keep fit, A9 show not-reported with cause.",
+      "decidedBy": "Owner (2026-12-06)",
+      "decidedAt": "2026-12-06"
     }
   ],
   "analysis": {
@@ -441,8 +448,8 @@
       "liveCheck": "createLocalBackend({kind:'mlx-serve'}) against the running engine returned engineMax 1, headroomRatio null, 13 snapshot keys - real integration, not a fixture"
     }
   },
-  "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived.",
-  "nextAction": "Wait for r39-ui, integrate the copy + scene tests, then S4 (Paper R2/R6 rows) and S6 (r39-verify in an isolated instance with DevTools and 1440/390 captures).",
+  "notes": "Owner corrections (2026-12-06): the workflow file is 01M886MM65ERCVH3JBN3RP81N8 and the run page is built from the p-A-0 template — all seven RT boards were copied onto the run page and RT1 (identity, summary, stage checklist, requirement/analysis/implementation/evidence/summary/verification/review boxes) filled with Run 39 content. The T1 card 1B3M-0 sits in the In-progress column of the real board 7DW-0. The duplicate file created in error is archived. Telemetry page proposal approved 2026-12-06 (DEC-39-08): page p-1I-0 holds the 1440 page (1C1U-0), the 390 page (1CL5-0) and the three states (1CCP-0); the five loose chart boards were deleted by the Owner. Default range is now 7d on both boards.",
+  "nextAction": "Telemetry page implementation slice: ledger-derived series, 7d default, foldkit-viz SVG, Story+Scene tests; then r39-ui integration and S6 verification.",
   "findings": [],
   "verification": [],
   "agents": [
