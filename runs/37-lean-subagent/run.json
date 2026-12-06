@@ -12,15 +12,25 @@
     "pageId": "p-1G-0",
     "pageName": "Run 37 — 37-lean-subagent",
     "boards": {
-      "RT1": "1B1O-0"
+      "RT1": "1DBJ-0",
+      "RT2": "1DHP-0",
+      "RT6": "1DJH-0",
+      "RT8": "1DLE-0",
+      "superseded": "1B1O-0"
     },
-    "t1Column": "Ready",
+    "t1Column": "Review",
     "t1Card": "1B27-0",
     "r9Card": "1B2D-0",
     "r9Capture": "docs/assets/runs/37-lean-subagent/decisions/DEC-37-08-context-window.jpg",
     "r9CardF3708": "1B2V-0",
     "r9CaptureF3708": "docs/assets/runs/37-lean-subagent/decisions/F-37-08-local-floor.jpg",
-    "verificationCard": "1B33-0"
+    "verificationCard": "1B33-0",
+    "template": {
+      "from": "p-A-0",
+      "boards": "RT1 copied 2026-12-06; RT2/RT6/RT8 copied as scaffolds"
+    },
+    "rebuiltAt": "2026-12-06",
+    "rebuildReason": "The page carried a single hand-built board instead of the RT1 template, so the Owner could not trust or review its state. RT1 was copied from p-A-0 and filled from this run.json; the old board is renamed SUPERSEDED and moved out of the reading path."
   },
   "stages": {
     "S1": {
@@ -1354,6 +1364,14 @@
         "card": "1B3E-0",
         "position": "T5 intent backlog"
       }
+    }
+  ],
+  "todos": [
+    {
+      "id": "P37-1",
+      "text": "Paper page rebuilt from the RT1 template (1DBJ-0) and filled from run.json",
+      "status": "done",
+      "at": "2026-12-06"
     }
   ]
 }
