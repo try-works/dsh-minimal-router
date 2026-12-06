@@ -20,7 +20,10 @@
       "used": "RT1 copied from the template and filled"
     },
     "boards": {
-      "RT1": "1CT8-0"
+      "RT1": "1CT8-0",
+      "RT2": "1DM5-0",
+      "RT6": "1DNX-0",
+      "RT8": "1DPU-0"
     },
     "t1Card": "1CZE-0",
     "t1Column": "In progress",
@@ -121,7 +124,34 @@
     },
     "S6": {
       "status": "pending",
-      "label": "Verification"
+      "label": "Verification",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "new dsh instance/profile on its own port (scripts/verify-ui.mjs)",
+          "status": "pending"
+        },
+        {
+          "id": "S6-2",
+          "text": "DevTools --dispatch session: get_state -> dispatch -> wait -> diff_state",
+          "status": "pending"
+        },
+        {
+          "id": "S6-3",
+          "text": "visual verification at 1440 and 390 against the approved p-1I-0 boards, captures saved",
+          "status": "pending"
+        },
+        {
+          "id": "S6-4",
+          "text": "read report.json back; record the failures it found, not only the passes",
+          "status": "pending"
+        },
+        {
+          "id": "S6-5",
+          "text": "independent verifier subagent (not the author) reaches the surface",
+          "status": "pending"
+        }
+      ]
     },
     "S7": {
       "status": "pending",
@@ -179,7 +209,8 @@
       "acceptance": [
         "Telemetry after Roles",
         "four KPIs: median decode, p90 decode, remote share, median decision",
-        "390 fits to width with no hidden horizontal scroll"
+        "390 fits to width with no hidden horizontal scroll",
+        "verified in a separate dsh instance at 1440 and 390 with saved captures"
       ],
       "status": "uncovered",
       "implementation": [
@@ -200,7 +231,8 @@
       "acceptance": [
         "empty state is one line plus the range control",
         "on an engine without memory the memory KPI reads 'not reported' with the cause",
-        "a range change keeps the previous series with a 'reading 7d …' line"
+        "a range change keeps the previous series with a 'reading 7d …' line",
+        "each state is exercised through DevTools dispatch (get_state -> dispatch -> wait -> diff_state) in the isolated instance"
       ],
       "status": "uncovered",
       "implementation": [
@@ -338,8 +370,28 @@
     },
     "foldkitViz": "Vendored 3.0.0 (tarball sha256 6b82943f…, MIT, 160 files). plot exports compilePlot/plotTable; svg/plot exports plotHtml/plotSvg. Rendered a real 6-band chart with a floor rule from the vendored build (3.4 kB SVG with an accessible summary). One patch needed: the published devDependencies carry \"@opsydyn/effect-three\": \"workspace:*\", which pnpm rejects outside its monorepo."
   },
-  "notes": "Created 2026-12-06 after the Owner approved both Run 39 and the Telemetry design. Run 39 is closed as approved; this run implements its proposal.",
+  "notes": "Created 2026-12-06 after the Owner approved both Run 39 and the Telemetry design. Run 39 is closed as approved; this run implements its proposal. 2026-12-06: the Owner restated the verification bar - a separate dsh instance, a DevTools dispatch session, and visual captures at 1440 and 390. Recorded as verificationPlan and in S6; it runs when the page exists, not before.",
   "nextAction": "S3-4: the host evidence series over the 7d window and the payload schema, then the page.",
   "findings": [],
-  "verification": []
+  "verification": [],
+  "verificationPlan": {
+    "status": "pending — runs at S6, not before the page exists",
+    "required": [
+      "A SEPARATE dsh instance: node scripts/verify-ui.mjs --run runs/40-telemetry-page/run.json creates its own data dir and boots its own `dsh web` on a random port (52280+). The author's running app and any preview harness do not count.",
+      "DevTools dispatch evidence: the Effect UI DevTools server on port 4774 with --dispatch, the page opened with localStorage.routerDevtools = \"1\", then get_state -> dispatch -> wait -> diff_state with a cross-check. Recorded as a session, not a screenshot of a log.",
+      "Visual UI verification at 1440 and 390: real captures of the running host, saved under docs/assets/runs/40-telemetry-page/verify-ui, compared against the approved design on p-1I-0 (1C1U-0 desktop, 1CL5-0 mobile). Code, tests and a Paper screenshot are not visual acceptance.",
+      "The report: report.json from the harness, read back, with the gates it ran and the failures it found (a clean run is not the same as no report).",
+      "An independent verifier subagent, not the author: it exercises the real surface and records the commands; if it cannot reach the surface the run stays at Review."
+    ],
+    "artefacts": {
+      "harness": "scripts/verify-ui.mjs",
+      "devtoolsSession": "scripts/devtools-session-390.mjs (390 pass)",
+      "design": {
+        "desktop": "1C1U-0",
+        "mobile": "1CL5-0",
+        "states": "1CCP-0"
+      },
+      "capturesDir": "docs/assets/runs/40-telemetry-page/verify-ui"
+    }
+  }
 }
