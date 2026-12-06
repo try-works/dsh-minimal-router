@@ -1,0 +1,2661 @@
+{
+  "run": "40-telemetry-page",
+  "instance": {
+    "port": 52430,
+    "cdpPort": 9478,
+    "dataDir": "/tmp/layout-check-1796518286109"
+  },
+  "servedBuildId": {
+    "banner": null,
+    "scripts": [
+      "http://127.0.0.1:52430/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=5cd99ef609f9",
+      "http://127.0.0.1:52430/assets/index-Ciz7DZxv.js"
+    ],
+    "client": "http://127.0.0.1:52430/plugins/??@deepseek-ai/dsh-client-modules/client.js&rev=5cd99ef609f9"
+  },
+  "probes": [
+    {
+      "width": 1440,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1440,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1440,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1440,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 336,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 336
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-role",
+          "w": 80
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 150
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 90
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 120
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 80
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1440,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1361,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1361,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1361,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1361,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 257,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 257
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-role",
+          "w": 80
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 150
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 90
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 120
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 80
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1361,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1360,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1360,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1360,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1360,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 256,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 256
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-role",
+          "w": 80
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 150
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 90
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 120
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 80
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1360,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1280,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1280,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1280,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1280,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 176,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 176
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-role",
+          "w": 80
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 150
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 90
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 120
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 80
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1280,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1181,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1181,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1181,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1181,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 140,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 140
+        },
+        {
+          "c": "router-activity-model",
+          "w": 150
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 132
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 79
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 105
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 70
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1181,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1180,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1180,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1180,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1180,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 204,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 204
+        },
+        {
+          "c": "router-activity-model",
+          "w": 120
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 110
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1180,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1101,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1101,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1101,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1101,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 148,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 148
+        },
+        {
+          "c": "router-activity-model",
+          "w": 120
+        },
+        {
+          "c": "router-activity-role",
+          "w": 65
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 102
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 65
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 67
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1101,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1100,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1100,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1100,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1100,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 244,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 244
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1100,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1024,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1024,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1024,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1024,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 168,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 168
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1024,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 1000,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1000,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1000,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1000,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 368,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 368
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 1000,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 929,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 929,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 929,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 929,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 297,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 297
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 929,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 901,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 901,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 901,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 901,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 269,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 269
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 70
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 901,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 900,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 900,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 900,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 900,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 338,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 338
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 900,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 761,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 761,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 761,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 761,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 44,
+      "requestWidth": 255,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 56
+        },
+        {
+          "c": "router-request",
+          "w": 255
+        },
+        {
+          "c": "router-activity-model",
+          "w": 110
+        },
+        {
+          "c": "router-activity-role",
+          "w": 70
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 100
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 72
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 761,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 760,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 760,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 760,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 760,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 57,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 40
+        },
+        {
+          "c": "router-request",
+          "w": 474
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-role",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 173
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 760,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 621,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 57,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 40
+        },
+        {
+          "c": "router-request",
+          "w": 335
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-role",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 173
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 621,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 620,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 57,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 40
+        },
+        {
+          "c": "router-request",
+          "w": 334
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-role",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 173
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 620,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 561,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 71,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 40
+        },
+        {
+          "c": "router-request",
+          "w": 275
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-role",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 173
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 561,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 560,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 71,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 40
+        },
+        {
+          "c": "router-request",
+          "w": 274
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-role",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 173
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 560,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    },
+    {
+      "width": 390,
+      "tab": "Overview",
+      "activeTab": "overview",
+      "visibleTabs": [
+        "overview"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-overview",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 390,
+      "tab": "Models",
+      "activeTab": "models",
+      "visibleTabs": [
+        "models"
+      ],
+      "hasRoot": false,
+      "expectedRoot": ".page-body",
+      "stateText": "neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng",
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 390,
+      "tab": "Routing",
+      "activeTab": "routing",
+      "visibleTabs": [
+        "routing"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 390,
+      "tab": "Activity",
+      "activeTab": "activity",
+      "visibleTabs": [
+        "activity"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".page-body",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": 0,
+      "maxRow": 89,
+      "requestWidth": 0,
+      "cells": [
+        {
+          "c": "router-time",
+          "w": 40
+        },
+        {
+          "c": "router-request",
+          "w": 279
+        },
+        {
+          "c": "router-activity-model",
+          "w": 0
+        },
+        {
+          "c": "router-activity-role",
+          "w": 0
+        },
+        {
+          "c": "router-activity-gate",
+          "w": 0
+        },
+        {
+          "c": "router-activity-policy",
+          "w": 0
+        },
+        {
+          "c": "router-activity-outcome",
+          "w": 173
+        },
+        {
+          "c": "router-activity-decision",
+          "w": 0
+        }
+      ],
+      "skippedCustom": [],
+      "skippedCount": 0
+    },
+    {
+      "width": 390,
+      "tab": "Engine",
+      "activeTab": "engine",
+      "visibleTabs": [
+        "engine"
+      ],
+      "hasRoot": true,
+      "expectedRoot": ".router-engine-grid",
+      "stateText": null,
+      "overflowing": [],
+      "overflowCount": 0,
+      "tableScroll": null,
+      "maxRow": 0,
+      "requestWidth": null,
+      "cells": [],
+      "skippedCustom": [
+        "input.router-input",
+        "input.router-input"
+      ],
+      "skippedCount": 2
+    }
+  ],
+  "failures": [
+    "1440px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1361px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1360px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1280px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1181px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1180px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1101px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1100px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1024px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "1000px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "929px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "901px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "900px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "761px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "760px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "621px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "620px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "561px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "560px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)",
+    "390px Models: no .page-body in the active wrapper (state: neutralNo models evidence yetStart a model in the backend, then Refresh.Open Eng)"
+  ],
+  "at": "2026-12-06T00:54:00.078Z"
+}

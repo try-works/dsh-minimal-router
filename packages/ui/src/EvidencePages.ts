@@ -736,7 +736,12 @@ export const EvidenceStatus = Html.component({
     // slot is actions-only, and no read-only page carries a status line.
     return PageFrame(h, {
       props: { variant: variant ?? "railless" },
+      // Run 40 (F-40-01, found by the layout gate): a status page is still a page.
+      // Without this wrapper the loading/empty/error surface had no .page-body, so
+      // it fell outside the page grid the other tabs use and no layout check could
+      // verify it. The frame's body is the grid every page shares.
       slots: { content: [
+      h.div.class("page-body").children(
       RouterState(h, {
         key: "evidence-state",
         props: {
@@ -750,6 +755,7 @@ export const EvidenceStatus = Html.component({
         },
         slots: { actions }
       })
+      )
       ]
       }
     })

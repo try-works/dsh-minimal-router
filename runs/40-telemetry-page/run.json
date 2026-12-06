@@ -372,7 +372,29 @@
   },
   "notes": "Created 2026-12-06 after the Owner approved both Run 39 and the Telemetry design. Run 39 is closed as approved; this run implements its proposal. 2026-12-06: the Owner restated the verification bar - a separate dsh instance, a DevTools dispatch session, and visual captures at 1440 and 390. Recorded as verificationPlan and in S6; it runs when the page exists, not before.",
   "nextAction": "S3-4: the host evidence series over the 7d window and the payload schema, then the page.",
-  "findings": [],
+  "findings": [
+    {
+      "id": "F-40-01",
+      "at": "2026-12-06",
+      "found_by": "scripts/verify-ui.mjs layout gate, in the isolated instance (first verification run after the DSH restart)",
+      "status": "fixed",
+      "text": "The loading/empty/error surface rendered PageFrame content directly, with no .page-body wrapper. Every other page carries the page grid, so a tab showing a status surface had no body element: layout-check reported 'no .page-body in the active wrapper' for Models at all 20 probed widths (1440 down to 390). Earlier runs never caught it because Models was in the 'partial' state then (a remote model was configured), so the real page rendered instead of the status surface.",
+      "fix": "The status surface is now wrapped in h.div.class('page-body') like every other page. A regression test asserts the wrapper at the render source, since Story exposes no markup accessor in this snapshot. The layout gate re-run is the live proof.",
+      "evidence": [
+        "runs/40-telemetry-page/evidence/layout/layout.json (before: 20/20 Models probes hasRoot=false)",
+        "packages/ui/src/EvidencePages.ts",
+        "packages/ui/src/EvidencePages.test.ts"
+      ]
+    },
+    {
+      "id": "F-40-02",
+      "at": "2026-12-06",
+      "found_by": "lead, after the Owner restarted DSH",
+      "status": "open — Owner decision",
+      "text": "The desktop profile loads @try-works/dsh-minimal-router@0.2.10 from npm, so the app the Owner restarted does NOT run this repo's working tree: the new Engine/Models copy and the /api/router/telemetry route are not in it. Only the router-test profile (link:/Users/erik/DEV/dsh-local-router/packages/plugin) exercises the tree, which is what verify-ui uses.",
+      "fix": "Needs a decision: link the desktop profile to the repo, or publish 0.2.11 and reinstall. Until then, live-app claims must be read as claims about 0.2.10."
+    }
+  ],
   "verification": [],
   "verificationPlan": {
     "status": "pending — runs at S6, not before the page exists",

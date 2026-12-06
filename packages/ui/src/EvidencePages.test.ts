@@ -479,3 +479,19 @@ test("evidence pages: the concurrency line quotes the engine ceiling", () => {
   const source = readFileSync(new URL("./EvidencePages.ts", import.meta.url), "utf8")
   assert.match(source, /active · limit \$\{Number\.isFinite\(snapshot\.engineMax\)/u)
 })
+
+// Run 40 F-40-01: the layout gate found that a loading/empty/error surface had no
+// .page-body, so it sat outside the page grid every other tab uses and no layout
+// check could measure it. A status page is still a page.
+test("status page keeps the page body every page shares", () => {
+  // The layout gate (scripts/layout-check.mjs) requires .page-body inside the active
+  // tab wrapper for every page that is not Overview or Engine. The status surface is
+  // also a page, so it must carry the same grid. Story exposes no markup accessor in
+  // this snapshot, so the invariant is asserted on the render source itself.
+  const source = readFileSync(new URL("./EvidencePages.ts", import.meta.url), "utf8")
+  const index = source.indexOf('key: "evidence-state",')
+  assert.ok(index > 0, "the status surface exists")
+  const around = source.slice(Math.max(0, index - 900), index)
+  assert.match(around, /h\.div\.class\("page-body"\)\.children\(/u,
+    "the status surface is wrapped in .page-body, like every other page")
+})
