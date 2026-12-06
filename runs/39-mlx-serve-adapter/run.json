@@ -519,11 +519,19 @@
       "verdict": "approve"
     }
   ],
-  "approvedBy": "Owner",
-  "approvedAt": "2026-12-06",
   "closeout": {
     "status": "done",
     "receipt": "Owner approved run 39 on 2026-12-06. Contract suite green on both engines (25/25), plugin 472/472, tsc clean; mlx-serve source verified against the live engine (engineMax 1, headroomRatio null, 13-key snapshot). T1 card 1B3M-0 moved to Done; RT1 reads 'Done · approved 2026-12-06'.",
     "at": "2026-12-06"
+  },
+  "stateMachineGate": "pre-policy",
+  "stateMachineImpact": {
+    "none": true,
+    "reason": "Run 39 added an engine adapter behind the existing routing state machine; no state, transition or guard changed."
+  },
+  "review": {
+    "userApproval": "approved",
+    "approvedBy": "Owner",
+    "approvedAt": "2026-12-06"
   }
 }
