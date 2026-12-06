@@ -14,6 +14,9 @@ Every number in this README was measured on a live install (macOS, oMLX 0.8.3 se
 - **Spawns small children.** A worker/assistant runs the plugin's **lean preset**, gets the **role's context window**, and receives large tool results as **references**, not bodies.
 - **Explains itself.** A ledger records one row per decision; the UI (Overview / Models / Routing / Activity / Engine / Context / Roles) shows the reasoning and the live numbers.
 
+<img width="2314" height="1309" alt="image" src="https://github.com/user-attachments/assets/4ed11c74-bb0a-4d58-ab34-fcc73c0de825" />
+
+
 ## How it works
 
 | Piece | What it does |
