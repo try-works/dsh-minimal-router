@@ -9,6 +9,9 @@ service dsh-router-host on node {
   call connection
   call dsh-llm
   call dsh-settings
+  call engine-selector
+  call engine-snapshot
+  call mlx-serve
   call omlx
   call web-server
   write connection-credentials
@@ -19,7 +22,19 @@ service dsh-router-host on node {
   write tool-results
 }
 service dsh-settings on node
+service engine-selector on typescript {
+  call engine-source-contract
+  call mlx-serve-source
+  call omlx-source
+}
+service engine-snapshot on typescript {
+  call engine-source-contract
+}
+service engine-source-contract on typescript
+service mlx-serve on node
+service mlx-serve-source on node
 service omlx on node
+service omlx-source on node
 service web-server on node
 store connection-credentials on json
 store ledger on jsonl
@@ -47,8 +62,15 @@ rule no call to dsh-settings except from dsh-router-host
 #  - on agent/created and again on agent/status (running) the host selects the
 #    role's lean preset through agent-presets.
 #
+# Run 39 added a second engine behind one source contract: engine-selector picks exactly
+# one source from connection.kind, each source owns its engine's wire shapes, and
+# engine-snapshot turns any source into the one snapshot shape the host consumes. The
+# boundary is unchanged - the client never reaches an engine, and neither engine is called
+# except from the host (which owns its sources and the transport adapter).
+#
 # Rules: the client never talks to the engine or a provider directly - only the
 # host does (AGENTS: backend boundary).
+rule no call to mlx-serve except from dsh-router-host
 rule no call to omlx except from dsh-router-host
 rule no write to connection-credentials except from dsh-router-host
 rule no write to ledger except from dsh-router-host

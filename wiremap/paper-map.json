@@ -65,7 +65,30 @@
     ],
     "tool-results": [
       "GBG-0"
+    ],
+    "engine-selector": [
+      "GBG-0",
+      "4Z8-0"
+    ],
+    "engine-source-contract": [
+      "GBG-0",
+      "56S-0"
+    ],
+    "engine-snapshot": [
+      "GBG-0",
+      "56S-0"
+    ],
+    "mlx-serve": [
+      "4Z8-0",
+      "GBG-0"
+    ],
+    "mlx-serve-source": [
+      "GBG-0"
+    ],
+    "omlx-source": [
+      "GBG-0",
+      "56S-0"
     ]
   },
-  "note": "Every wiremap node names the p-3-0 architecture board that documents it. scripts/wiremap.test.mjs fails when a node is unmapped, when a mapped board is not declared here, or when a board is missing from wiremap/paper-snapshot.json. Refresh the snapshot (via the Paper MCP) after changing the architecture boards; the model itself is never edited to silence a mismatch."
+  "note": "Every wiremap node names the p-3-0 architecture board that documents it. scripts/wiremap.test.mjs fails when a node is unmapped, when a mapped board is not declared here, or when a board is missing from wiremap/paper-snapshot.json. Refresh the snapshot (via the Paper MCP) after changing the architecture boards; the model itself is never edited to silence a mismatch. Run 39 added the engine layer (selector, contract, snapshot, two sources, the second engine); those nodes map to A8 (host routing and LocalBackend) and A1 (system context) because that is where the host and its engines are documented."
 }

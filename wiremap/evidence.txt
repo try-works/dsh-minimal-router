@@ -22,6 +22,9 @@ service dsh-router-host {
   call connection at packages/plugin/lib/index.js | return connection.requestRejection({ headers: req.headers })
   call dsh-llm at packages/plugin/lib/index.js | ctx.llm.registerAdapter(["engine", "omlx", ...ROLE_PROVIDER_IDS], engineAdapter)
   call dsh-settings at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)
+  call engine-selector at packages/plugin/lib/index.js | import { selectEngineSource } from "./engines/select.js"
+  call engine-snapshot at packages/plugin/lib/backend.js | createSnapshotReader(source, { now: options.now })
+  call mlx-serve at packages/plugin/lib/engine-adapter.js | response = await doFetch(base + "/chat/completions", { method: "POST", headers, body: JSON.stringify(payload), signal: options?.signal })
   call omlx at packages/plugin/lib/engine-adapter.js | const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
   call web-server at packages/plugin/lib/index.js | ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))
   write connection-credentials at packages/plugin/lib/index.js | const connectionFile = path.join(dataDir, "connection.json")
@@ -35,9 +38,37 @@ service dsh-settings {
   at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)
   on node at packages/plugin/lib/index.js | await service.update("subagent", { maxDepth }, revision)
 }
+service engine-selector {
+  at packages/plugin/lib/engines/select.js | export const selectEngineSource = (connection, options = {}) => {
+  on typescript at packages/plugin/lib/engines/select.js | export const engineKindOf = (connection) => {
+  call engine-source-contract at packages/plugin/lib/engines/select.js | import { ENGINE_KINDS } from "./contract.js"
+  call mlx-serve-source at packages/plugin/lib/engines/select.js | import { createMlxServeSource } from "./mlx-serve.js"
+  call omlx-source at packages/plugin/lib/engines/select.js | import { createOmlxSource } from "./omlx.js"
+}
+service engine-snapshot {
+  at packages/plugin/lib/engines/snapshot.js | export const snapshotFromSource = async (source, { now = Date.now } = {}) => {
+  on typescript at packages/plugin/lib/engines/snapshot.js | export const checkSnapshot = (snapshot) => {
+  call engine-source-contract at packages/plugin/lib/engines/snapshot.js | const [catalogue, contract, activity, memory] = await Promise.all([
+}
+service engine-source-contract {
+  at packages/plugin/lib/engines/contract.js | export const SOURCE_MEMBERS = Object.freeze([
+  on typescript at packages/plugin/lib/engines/contract.js | export const ENGINE_KINDS = Object.freeze(["omlx", "mlx-serve"])
+}
+service mlx-serve {
+  at packages/plugin/lib/engines/mlx-serve.js | const response = await doFetch(base + path, { ...init, headers })
+  on node at packages/plugin/lib/engines/mlx-serve.js | const { status, body } = await request("/v1/models")
+}
+service mlx-serve-source {
+  at packages/plugin/lib/engines/mlx-serve.js | export const createMlxServeSource = ({ getConnection, fetchImpl, now = Date.now } = {}) => {
+  on node at packages/plugin/lib/engines/mlx-serve.js | const base = trimBase(connection.endpoint)
+}
 service omlx {
   at packages/plugin/lib/engine-adapter.js | const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
   on node at packages/plugin/lib/engine-adapter.js | const adminUrl = engineAdminBaseUrl(connectionOf()?.endpoint) + "/models"
+}
+service omlx-source {
+  at packages/plugin/lib/engines/omlx.js | export const createOmlxSource = ({ getConnection, fetchImpl, now = Date.now } = {}) => {
+  on node at packages/plugin/lib/engines/omlx.js | const admin = () => engineAdminBaseUrl(connectionOf().endpoint)
 }
 service web-server {
   at packages/plugin/lib/index.js | ctx.inject(["webServer"], (webCtx) => mountEvidenceRoutes(webCtx))

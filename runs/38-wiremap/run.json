@@ -137,12 +137,13 @@
       ],
       "status": "covered",
       "implementation": [
-        "wiremap/model.txt (14 nodes, 9 rules)",
-        "wiremap/evidence.txt (every edge cites file:line)"
+        "wiremap/model.txt — 20 nodes, 10 rules, including the run 39 engine layer (engine-selector, engine-source-contract, engine-snapshot, omlx-source, mlx-serve-source, mlx-serve)",
+        "wiremap/evidence.txt — every node and edge cites a verbatim line"
       ],
       "tests": [
         "scripts/wiremap.test.mjs 'R-38-01/02/03 · the wiremap model matches the code'",
-        "'R-38-01 · the model and its evidence are committed'"
+        "'R-38-01 · the model and its evidence are committed'",
+        "wiremap check green on the extended model"
       ],
       "reviews": [
         "pending — S6"
@@ -243,7 +244,7 @@
       ]
     }
   ],
-  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review.",
+  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review. 2026-12-06: implemented the completeness duty - the model now covers the run 39 engine layer (20 nodes, 10 rules, wiremap check green).",
   "nextAction": "S6: independent review of the model, the gate and the Paper mapping; then Owner approval for Done.",
   "version": 1,
   "reviews": [
@@ -258,5 +259,21 @@
   "stateMachineImpact": {
     "status": "none",
     "reason": "Run 38 adds a checked architecture model and its Paper mapping; no routing state, transition or guard changed."
-  }
+  },
+  "findings": [
+    {
+      "id": "F-38-01",
+      "at": "2026-12-06",
+      "status": "fixed",
+      "text": "The model was complete for the pre-run-39 wiring: the engine layer the run 39 shipped (selector, source contract, snapshot reader, the two sources and the second engine) was not modelled at all, and the gate cannot see absence. Completeness was deferred to review by design - this is that review.",
+      "fix": "Six nodes and the host edges added with verbatim evidence; a new rule states the boundary for the second engine (no call to mlx-serve except from dsh-router-host); every new node mapped on p-3-0 (A8 and A1) so R-38-04 keeps failing on an unmapped node."
+    },
+    {
+      "id": "F-38-02",
+      "at": "2026-12-06",
+      "status": "open-for-owner",
+      "text": "The p-3-0 A8 board still describes M2 host routing only; it does not yet name the engine layer as a band. The model now points at A8 for those nodes, which is the right board, but the board itself has not been redrawn.",
+      "fix": "Follow-up: redraw A8 with an engine band (sources, selector, snapshot) once the Owner approves a canonical architecture change."
+    }
+  ]
 }
