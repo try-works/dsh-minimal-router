@@ -5,13 +5,11 @@ import {
   decodeHealth,
   decodeModelsPayload,
   decodeRoutingPayload,
-  decodeTelemetryPayload,
   type ActivityPayload,
   type EnginePayload,
   type Health,
   type ModelsPayload,
-  type RoutingPayload,
-  type TelemetryPayload
+  type RoutingPayload
 } from "../../domain/src/evidence.ts"
 
 /**
@@ -21,8 +19,8 @@ import {
  * with ?probe=1, so the UI never reaches a backend directly.
  */
 
-export type EvidenceTab = "models" | "routing" | "activity" | "engine" | "telemetry"
-export type EvidencePagePayload = ModelsPayload | RoutingPayload | ActivityPayload | EnginePayload | TelemetryPayload
+export type EvidenceTab = "models" | "routing" | "activity" | "engine"
+export type EvidencePagePayload = ModelsPayload | RoutingPayload | ActivityPayload | EnginePayload
 
 export type EvidenceFetchResult =
   | { readonly ok: true; readonly status: number; readonly payload: EvidencePagePayload }
@@ -91,8 +89,6 @@ export const decodeEvidencePayload = (tab: EvidenceTab, value: unknown): Evidenc
   switch (tab) {
     case "models":
       return decodeModelsPayload(body)
-    case "telemetry":
-      return decodeTelemetryPayload(body)
     case "routing":
       return decodeRoutingPayload(body)
     case "activity":
@@ -130,12 +126,6 @@ export const classifyEvidence = (
     if (evidence.ledger.rows.length === 0) return "empty"
     if (evidence.ledger.rows.some((row) => row.gate === undefined || row.surface === undefined)) return "partial"
   }
-  if (tab === "telemetry" && payload.kind === "telemetry") {
-    // No ledger rows and no observations in the window: nothing to draw. A missing
-    // engine reading is partial, not empty - the series still have data.
-    if (payload.view.kpis.decisions === 0 && payload.view.kpis.observations === 0) return "empty"
-    if (payload.view.sources.ledger.available === false || payload.view.sources.observations.available === false) return "partial"
-  }
   if (tab === "engine" && payload.kind === "engine") {
     if (payload.models.length === 0 && payload.health.status === "unknown") return "empty"
     if (payload.health.status === "healthy" && payload.models.length === 0) return "partial"
@@ -170,9 +160,6 @@ export const emptyHint = (tab: EvidenceTab, payload: EvidencePagePayload): strin
   }
   if (tab === "activity" && payload.kind === "activity") {
     return `last 24 h · ${payload.evidence.ledger.rows.length} rows · policy r${rev}`
-  }
-  if (tab === "telemetry" && payload.kind === "telemetry") {
-    return `${payload.view.range} · ${payload.view.kpis.observations} observations · ${payload.view.kpis.decisions} decisions`
   }
   return ""
 }

@@ -66279,93 +66279,11 @@ var EngineSaveErrorSchema = Schema_exports.Struct({
   })
 });
 var EngineSaveResponseSchema = Schema_exports.Union([EnginePayloadSchema, EngineSaveErrorSchema]);
-var TelemetrySourceSchema = Schema_exports.Struct({
-  available: Schema_exports.Boolean,
-  reason: Schema_exports.NullOr(Schema_exports.String)
-});
-var TelemetryBandSchema = Schema_exports.Struct({ band: Schema_exports.String, count: Schema_exports.Number });
-var TelemetrySeriesSchema = Schema_exports.Struct({
-  range: Schema_exports.Literals(["24h", "7d", "all"]),
-  windowStart: Schema_exports.NullOr(Schema_exports.String),
-  fetchedAt: Schema_exports.String,
-  sources: Schema_exports.Struct({ ledger: TelemetrySourceSchema, observations: TelemetrySourceSchema }),
-  kpis: Schema_exports.Struct({
-    medianDecodeTps: Schema_exports.NullOr(Schema_exports.Number),
-    p90DecodeTps: Schema_exports.NullOr(Schema_exports.Number),
-    remoteShare: Schema_exports.NullOr(Schema_exports.Number),
-    medianDecisionMs: Schema_exports.NullOr(Schema_exports.Number),
-    p99DecisionMs: Schema_exports.NullOr(Schema_exports.Number),
-    observations: Schema_exports.Number,
-    decisions: Schema_exports.Number,
-    unavailable: Schema_exports.Array(Schema_exports.String)
-  }),
-  speed: Schema_exports.Struct({
-    available: Schema_exports.Boolean,
-    reason: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
-    n: Schema_exports.Number,
-    bands: Schema_exports.Array(TelemetryBandSchema),
-    over: Schema_exports.optional(Schema_exports.Number),
-    median: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    p90: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    max: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    floor: Schema_exports.optional(Schema_exports.Number),
-    belowFloor: Schema_exports.optional(Schema_exports.Number)
-  }),
-  prompt: Schema_exports.Struct({
-    available: Schema_exports.Boolean,
-    reason: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
-    n: Schema_exports.Number,
-    bands: Schema_exports.Array(TelemetryBandSchema),
-    over: Schema_exports.optional(Schema_exports.Number),
-    median: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    p90: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    max: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    window: Schema_exports.optional(Schema_exports.Number)
-  }),
-  gates: Schema_exports.Struct({
-    available: Schema_exports.Boolean,
-    reason: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
-    total: Schema_exports.optional(Schema_exports.Number),
-    gates: Schema_exports.Array(Schema_exports.Struct({ gate: Schema_exports.String, count: Schema_exports.Number }))
-  }),
-  latency: Schema_exports.Struct({
-    available: Schema_exports.Boolean,
-    reason: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
-    n: Schema_exports.optional(Schema_exports.Number),
-    p50: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    p90: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    p99: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number)),
-    max: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Number))
-  }),
-  traffic: Schema_exports.Struct({
-    available: Schema_exports.Boolean,
-    reason: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
-    hours: Schema_exports.Array(Schema_exports.Struct({ hour: Schema_exports.String, count: Schema_exports.Number, quiet: Schema_exports.Boolean })),
-    quiet: Schema_exports.optional(Schema_exports.Number),
-    busiest: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.Struct({ hour: Schema_exports.String, count: Schema_exports.Number, quiet: Schema_exports.Boolean })))
-  }),
-  scatter: Schema_exports.Struct({
-    available: Schema_exports.Boolean,
-    reason: Schema_exports.optional(Schema_exports.NullOr(Schema_exports.String)),
-    n: Schema_exports.Number,
-    plotted: Schema_exports.optional(Schema_exports.Number),
-    points: Schema_exports.Array(Schema_exports.Struct({ promptTokens: Schema_exports.Number, tps: Schema_exports.Number, model: Schema_exports.NullOr(Schema_exports.String) })),
-    floor: Schema_exports.optional(Schema_exports.Number),
-    xMax: Schema_exports.optional(Schema_exports.Number)
-  })
-});
-var TelemetryPayloadSchema = Schema_exports.Struct({
-  kind: Schema_exports.Literals(["telemetry"]),
-  backend: BackendSchema,
-  evidence: EvidenceSchema,
-  view: TelemetrySeriesSchema
-});
 var EvidencePayloadSchema = Schema_exports.Union([
   ModelsPayloadSchema,
   RoutingPayloadSchema,
   ActivityPayloadSchema,
-  EnginePayloadSchema,
-  TelemetryPayloadSchema
+  EnginePayloadSchema
 ]);
 var HealthSchema = Schema_exports.Struct({
   ok: Schema_exports.Boolean,
@@ -66388,7 +66306,6 @@ var decodeRoutingPayload = Schema_exports.decodeUnknownSync(RoutingPayloadSchema
 var decodeActivityPayload = Schema_exports.decodeUnknownSync(ActivityPayloadSchema);
 var decodeEnginePayload = Schema_exports.decodeUnknownSync(EnginePayloadSchema);
 var decodeEngineSaveResponse = Schema_exports.decodeUnknownSync(EngineSaveResponseSchema);
-var decodeTelemetryPayload = Schema_exports.decodeUnknownSync(TelemetryPayloadSchema);
 var decodeEvidencePayload = Schema_exports.decodeUnknownSync(EvidencePayloadSchema);
 var decodeHealth = Schema_exports.decodeUnknownSync(HealthSchema);
 
@@ -66419,8 +66336,6 @@ var decodeEvidencePayload2 = (tab, value3) => {
   switch (tab) {
     case "models":
       return decodeModelsPayload(body);
-    case "telemetry":
-      return decodeTelemetryPayload(body);
     case "routing":
       return decodeRoutingPayload(body);
     case "activity":
@@ -66445,10 +66360,6 @@ var classifyEvidence = (tab, payload, nowMs) => {
   if (tab === "activity" && payload.kind === "activity") {
     if (evidence.ledger.rows.length === 0) return "empty";
     if (evidence.ledger.rows.some((row) => row.gate === void 0 || row.surface === void 0)) return "partial";
-  }
-  if (tab === "telemetry" && payload.kind === "telemetry") {
-    if (payload.view.kpis.decisions === 0 && payload.view.kpis.observations === 0) return "empty";
-    if (payload.view.sources.ledger.available === false || payload.view.sources.observations.available === false) return "partial";
   }
   if (tab === "engine" && payload.kind === "engine") {
     if (payload.models.length === 0 && payload.health.status === "unknown") return "empty";
@@ -66475,9 +66386,6 @@ var emptyHint = (tab, payload) => {
   }
   if (tab === "activity" && payload.kind === "activity") {
     return `last 24 h \xB7 ${payload.evidence.ledger.rows.length} rows \xB7 policy r${rev}`;
-  }
-  if (tab === "telemetry" && payload.kind === "telemetry") {
-    return `${payload.view.range} \xB7 ${payload.view.kpis.observations} observations \xB7 ${payload.view.kpis.decisions} decisions`;
   }
   return "";
 };
@@ -66685,7 +66593,7 @@ if (typeof document !== "undefined" && document.head !== null) {
 }
 
 // packages/plugin/client/build-id.ts
-var clientBuildId = true ? "199e82ef516c762a00492bd5ff6b29a488bea890b3e4933570acb4055a4935f5" : "";
+var clientBuildId = true ? "80227a546cc641f44865250931adfb3557dd5d110653fc90cd2c8f28448b1fa2" : "";
 var compareBuildIds = (hostId, clientId) => {
   const host = typeof hostId === "string" && hostId.length > 0 ? hostId : null;
   const client = typeof clientId === "string" && clientId.length > 0 ? clientId : null;
@@ -67466,12 +67374,6 @@ var modelCatalog = (payload) => {
   }
   return [...local, ...remote];
 };
-var TelemetryPageSchema = Schema_exports.Struct({
-  kind: Schema_exports.Literals(["telemetry"]),
-  backend: Schema_exports.Struct({ kind: Schema_exports.String, label: Schema_exports.optional(Schema_exports.String) }),
-  evidence: Schema_exports.Unknown,
-  view: TelemetrySeriesSchema
-});
 var ModelsPageMessage = UiSchema_exports.TaggedEnum({
   PickedModelRow: { id: Schema_exports.String }
 });
@@ -68361,103 +68263,6 @@ var EnginePage = Html_exports.component({
 if (typeof document !== "undefined" && document.head !== null) {
   injectRouterSheet(document, "evidence", EvidenceContentCss);
 }
-var telemetryMeter = (h3, label, value3, pct, danger = false) => h3.div.class("router-meter").attr("data-danger", danger ? "true" : void 0).children(
-  h3.span.class("router-meter-label").children(label),
-  h3.div.class("router-meter-track").children(
-    h3.div.class("router-meter-fill").attr("style", "width:" + Math.max(0, Math.min(100, pct)) + "%")
-  ),
-  h3.span.class("router-meter-value").children(String(value3))
-);
-var telemetryCard = (h3, label, titleText, children3) => h3.div.class("router-card router-panel").attr("data-surface", "raised").children(
-  h3.div.class("router-card-label").children(label),
-  h3.div.class("router-telemetry-title").children(titleText),
-  ...children3
-);
-var telemetryUnavailable = (h3, reason) => h3.div.class("router-telemetry-unavailable").children(
-  h3.span.class("router-caps-label").children("not reported"),
-  h3.span.class("router-telemetry-reason").children(reason ?? "this series could not be computed")
-);
-var TelemetryPage = Html_exports.component({
-  name: "TelemetryPage",
-  props: TelemetryPageSchema,
-  model: Schema_exports.Struct({}),
-  message: Schema_exports.Never
-}).make({
-  init: () => ({}),
-  update: ($) => $.model,
-  view: (h3) => {
-    const { view: view2 } = h3.props;
-    const kpi = (value3, label, sub) => h3.div.class("router-telemetry-kpi").children(
-      h3.div.class("router-telemetry-kpi-value").children(value3),
-      h3.div.class("router-kv-key").children(label),
-      h3.div.class("router-telemetry-kpi-sub").children(sub)
-    );
-    const maxBand = Math.max(1, ...view2.speed.bands.map((band2) => band2.count));
-    const maxPrompt = Math.max(1, ...view2.prompt.bands.map((band2) => band2.count));
-    const maxGate = Math.max(1, ...view2.gates.gates.map((gate) => gate.count));
-    const maxHour = Math.max(1, ...view2.traffic.hours.map((hour) => hour.count));
-    const shownHours = view2.traffic.hours.filter((hour) => hour.count > 0).slice(-10);
-    return PageFrame(h3, {
-      props: { variant: "railless" },
-      slots: {
-        content: [
-          h3.div.class("page-body").children(
-            h3.div.class("router-telemetry-kpis").children(
-              kpi(view2.kpis.medianDecodeTps === null ? "not reported" : String(view2.kpis.medianDecodeTps), "median decode", "tps \xB7 per request"),
-              kpi(view2.kpis.p90DecodeTps === null ? "not reported" : String(view2.kpis.p90DecodeTps), "p90 decode", "tps \xB7 per request"),
-              kpi(view2.kpis.remoteShare === null ? "not reported" : view2.kpis.remoteShare + "%", "remote", view2.kpis.decisions + " decisions"),
-              kpi(view2.kpis.medianDecisionMs === null ? "not reported" : view2.kpis.medianDecisionMs + " ms", "median decision", "p99 " + (view2.kpis.p99DecisionMs === null ? "\u2014" : view2.kpis.p99DecisionMs + " ms"))
-            ),
-            h3.div.class("router-telemetry-grid").children(
-              telemetryCard(h3, "Speed \xB7 decode tokens per second", "The floor sits inside the common band", view2.speed.available ? [
-                ...view2.speed.bands.map((band2) => telemetryMeter(h3, band2.band, band2.count, band2.count / maxBand * 100, Number(band2.band.split("-")[0]) === view2.speed.floor)(h3)),
-                h3.div.class("router-telemetry-foot").children(
-                  "median " + (view2.speed.median ?? "\u2014") + " \xB7 p90 " + (view2.speed.p90 ?? "\u2014") + " \xB7 " + (view2.speed.belowFloor ?? 0) + " below the " + (view2.speed.floor ?? 30) + " tps floor"
-                )
-              ] : [telemetryUnavailable(h3, view2.speed.reason)(h3)])(h3),
-              telemetryCard(h3, "Speed \xB7 against context", "Prompt size does not predict the fail", view2.scatter.available ? [
-                h3.div.class("router-scatter").children(
-                  ...view2.scatter.points.map(
-                    (point) => h3.div.class("router-scatter-dot").attr("style", "left:" + Math.min(100, point.promptTokens / (view2.scatter.xMax ?? 131072) * 100) + "%;bottom:" + Math.min(100, point.tps / 260 * 100) + "%").attr("data-below-floor", point.tps < (view2.scatter.floor ?? 30) ? "true" : void 0)
-                  )
-                ),
-                h3.div.class("router-telemetry-foot").children(view2.scatter.n + " requests \xB7 " + view2.scatter.plotted + " plotted \xB7 floor " + (view2.scatter.floor ?? 30) + " tps")
-              ] : [telemetryUnavailable(h3, view2.scatter.reason)(h3)])(h3),
-              telemetryCard(h3, "Decisions \xB7 gate and cost", "Why it decided, and what that cost", view2.gates.available ? [
-                ...view2.gates.gates.map((gate) => telemetryMeter(h3, gate.gate, gate.count, gate.count / maxGate * 100)(h3)),
-                ...view2.latency.available ? [
-                  telemetryMeter(h3, "p50", (view2.latency.p50 ?? 0) + " ms", (view2.latency.p50 ?? 0) / Math.max(1, view2.latency.p99 ?? 1) * 100)(h3),
-                  telemetryMeter(h3, "p99", (view2.latency.p99 ?? 0) + " ms", 100)(h3)
-                ] : [telemetryUnavailable(h3, view2.latency.reason)(h3)]
-              ] : [telemetryUnavailable(h3, view2.gates.reason)(h3)])(h3),
-              telemetryCard(h3, "Context \xB7 prompt tokens per request", "Most requests carry 32\u201364k tokens", view2.prompt.available ? [
-                ...view2.prompt.bands.map((band2) => telemetryMeter(h3, band2.band, band2.count, band2.count / maxPrompt * 100)(h3)),
-                h3.div.class("router-telemetry-foot").children("median " + (view2.prompt.median ?? "\u2014") + " \xB7 max " + (view2.prompt.max ?? "\u2014"))
-              ] : [telemetryUnavailable(h3, view2.prompt.reason)(h3)])(h3),
-              telemetryCard(h3, "Traffic \xB7 decisions per hour", "Traffic is bursty, not a load curve", view2.traffic.available ? [
-                h3.div.class("router-telemetry-bars").children(
-                  ...shownHours.map(
-                    (hour) => h3.div.class("router-telemetry-bar-col").children(
-                      h3.span.class("router-telemetry-bar-count").children(String(hour.count)),
-                      h3.div.class("router-telemetry-bar-track").children(
-                        h3.div.class("router-telemetry-bar").attr("style", "height:" + Math.max(4, hour.count / maxHour * 100) + "%")
-                      ),
-                      h3.span.class("router-telemetry-bar-label").children(hour.hour.slice(11, 16))
-                    )
-                  )
-                ),
-                h3.div.class("router-telemetry-foot").children(shownHours.length + " hours with traffic \xB7 " + (view2.traffic.quiet ?? 0) + " quiet hours omitted, not drawn as zero")
-              ] : [telemetryUnavailable(h3, view2.traffic.reason)(h3)])(h3)
-            ),
-            h3.div.class("router-telemetry-foot").children(
-              "range " + view2.range + " \xB7 " + view2.kpis.observations + " observations \xB7 " + view2.kpis.decisions + " decisions \xB7 every series is per-request, never an engine average"
-            )
-          )
-        ]
-      }
-    });
-  }
-});
 
 // packages/ui/src/SettingsPages.ts
 var chevron2 = (h3) => h3.svg.class("router-select-chevron").attr("width", "9").attr("height", "6").attr("viewBox", "0 0 9 6").attr("aria-hidden", "true").children(
@@ -69270,22 +69075,19 @@ var TABS = [
   { id: "activity", label: "Activity" },
   { id: "engine", label: "Engine" },
   { id: "context", label: "Context" },
-  { id: "roles", label: "Roles" },
-  { id: "telemetry", label: "Telemetry" }
+  { id: "roles", label: "Roles" }
 ];
 var EMPTY_COPY = {
   models: "Start a model in the backend, then Refresh.",
   routing: "Enable Auto routing for this session, then send a message. Each decision is written to the ledger and kept across restarts.",
   activity: "Decisions appear here once routing records a request. History is persisted in the ledger file and survives restarts.",
-  engine: "Choose an adapter, then test the connection.",
-  telemetry: "Send a request through the router; every series is computed from the ledger and the request observations."
+  engine: "Choose an adapter, then test the connection."
 };
 var OFFLINE_COPY = {
   models: ["Local backend offline", "Policy only. Remote models still routable."],
   routing: ["No current decision", "Offline: routing falls back to remote. No edits."],
   activity: ["Ledger offline", "Cached rows stay visible, labelled offline."],
-  engine: ["Backend unreachable", "Saved endpoint retained; routing policy untouched."],
-  telemetry: ["Telemetry offline", "The series cannot be read; the last read is not faked."]
+  engine: ["Backend unreachable", "Saved endpoint retained; routing policy untouched."]
 };
 var clock2 = (iso) => {
   if (iso === null || iso === void 0) return "\u2014";
@@ -69325,9 +69127,6 @@ var pageFor = (tab, payload) => {
   }
   if (tab === "engine" && payload.kind === "engine") {
     return { component: EnginePage, props: { payload } };
-  }
-  if (tab === "telemetry" && payload.kind === "telemetry") {
-    return { component: TelemetryPage, props: { payload } };
   }
   return null;
 };
