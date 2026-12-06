@@ -56,8 +56,22 @@ across a boundary, or a new store updates `model.txt` and `evidence.txt` in the 
 ## Keeping it in step with Paper
 
 p-3-0 is the blueprint humans read; `wiremap/model.txt` is what the tools check. A node that
-exists in one and not the other is drift. R-38-04 adds `wiremap/paper-map.json` (node → p-3-0
-node id) and a check that fails when a node has no Paper row, so the two cannot diverge quietly.
+exists in one and not the other is drift, and R-38-04 makes that drift fail:
+
+| File | What it holds |
+|---|---|
+| `wiremap/paper-map.json` | every model node → the p-3-0 board(s) that document it, plus the board ids and names |
+| `wiremap/paper-snapshot.json` | the real page as read through the Paper MCP: page id, board ids and names, fetch time |
+
+`scripts/wiremap.test.mjs` fails when a model node has no mapping, when the map names a node
+that is not in `model.txt`, when a mapped board is not declared in the map, or when a declared
+board is missing from the snapshot (the page changed under the map).
+
+**Refreshing after an architecture change:** read p-3-0 through the Paper MCP, update the board
+list in `wiremap/paper-snapshot.json` (ids, names, `fetchedAt`) and the node mappings in
+`wiremap/paper-map.json`. Never edit the snapshot to silence a mismatch — the mismatch is the
+signal. The gate proves **drift, not completeness**: it cannot know a board is missing a node
+that should be on it; that judgement stays with the reviewer.
 
 ## Install
 

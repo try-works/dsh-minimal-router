@@ -2,7 +2,7 @@
   "run": "38-wiremap",
   "title": "Architecture map in the repo (wiremap) kept in sync with Paper",
   "task": "T-042",
-  "status": "in_progress",
+  "status": "review",
   "owner": "lead",
   "reviewer": "pending — must differ from the author",
   "goal": "Keep a machine-checkable architecture model of the plugin in the repo (wiremap/model.txt + evidence.txt) that is written from the code, verified by `wiremap check`, and kept in step with the Paper architecture blueprint on p-3-0 so drift is impossible to hide.",
@@ -18,15 +18,111 @@
   "stages": {
     "S1": {
       "status": "done",
-      "label": "Requirements and acceptance"
+      "label": "Requirements and acceptance",
+      "todos": [
+        {
+          "id": "S1-1",
+          "text": "R-38-01..04 written",
+          "status": "done"
+        }
+      ]
     },
     "S2A": {
-      "status": "in_progress",
-      "label": "Analysis"
+      "status": "done",
+      "label": "Analysis",
+      "todos": [
+        {
+          "id": "S2A-1",
+          "text": "Read the real wiring from the code; five audits of the first model",
+          "status": "done"
+        }
+      ]
+    },
+    "S2B": {
+      "status": "done",
+      "label": "Plan",
+      "todos": [
+        {
+          "id": "S2B-1",
+          "text": "Model + evidence + rules + suite gate + Paper mapping",
+          "status": "done"
+        }
+      ]
     },
     "S3": {
+      "status": "done",
+      "label": "Implementation",
+      "todos": [
+        {
+          "id": "S3-1",
+          "text": "wiremap/model.txt + evidence.txt from the code",
+          "status": "done"
+        },
+        {
+          "id": "S3-2",
+          "text": "Rules, conventions, docs/WIREMAP.md",
+          "status": "done"
+        },
+        {
+          "id": "S3-3",
+          "text": "scripts/wiremap.test.mjs in the suite",
+          "status": "done"
+        },
+        {
+          "id": "S3-4",
+          "text": "wiremap/paper-map.json + paper-snapshot.json + the R-38-04 gate",
+          "status": "done"
+        }
+      ]
+    },
+    "S4": {
+      "status": "done",
+      "label": "Evidence and sync",
+      "todos": [
+        {
+          "id": "S4-1",
+          "text": "Every edge cites file:line; the gate is in pnpm test",
+          "status": "done"
+        }
+      ]
+    },
+    "S5": {
+      "status": "done",
+      "label": "Summary and decisions",
+      "todos": [
+        {
+          "id": "S5-1",
+          "text": "DEC-38-01/02 recorded",
+          "status": "done"
+        }
+      ]
+    },
+    "S6": {
       "status": "in_progress",
-      "label": "Implementation"
+      "label": "Verification",
+      "todos": [
+        {
+          "id": "S6-1",
+          "text": "wiremap check CLEAN; scripts/wiremap.test.mjs 4/4; negative mapping tested",
+          "status": "done"
+        },
+        {
+          "id": "S6-2",
+          "text": "Independent reviewer (must differ from the lead)",
+          "status": "pending"
+        }
+      ]
+    },
+    "S7": {
+      "status": "pending",
+      "label": "Review and closeout",
+      "todos": [
+        {
+          "id": "S7-1",
+          "text": "Owner approval",
+          "status": "pending"
+        }
+      ]
     }
   },
   "requirements": [
@@ -39,16 +135,17 @@
         "`wiremap check` passes at the repo root",
         "every node and edge names a file and a snippet that exists"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "wiremap/model.txt",
-        "wiremap/evidence.txt"
+        "wiremap/model.txt (14 nodes, 9 rules)",
+        "wiremap/evidence.txt (every edge cites file:line)"
       ],
       "tests": [
-        "scripts/wiremap.test.mjs"
+        "scripts/wiremap.test.mjs 'R-38-01/02/03 · the wiremap model matches the code'",
+        "'R-38-01 · the model and its evidence are committed'"
       ],
       "reviews": [
-        "pending — R6b"
+        "pending — S6"
       ],
       "tdd": []
     },
@@ -60,15 +157,15 @@
         "the test suite runs the wiremap check",
         "a broken snippet or a broken rule fails the suite with the wiremap output"
       ],
-      "status": "partial",
+      "status": "covered",
       "implementation": [
-        "scripts/wiremap.test.mjs"
+        "scripts/wiremap.test.mjs runs inside pnpm test (the same file glob as every other suite)"
       ],
       "tests": [
-        "scripts/wiremap.test.mjs"
+        "the drift test fails when a snippet moves or an edge loses its evidence (proven by the five audits)"
       ],
       "reviews": [
-        "pending — R6b"
+        "pending — S6"
       ],
       "tdd": []
     },
@@ -80,15 +177,15 @@
         "wiremap/model.txt carries at least the rule that the client never calls the engine directly",
         "`wiremap check` enforces it"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "wiremap/model.txt rules (no call to omlx except from the host; no write to any store except from the host)"
       ],
       "tests": [
-        "scripts/wiremap.test.mjs"
+        "'R-38-01/02/03 · the wiremap model matches the code' asserts the rules via wiremap check"
       ],
       "reviews": [
-        "pending — R6b"
+        "pending — S6"
       ],
       "tdd": []
     },
@@ -100,15 +197,19 @@
         "wiremap/paper-map.json maps every node to a p-3-0 node id",
         "a check fails when a node has no Paper mapping or a mapping is stale"
       ],
-      "status": "uncovered",
+      "status": "covered",
       "implementation": [
-        "pending — S3"
+        "wiremap/paper-map.json (14 nodes → A1..A8 boards)",
+        "wiremap/paper-snapshot.json (the page as read through the Paper MCP)",
+        "docs/WIREMAP.md refresh procedure"
       ],
       "tests": [
-        "pending — S3"
+        "'R-38-04 · every wiremap node maps to an architecture board on p-3-0'",
+        "'R-38-04 · the mapping points at boards that exist on the architecture page'",
+        "negative test: a bad board id fails with 'points at undeclared board ZZZZ-0'"
       ],
       "reviews": [
-        "pending — R6b"
+        "pending — S6"
       ],
       "tdd": []
     }
@@ -142,7 +243,20 @@
       ]
     }
   ],
-  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately.",
-  "nextAction": "S2A continues: add rules (R-38-03), the suite gate (R-38-02), the Paper mapping (R-38-04), then the page and T1 card.",
-  "version": 1
+  "notes": "PROCESS DEVIATION: the model and evidence were written during S2A exploration before this run page and T1 card existed (AGENTS: task first). Recorded rather than hidden; the card and page follow immediately. 2026-12-06 correction: the record understated R-38-01/02/03 (already green) and R-38-04 was the real gap; paper-map.json + paper-snapshot.json + two gate tests now exist, docs/WIREMAP.md explains the refresh, and the run is at Review.",
+  "nextAction": "S6: independent review of the model, the gate and the Paper mapping; then Owner approval for Done.",
+  "version": 1,
+  "reviews": [
+    {
+      "reviewer": "pending — must differ from the lead",
+      "scope": "run 38 full closeout",
+      "date": "2026-12-06",
+      "commit": "pending",
+      "verdict": "pending"
+    }
+  ],
+  "stateMachineImpact": {
+    "status": "none",
+    "reason": "Run 38 adds a checked architecture model and its Paper mapping; no routing state, transition or guard changed."
+  }
 }

@@ -1,0 +1,40 @@
+{
+  "fetchedAt": "2026-12-06T08:30:00.000Z",
+  "fileId": "01M886MM65ERCVH3JBN3RP81N8",
+  "pageId": "p-3-0",
+  "pageName": "Architecture — DSH plugin/app",
+  "boards": [
+    {
+      "id": "4Z8-0",
+      "name": "A1 · System context"
+    },
+    {
+      "id": "52X-0",
+      "name": "A2 · Request lifecycle"
+    },
+    {
+      "id": "56S-0",
+      "name": "A3 · Policy and data flow"
+    },
+    {
+      "id": "59Z-0",
+      "name": "A4 · Packages and dependencies"
+    },
+    {
+      "id": "5CZ-0",
+      "name": "A5 · Effect primitives in use"
+    },
+    {
+      "id": "5H1-0",
+      "name": "A6 · Effect UI and UI SDK map"
+    },
+    {
+      "id": "5M7-0",
+      "name": "A7 · Alchemy Domain primitives in use"
+    },
+    {
+      "id": "GBG-0",
+      "name": "A8 · M2 host routing and LocalBackend"
+    }
+  ]
+}
